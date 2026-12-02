@@ -8,8 +8,10 @@ Mapping, per project (all rows use collector="backfill:<file name>"):
                               (claim: company-reported on the launchpad page)
   traction + traction_src  -> evidence traction.summary, only when sources exist (claim when the
                               text says "company claim" or every source is the launchpad)
-  code_detail + github     -> evidence code.summary (check), source = the GitHub URL
-  safety_note              -> evidence token.authorities_note (check), source = explorer page
+  code_detail + github     -> evidence code.summary (check), source = the GitHub URL, with repo
+                              counts parsed from the note (parse_code_detail)
+  safety_note              -> evidence token.authorities_note (check), source = explorer page,
+                              with structured fields parsed from the note (parse_safety_note)
   scores / score           -> coverage_scores (scores_json.version = "v1-research-pass")
 Not imported: `flags` and `team` free text (curator notes, already in the seed `notes`/`team`),
 and anything without a source URL. Missing values stay missing (shown as Unknown), never guessed.
@@ -19,6 +21,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -101,6 +104,74 @@ def traction_kind(text: str, sources: list[str]) -> str:
     return "check"
 
 
+_WORD_NUMS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+
+
+def _num(word: str) -> int:
+    return _WORD_NUMS.get(word.lower()) or int(word)
+
+
+def parse_code_detail(text: str, checked: date | None = None) -> dict[str, Any]:
+    """Structure the research pass's code note. Unrecognised wording stays None (Unknown).
+
+    Patterns seen on 2 Dec 2026: "7 non-fork public repos", "One public repo", "only 2 public
+    non-fork repos"; "1 pushed in last 30 days", "all 7 pushed in last 30 days",
+    "none pushed since".
+    """
+    repos = re.search(
+        r"\b(\d+|one|two|three|four|five) (?:non-fork public|public non-fork|public) repos?\b",
+        text,
+        re.I,
+    )
+    pushed = re.search(r"\b(?:all )?(\d+) pushed in last 30 days", text, re.I)
+    pushed_30d: int | None = _num(pushed.group(1)) if pushed else None
+    if pushed_30d is None and re.search(r"\bnone pushed since\b|\bno pushes since\b", text, re.I):
+        pushed_30d = 0
+    last = re.search(r"last push (\d{4}-\d{2}-\d{2})", text)
+    # the most recent push is older than 30 days, so nothing moved in that window
+    if (
+        pushed_30d is None
+        and last
+        and checked
+        and (checked - date.fromisoformat(last.group(1))).days > 30
+    ):
+        pushed_30d = 0
+    return {
+        "text": text,
+        "non_fork_repos": _num(repos.group(1)) if repos else None,
+        "pushed_30d": pushed_30d,
+    }
+
+
+def parse_safety_note(text: str, freeze_null_for_all: bool = False) -> dict[str, Any]:
+    """Structure the research pass's token-authority note. Unrecognised wording stays None.
+
+    freeze_null_for_all: the research file's `onchain_source` says the freeze authority was null
+    for every mint it checked."""
+    t = text.lower()
+    freeze_off: bool | None = (
+        True
+        if ("freeze authority off" in t or "both revoked" in t or freeze_null_for_all)
+        else None
+    )
+    mint: str | None = None
+    label: str | None = None
+    if "mint authority and freeze authority both revoked" in t:
+        mint = "revoked"
+    elif "mint authority" in t:
+        mint = "present"
+        if "treasury wallet" in t:
+            label = "treasury"
+        elif "multisig" in t:
+            label = "multisig"
+    return {
+        "text": text,
+        "freeze_authority_off": freeze_off,
+        "mint_authority": mint,
+        "mint_authority_label": label,
+    }
+
+
 def _at(d: date) -> datetime:
     return datetime(d.year, d.month, d.day, tzinfo=UTC)
 
@@ -113,7 +184,9 @@ def read_research_file(path: Path) -> ResearchFile:
     return data
 
 
-def backfill_project(session: Session, rp: ResearchProject, collector: str) -> int:
+def backfill_project(
+    session: Session, rp: ResearchProject, collector: str, freeze_null_for_all: bool = False
+) -> int:
     """Returns the number of new evidence rows."""
     project = session.scalar(select(Project).where(Project.slug == rp.slug))
     if project is None:
@@ -201,7 +274,13 @@ def backfill_project(session: Session, rp: ResearchProject, collector: str) -> i
             traction_kind(rp.traction, rp.traction_src),
             "traction",
             "traction.summary",
-            {"text": rp.traction, "sources": rp.traction_src},
+            # research_strength = the research pass's own 0-2 traction judgement (v1 scorecard),
+            # kept so v2 scoring can reproduce it until live traction collectors add more.
+            {
+                "text": rp.traction,
+                "sources": rp.traction_src,
+                "research_strength": rp.scores.traction,
+            },
             rp.traction_src[0],
         )
 
@@ -226,13 +305,19 @@ def backfill_project(session: Session, rp: ResearchProject, collector: str) -> i
             repo_url = f"https://github.com/{owner}"
             project.github_owner = project.github_owner or owner
         if rp.code_detail:
-            ev("check", "code", "code.summary", {"text": rp.code_detail}, repo_url)
+            ev(
+                "check",
+                "code",
+                "code.summary",
+                parse_code_detail(rp.code_detail, rp.checked),
+                repo_url,
+            )
 
     ev(
         "check",
         "token",
         "token.authorities_note",
-        {"text": rp.safety_note},
+        parse_safety_note(rp.safety_note, freeze_null_for_all),
         f"https://explorer.solana.com/address/{rp.mint}",
     )
 
@@ -249,11 +334,12 @@ def backfill_project(session: Session, rp: ResearchProject, collector: str) -> i
 def run_backfill(session: Session, path: Path) -> dict[str, int]:
     data = read_research_file(path)
     collector = f"backfill:{path.name}"
+    freeze_null_for_all = "freeze authority was null for all" in data.onchain_source.lower()
     results: dict[str, int] = {}
     for rp in data.projects:
         try:
             with session.begin_nested():
-                results[rp.slug] = backfill_project(session, rp, collector)
+                results[rp.slug] = backfill_project(session, rp, collector, freeze_null_for_all)
             log(logger, "backfilled project", project=rp.slug, new_evidence=results[rp.slug])
         except Exception as exc:  # one bad project never stops the run
             logger.error(

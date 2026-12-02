@@ -9,7 +9,7 @@ launchpad_verified, docs_url). Repos and team are merged. Re-running is idempote
 from __future__ import annotations
 
 import logging
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -19,10 +19,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from collectors.editorial import Editorial, read_editorial
+from collectors.evidence import record_evidence
 from collectors.logs import log
 from collectors.models import KnownAccount, Launchpad, Person, Project, ProjectPerson, Repo
 
 logger = logging.getLogger(__name__)
+
+# Both seed files were collected on this date (see their headers).
+SEED_COLLECTED_AT = datetime(2026, 12, 2, tzinfo=UTC)
 
 LAUNCHPADS = {
     "metadao": {
@@ -224,6 +228,20 @@ def upsert_project(session: Session, sp: SeedProject, launchpads: dict[str, Laun
             link.role = m.role
             link.source_url = str(m.source_url)
     session.flush()
+    if sp.deployer_wallet and sp.launchpad_url:
+        # The launchpad's claim about who deployed the token, kept as a sourced CLAIM so flags can
+        # cite it. The onchain collector checks it (token.deployer).
+        record_evidence(
+            session,
+            project_id=project.id,
+            kind="claim",
+            category="token",
+            key="token.deployer_claim",
+            value={"address": sp.deployer_wallet},
+            source_url=str(sp.launchpad_url),
+            fetched_at=SEED_COLLECTED_AT,
+            collector="seed",
+        )
     return project
 
 

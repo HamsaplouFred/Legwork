@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from collectors.evidence import latest_values
 from collectors.models import Project, TokenSnapshot
 from collectors.sources.base import Collector, Context, Skip, round_sig
 
@@ -84,9 +85,19 @@ class MarketCollector(Collector):
         self._pairs: dict[str, list[dict[str, Any]]] = {}
         self._fetched: set[str] = set()
 
+    def _deployer_mints(self, ctx: Context, project: Project) -> list[str]:
+        value = latest_values(ctx.session, project.id, "token.deployer_mints").get(
+            "token.deployer_mints"
+        )
+        return list((value or {}).get("other_mints") or [])
+
     def prepare(self, ctx: Context, projects: list[Project]) -> None:
         self._pairs, self._fetched = {}, set()
-        mints = sorted({p.mint_address for p in projects if p.mint_address})
+        mints = {p.mint_address for p in projects if p.mint_address}
+        # also the other tokens each deployer created (for the deployer_dead_tokens flag)
+        for p in projects:
+            mints.update(self._deployer_mints(ctx, p))
+        mints = sorted(mints)
         for i in range(0, len(mints), BATCH):
             batch = mints[i : i + BATCH]
             payload = ctx.http.get(URL.format(mints=",".join(batch))).json()
@@ -121,3 +132,30 @@ class MarketCollector(Collector):
             snap.volume_24h_usd = s["volume_24h_usd"]
             snap.fdv_usd = s["fdv_usd"]
         ctx.session.merge(snap)
+
+        others = self._deployer_mints(ctx, project)
+        if others:
+            missing = [x for x in others if x not in self._fetched]
+            if missing:
+                for i in range(0, len(missing), BATCH):
+                    batch = missing[i : i + BATCH]
+                    payload = ctx.http.get(URL.format(mints=",".join(batch))).json()
+                    for mint, pairs in pairs_by_mint(payload).items():
+                        self._pairs.setdefault(mint, []).extend(pairs)
+                    self._fetched.update(batch)
+            info = {}
+            for mint in sorted(others):
+                o = summarise(self._pairs.get(mint, []))
+                info[mint] = {
+                    "pool_found": o["pool_found"],
+                    "liquidity_usd": round_sig(o.get("liquidity_usd")),
+                }
+            ctx.record(
+                project,
+                kind="check",
+                category="token",
+                key="token.deployer_mints_market",
+                value={"mints": info},
+                source_url=URL.format(mints=",".join(sorted(others))),
+                collector=NAME,
+            )

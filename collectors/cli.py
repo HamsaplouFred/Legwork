@@ -62,6 +62,10 @@ def main(argv: list[str] | None = None) -> int:
     target = p_run.add_mutually_exclusive_group(required=True)
     target.add_argument("--project", nargs="+", dest="projects")
     target.add_argument("--all", action="store_true")
+    p_score = sub.add_parser("score")
+    starget = p_score.add_mutually_exclusive_group(required=True)
+    starget.add_argument("--project", nargs="+", dest="projects")
+    starget.add_argument("--all", action="store_true")
     args = parser.parse_args(argv)
 
     if args.cmd == "migrate":
@@ -101,6 +105,15 @@ def main(argv: list[str] | None = None) -> int:
                 counts[kind] = counts.get(kind, 0) + 1
         log(logger, "run complete", collectors=list(results), **counts)
         return 1 if counts.get("error") else 0
+
+    if args.cmd == "score":
+        from collectors.flags.run import compute, ranking_table
+
+        with session_scope(engine) as s:
+            results = compute(s, None if args.all else args.projects)
+            print(ranking_table(results))
+        log(logger, "score complete", projects=len(results))
+        return 0
 
     if args.cmd == "adapter":
         fetch = _fixture_fetcher(args.fixture) if args.fixture else None

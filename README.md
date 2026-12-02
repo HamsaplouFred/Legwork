@@ -3,7 +3,8 @@
 The evidence layer for onchain startup raises on Solana: what's raising, and what can actually be
 verified about it, with every fact linked to its source. Evidence, not advice. Full spec: `SPEC.md`.
 
-**Status:** Phase 2 (evidence collectors) on top of Phase 1 (schema, seed data, launchpad adapters).
+**Status:** Phase 3 (flags and coverage scores), on top of Phase 2 (evidence collectors) and
+Phase 1 (schema, seed data, launchpad adapters).
 
 ## Setup (local, SQLite)
 
@@ -15,6 +16,7 @@ cp .env.example .env            # add GITHUB_TOKEN and HELIUS_API_KEY for full c
 .venv/bin/python -m collectors.cli seed
 .venv/bin/python -m collectors.cli backfill seeds/evidence_2026-12-02.json
 .venv/bin/python -m collectors.cli run all --all
+.venv/bin/python -m collectors.cli score --all
 .venv/bin/python -m pytest
 ```
 
@@ -28,6 +30,7 @@ For Postgres, set `DATABASE_URL=postgresql+psycopg://...` in `.env` and `pip ins
 | `cli seed` | Load `seeds/projects.yaml`, `seeds/star_test_cases.yaml` and the known accounts in `seeds/editorial.yaml`. Idempotent. |
 | `cli backfill <file>` | Import a research pass as evidence rows. Re-runs add nothing new. |
 | `cli run <collector ...\|all> (--project SLUG ... \| --all)` | Run evidence collectors. Exit code 1 if any project errored. |
+| `cli score (--project SLUG ... \| --all)` | Compute red/green flags and v2 coverage scores, and print the ranking. |
 | `cli adapter <metadao\|star> [--fixture F]` | Print what a launchpad adapter sees. |
 | `python scripts/record_fixtures.py [group[/name]]` | Re-record real API responses as test fixtures. |
 
@@ -50,6 +53,26 @@ and each project gets one log line per collector.
 
 Evidence keys are `<category>.<thing>[:<qualifier>]`. `collectors/evidence.py` is the only write path.
 A value seen again only bumps `last_checked_at`, and a changed value adds a new row.
+
+## Flags and scores (`collectors/flags/`, `collectors/scoring/`)
+
+`cli score` reads the latest evidence per key (`flags/view.py`) and derives shared facts
+(`flags/metrics.py`). It evaluates 17 red and 9 green rules (`flags/rules.py`) and the five v2
+coverage bars (`scoring/coverage.py`). Each rule returns **triggered**, **not triggered** or
+**Unknown** (grey). Unknown is never shown as passing, and every triggered flag cites evidence ids.
+Each run replaces a project's flags; coverage scores are appended (`scores_json.version = "v2"`,
+with a reason and evidence ids per bar). Thresholds are constants at the top of `rules.py` and
+`coverage.py`.
+
+| Bar (0-2) | 2 | 1 | 0 |
+|---|---|---|---|
+| Traction | independent usage/revenue (DefiLlama TVL or revenue > 0, a third-party report) | company-reported or weak signals | none found |
+| Build | 3+ non-fork repos pushed in 30 days, **or** verified shipping (App Store listing, GitHub release in 180 days) | some public code, or unverified app links | none |
+| Runway | >= 18 months | 9-18 | < 9 or unknown |
+| Market | liquidity >= $250K **and** >= 1,000 holders | one of the two | neither |
+| Safety | freeze off; mint revoked or labelled treasury/multisig; no incident | unlabelled mint authority, mint not checked, or incident resolved | freeze active, unresolved incident, or not checked |
+
+The total is for sorting only. Ties sort by traction, then fewer red flags, then liquidity.
 
 ### Adding things
 - **A launchpad:** subclass `LaunchpadAdapter` in `collectors/launchpads/<slug>.py`, add it to
@@ -171,6 +194,44 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
 19. **Build machine TLS.** curl and the system browser on the build machine reject star.fun's and
     DexScreener's certificates (a macOS trust-store issue), but Python's certifi bundle accepts them.
     The collectors use Python, so this doesn't affect them.
+
+### Phase 3
+20. **Unknown is not a pass, and absence is not proof.** `follow_on_funding` and `incident_recent`
+    are Unknown when nothing is recorded; `follow_on_funding` can never be "not triggered".
+    `budget_increase` is Unknown for Umbra, because the previous budget isn't sourced.
+21. **Rule definitions where the spec named the rule but not the test:**
+    - `repo_young`: the oldest repo was created less than 90 days before the token launch (or after
+      it).
+    - `repo_is_fork_or_template`: only when *no* original repo exists (fork, generated from a
+      template, or a template README).
+    - `single_contributor`: at most 1 human contributor on every repo; `multi_contributor` needs 3+.
+    - `deployer_dead_tokens`: 2+ other tokens from the same deployer with no pool or under $1K
+      liquidity. The market collector now looks up the deployer's other mints.
+    - `low_liquidity` is Unknown when there is no pool, so it isn't double-counted with `no_market`.
+    - `lookalike_ticker`: same ticker, different deployer (onchain-checked, or else the launchpad's
+      claim, which `cli seed` now records as `token.deployer_claim` evidence so the flag can cite
+      it). Both COMPUTE tokens trigger it; the two PULLFUN tokens share a deployer, so they don't.
+    - `doxxed_with_track_record` is shown as "Named founder with a public track record": a GitHub
+      account the project linked that is 2+ years old and commits to the project's repos. It never
+      judges whether anyone is anonymous.
+22. **Research-pass notes become structured evidence.** Backfill parses the research file's safety
+    and code notes with explicit, tested patterns (`parse_safety_note`, `parse_code_detail`), and
+    applies its statement that the freeze authority was null for all 18 mints. Unrecognised wording
+    stays Unknown. The research pass's own traction judgement is kept as `research_strength`, and
+    a company claim is capped at 1. Live onchain or collector evidence always beats these.
+23. **Comparison with the research pass** (`tests/test_scoring.py`). From the research evidence
+    alone, v2 reproduces all 90 category scores (18 projects x 5 bars) and the ranking, with one
+    difference: the new tie-break (fewer red flags) puts **trace above star-stargwr5**, because Star
+    is valued below its raise ($410K vs $451K raised). With live evidence, the documented v2 changes
+    show up:
+    - **Solomon and Loyal: traction 1 to 2.** DefiLlama TVL counts as independent usage, even though
+      Solomon's DefiLlama revenue is $0.
+    - **Trace: build 0 to 2.** Its App Store listing is verified shipping, the change made so that
+      closed-source products aren't marked down.
+    - **Three Star tokens (Elite Gold Academy, THINK, Xcursions): build 2.** Same reason.
+    - **Umbra and Omnipair: safety 2.** The research pass matched their mint authorities to a
+      published treasury and multisig. The full addresses are truncated in the research file, so
+      add them to `known_accounts` for the onchain check to label them too.
 
 ## Rules this code enforces
 Every evidence row has a `source_url` and a timestamp. Claims and checks are separate (`kind`).
