@@ -1,8 +1,11 @@
-name: raises (every 15 minutes while a raise is live)
+name: raises (manual for now)
 
+# Manual only (Actions > raises > Run workflow) while no launchpad feed exists: every 15 minutes
+# would use about 2,900 of a private repo's 2,000 free Actions minutes a month, for a job that has
+# nothing to do yet. When a launchpad allows a feed, turn the schedule back on:
+#   schedule:
+#     - cron: "*/15 * * * *"
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:

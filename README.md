@@ -186,7 +186,7 @@ Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py
 | Workflow | When | Does |
 |---|---|---|
 | `market.yml` | hourly (:07) | `cli hourly` |
-| `raises.yml` | every 15 min | `cli raises` (no-op unless a raise is live or upcoming) |
+| `raises.yml` | manual for now | `cli raises` (no-op unless a raise is live or upcoming). Turn the 15-minute schedule back on when a launchpad feed exists. |
 | `daily.yml` | 05:17 UTC | `cli daily`, then `cli freshness` |
 | `freshness.yml` | every 6 h | fails if data is over 48 h old |
 | `ci.yml` | every push | lint and tests (SQLite and Postgres), site build, production freshness |
@@ -390,9 +390,13 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
 ### Phase 6
 37. **One `DATABASE_URL` for everything.** The collectors accept `postgres://` and `postgresql://`
     and add the psycopg driver themselves; the site uses the URL as-is.
-38. **Scheduling on GitHub Actions** (free). `raises.yml` runs every 15 minutes but returns
-    immediately when nothing is live, so the "only while a raise is live" rule costs a few seconds
-    per run. GitHub's cron can start runs late during busy periods.
+38. **Scheduling on GitHub Actions, private repo.** A private repo gets 2,000 free Actions minutes
+    a month. Each run is billed as at least one minute, so a 15-minute raises job would use about
+    2,900 minutes on its own. While no launchpad feed exists it has nothing to do, so `raises.yml`
+    is manual-only. The rest should fit in the free minutes; that's an estimate until the jobs
+    have run for a while. When a feed arrives, re-enable its schedule (commented in the file) and
+    budget for the extra minutes, or run it less often. GitHub's cron can start runs late during
+    busy periods.
 39. **Failure rule.** A job fails only on systemic problems (a collector erroring for more than half
     of its projects, missing credentials, stale data), not when one project's site is down.
 40. **Postgres tested locally** with an embedded server (`pgserver`). The full test suite (134 tests)
