@@ -1,9 +1,16 @@
 """Command line: python -m collectors.cli <command>.
 
-migrate                          create/upgrade the schema (alembic upgrade head)
-seed [--projects P] [--star S]   load the curated seed files
-backfill <evidence.json>         import a research pass as evidence rows
-adapter <metadao|star> [--fixture F]   list what an adapter sees (fixture = offline JSON)
+migrate                                     create/upgrade the schema (alembic upgrade head)
+seed [--projects P] [--star S]              load the curated seed files
+backfill <evidence.json>                    import a research pass as evidence rows
+run <collector ...|all> (--project SLUG ... | --all)   run evidence collectors
+score (--project SLUG ... | --all)          compute flags + v2 coverage, print the ranking
+summarize (--project SLUG ... | --all) [--force]   AI evidence summaries (needs an API key)
+hourly                                      market data, then flags and scores
+raises                                      only if a raise is live/upcoming: refresh it
+daily [--no-summaries]                      seed, all collectors, scores, summaries
+freshness [--max-age-hours N]               exit 1 if the newest evidence is too old
+adapter <metadao|star> [--fixture F]        list what an adapter sees (fixture = offline JSON)
 """
 
 from __future__ import annotations
@@ -20,7 +27,7 @@ from sqlalchemy import select
 
 from collectors.backfill import run_backfill
 from collectors.config import get_settings
-from collectors.db import make_engine, session_scope
+from collectors.db import make_engine, session_scope, sqlalchemy_url
 from collectors.launchpads.metadao import MetaDAOAdapter
 from collectors.launchpads.star import StarAdapter
 from collectors.logs import RUN_ID, log, setup_logging
@@ -34,7 +41,9 @@ logger = logging.getLogger("collectors.cli")
 def migrate(database_url: str | None = None) -> None:
     cfg = Config(str(ROOT / "alembic.ini"))
     cfg.set_main_option("script_location", str(ROOT / "migrations"))
-    cfg.set_main_option("sqlalchemy.url", database_url or get_settings().database_url)
+    url = sqlalchemy_url(database_url or get_settings().database_url)
+    # Alembic's config is a ConfigParser: escape % (URL-encoded passwords).
+    cfg.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
     cfg.attributes["configure_logger"] = False
     command.upgrade(cfg, "head")
 
@@ -62,6 +71,12 @@ def main(argv: list[str] | None = None) -> int:
     target = p_run.add_mutually_exclusive_group(required=True)
     target.add_argument("--project", nargs="+", dest="projects")
     target.add_argument("--all", action="store_true")
+    sub.add_parser("hourly")
+    sub.add_parser("raises")
+    p_daily = sub.add_parser("daily")
+    p_daily.add_argument("--no-summaries", action="store_true")
+    p_fresh = sub.add_parser("freshness")
+    p_fresh.add_argument("--max-age-hours", type=float, default=48)
     p_sum = sub.add_parser("summarize")
     sumtarget = p_sum.add_mutually_exclusive_group(required=True)
     sumtarget.add_argument("--project", nargs="+", dest="projects")
@@ -112,6 +127,25 @@ def main(argv: list[str] | None = None) -> int:
                 counts[kind] = counts.get(kind, 0) + 1
         log(logger, "run complete", collectors=list(results), **counts)
         return 1 if counts.get("error") else 0
+
+    if args.cmd in ("hourly", "raises", "daily", "freshness"):
+        from collectors import ops
+
+        with session_scope(engine) as s:
+            if args.cmd == "freshness":
+                fresh, msg = ops.freshness(s, args.max_age_hours)
+                print(msg)
+                return 0 if fresh else 1
+            if args.cmd == "hourly":
+                failures = ops.hourly(s)
+            elif args.cmd == "raises":
+                _, failures = ops.raises(s)
+            else:
+                failures = ops.daily(s, summaries=not args.no_summaries)
+        for f in failures:
+            print(f"SYSTEMIC FAILURE: {f}", file=sys.stderr)
+        log(logger, f"{args.cmd} complete", systemic_failures=len(failures))
+        return 1 if failures else 0
 
     if args.cmd == "summarize":
         from collectors.ai.summarize import AnthropicLLM, summarize

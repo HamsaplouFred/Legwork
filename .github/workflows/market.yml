@@ -1,0 +1,27 @@
+name: market (hourly)
+
+on:
+  schedule:
+    - cron: "7 * * * *" # every hour, at :07 to avoid the top-of-the-hour rush
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Every job that writes to the database shares this group, so runs never overlap.
+concurrency:
+  group: receipts-db
+  cancel-in-progress: false
+
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+      HTTP_CACHE_TTL: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-collectors
+      - run: python -m collectors.cli hourly

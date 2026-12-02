@@ -1,0 +1,39 @@
+name: daily (all collectors, flags, scores, summaries)
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      summaries:
+        description: Generate AI summaries
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: receipts-db
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # The built-in token is enough for public-repo reads (1,000 requests/hour per repo);
+      # set a GH_PAT secret for 5,000/hour.
+      GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+      HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      LLM_EFFORT: ${{ vars.LLM_EFFORT || 'medium' }}
+      HTTP_CACHE_TTL: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-collectors
+      # Seed first, so a project added to seeds/*.yaml shows up on this run.
+      - run: python -m collectors.cli daily ${{ github.event_name == 'workflow_dispatch' && !inputs.summaries && '--no-summaries' || '' }}
+      - run: python -m collectors.cli freshness --max-age-hours 48

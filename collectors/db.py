@@ -11,9 +11,18 @@ from sqlalchemy.orm import Session, sessionmaker
 from collectors.config import get_settings
 
 
+def sqlalchemy_url(url: str) -> str:
+    """Neon / Supabase hand out postgres:// or postgresql:// URLs (the web app uses them as-is);
+    SQLAlchemy needs the driver named. One DATABASE_URL then works for both."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
+
+
 def make_engine(url: str | None = None) -> Engine:
-    url = url or get_settings().database_url
-    engine = create_engine(url, future=True)
+    url = sqlalchemy_url(url or get_settings().database_url)
+    engine = create_engine(url, future=True, pool_pre_ping=True)
     if engine.dialect.name == "sqlite":
 
         @event.listens_for(engine, "connect")

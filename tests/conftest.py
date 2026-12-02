@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
+from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
 from collectors.cli import migrate
@@ -13,9 +15,22 @@ SEEDS = ROOT / "seeds"
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
+# Set TEST_DATABASE_URL=postgresql://... to run the whole suite against Postgres (CI does). Each
+# test then gets an empty public schema. Otherwise every test gets a fresh SQLite file.
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
+
+
 @pytest.fixture
 def engine(tmp_path):
-    url = f"sqlite:///{tmp_path / 'test.db'}"
+    if TEST_DATABASE_URL:
+        url = TEST_DATABASE_URL
+        reset = make_engine(url)
+        with reset.begin() as conn:
+            conn.execute(text("DROP SCHEMA public CASCADE"))
+            conn.execute(text("CREATE SCHEMA public"))
+        reset.dispose()
+    else:
+        url = f"sqlite:///{tmp_path / 'test.db'}"
     migrate(url)  # the real migrations, on a fresh DB
     eng = make_engine(url)
     yield eng

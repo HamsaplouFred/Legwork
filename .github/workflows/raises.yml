@@ -1,0 +1,27 @@
+name: raises (every 15 minutes while a raise is live)
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: receipts-db
+  cancel-in-progress: false
+
+jobs:
+  raises:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+      HTTP_CACHE_TTL: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-collectors
+      # Exits straight away (successfully) when no raise is live or upcoming.
+      - run: python -m collectors.cli raises

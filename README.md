@@ -3,33 +3,28 @@
 The evidence layer for onchain startup raises on Solana: what's raising, and what can actually be
 verified about it, with every fact linked to its source. Evidence, not advice. Full spec: `SPEC.md`.
 
-**Status:** Phase 5 (the consumer site), on top of Phases 1-4 (schema and seed data, evidence
-collectors, flags and coverage scores, AI summaries).
+**Status:** Phase 6 (scheduling, deploy and ops), on top of Phases 1-5 (schema and seed data,
+evidence collectors, flags and coverage scores, AI summaries, the consumer site).
 
-## Setup (local, SQLite)
+## Setup (local, in 10 commands)
+
+Needs Python 3.11+ and [Bun](https://bun.sh) 1.4+ (Node 20+ also works for the site).
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-cp .env.example .env            # add GITHUB_TOKEN and HELIUS_API_KEY for full collection
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+cp .env.example .env                    # optional keys: GITHUB_TOKEN, HELIUS_API_KEY, ANTHROPIC_API_KEY
 .venv/bin/python -m collectors.cli migrate
 .venv/bin/python -m collectors.cli seed
 .venv/bin/python -m collectors.cli backfill seeds/evidence_2026-12-02.json
-.venv/bin/python -m collectors.cli run all --all
-.venv/bin/python -m collectors.cli score --all
-.venv/bin/python -m collectors.cli summarize --all   # needs ANTHROPIC_API_KEY
+.venv/bin/python -m collectors.cli daily  # every collector, then flags, scores and (with a key) summaries
+.venv/bin/python -m collectors.cli hourly # market data, then flags and scores
 .venv/bin/python -m pytest
-```
-
-Then the site (needs [Bun](https://bun.sh) 1.4+; Node 20+ also works for production):
-
-```bash
 cd web && bun install
-bun run dev          # http://localhost:3000, reads ../receipts.db
+bun run dev                              # http://localhost:3000, reads ../receipts.db
 ```
 
-For Postgres, set `DATABASE_URL=postgresql+psycopg://...` in `.env` and `pip install "psycopg[binary]"`,
-and `DATABASE_URL=postgres://...` for the web app.
+The same code runs on Postgres: set `DATABASE_URL=postgresql://...` (Neon or Supabase) for both the
+collectors and the site. Run the tests against Postgres with `TEST_DATABASE_URL=postgresql://...`.
 
 ## Commands
 
@@ -41,6 +36,10 @@ and `DATABASE_URL=postgres://...` for the web app.
 | `cli run <collector ...\|all> (--project SLUG ... \| --all)` | Run evidence collectors. Exit code 1 if any project errored. |
 | `cli score (--project SLUG ... \| --all)` | Compute red/green flags and v2 coverage scores, and print the ranking. |
 | `cli summarize (--project SLUG ... \| --all) [--force]` | Write AI evidence summaries. A project is skipped when its evidence hasn't changed since its last summary. |
+| `cli hourly` | Market data for every project, then flags and scores. |
+| `cli raises` | Only when a raise is live or upcoming: refresh raises from launchpads that allow it, market data for those projects, flags and scores. Otherwise exits immediately. |
+| `cli daily [--no-summaries]` | Seed (so new seed entries appear), every other collector, flags and scores, then AI summaries if `ANTHROPIC_API_KEY` is set. |
+| `cli freshness [--max-age-hours 48]` | Exit 1 if the newest evidence is older than the limit. |
 | `cli adapter <metadao\|star> [--fixture F]` | Print what a launchpad adapter sees. |
 | `python scripts/record_fixtures.py [group[/name]]` | Re-record real API responses as test fixtures. |
 
@@ -133,14 +132,69 @@ Next.js 16 (App Router), TypeScript strict, Tailwind 4, Recharts. Dark-first and
   database from the seed data, then builds the site.
 - **Flag titles** come from `collectors/flags/rules.py` via `python scripts/export_rules.py`.
 
-### Adding things
-- **A launchpad:** subclass `LaunchpadAdapter` in `collectors/launchpads/<slug>.py`, add it to
-  `LAUNCHPADS` in `collectors/seed.py`, add a recorded fixture and tests, and record its access
-  method and terms check below.
-- **A collector:** subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py`,
-  record fixtures with `scripts/record_fixtures.py`, and test the parsers.
-- **Editor-approved facts** (known accounts, DefiLlama slugs, treasury claims, proposals, incidents,
-  funding): add them to `seeds/editorial.yaml`. Every entry needs a `source_url`.
+## How to...
+
+### Add a project
+1. Add an entry to `seeds/projects.yaml`, following the existing ones. `slug`, `name` and `launchpad`
+   are required; add `mint_address`, `website_url`, `x_handle`, `github_owner` or `repos`, and
+   `team` (each member with the `source_url` where they're named publicly) when known.
+2. Run `cli seed` then `cli daily` (or just wait for the next scheduled daily run, which seeds
+   first). The project gets evidence, flags, scores and a page.
+3. Facts no collector can fetch (a treasury address, a DefiLlama slug, a funding round, an incident)
+   go in `seeds/editorial.yaml`, each with a `source_url`.
+
+### Add a launchpad
+1. Check the launchpad's terms and robots.txt first, and record what they allow under "Decisions".
+   If they forbid automation, add the host to `NO_AUTOMATION_HOSTS` in `collectors/http.py`.
+2. Subclass `LaunchpadAdapter` in `collectors/launchpads/<slug>.py` (`list_projects`, `list_raises`,
+   `project_detail`), add the launchpad to `LAUNCHPADS` in `collectors/seed.py`, and enable the
+   adapter in `allowed_adapters()` in `collectors/ops.py`.
+3. Record a real response with `scripts/record_fixtures.py` and test the parser against it.
+
+### Add a collector
+Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py` (and
+`DAILY_COLLECTORS` in `collectors/ops.py`), record fixtures, and test the parsers.
+
+### Tune thresholds
+- Flags: the constants at the top of `collectors/flags/rules.py` (for example `LOW_LIQUIDITY_USD`,
+  `HOLDER_CONCENTRATION_PCT`, `RUNWAY_SHORT_MONTHS`, `REPO_YOUNG_DAYS`).
+- Coverage bars: the constants at the top of `collectors/scoring/coverage.py`
+  (`MARKET_LIQUIDITY_USD`, `MARKET_HOLDERS`, `BUILD_ACTIVE_REPOS`, `RUNWAY_GOOD`, `RUNWAY_SOME`).
+- Then run `cli score --all` (the hourly job does this too). If you rename or add a rule, run
+  `python scripts/export_rules.py` so the site's flag titles match, and update the tests.
+- AI wording rules: `collectors/ai/prompts.py`. Bump `PROMPT_VERSION` so summaries regenerate.
+
+## Deploy and operations
+
+### One-time setup
+1. **Database:** create a Postgres database on Neon or Supabase (free tier) and copy its connection
+   string.
+2. **GitHub:** push this repo to GitHub. In Settings > Secrets and variables > Actions, add:
+   - secrets: `DATABASE_URL` (required), `HELIUS_API_KEY`, `ANTHROPIC_API_KEY`, and optionally
+     `GH_PAT` (more GitHub API headroom than the built-in token);
+   - variables: `LLM_MODEL` (default `claude-opus-5-5`), `LLM_EFFORT` (default `medium`).
+3. **First data:** run the `daily` workflow by hand (Actions > daily > Run workflow). It migrates,
+   seeds and collects. To include the research pass, run
+   `DATABASE_URL=... python -m collectors.cli backfill seeds/evidence_2026-12-02.json` once.
+4. **Site:** import the repo into Vercel with root directory `web` (it picks up `web/vercel.json`).
+   Set the environment variables `DATABASE_URL` and `SITE_URL` (the public URL), plus
+   `HELIUS_API_KEY` for the wallet check. Deploy.
+5. **Check:** open `/api/health`. It returns 200 with `"status": "ok"` when the database is reachable
+   and the data is under 48 hours old.
+
+### Schedules (`.github/workflows/`)
+| Workflow | When | Does |
+|---|---|---|
+| `market.yml` | hourly (:07) | `cli hourly` |
+| `raises.yml` | every 15 min | `cli raises` (no-op unless a raise is live or upcoming) |
+| `daily.yml` | 05:17 UTC | `cli daily`, then `cli freshness` |
+| `freshness.yml` | every 6 h | fails if data is over 48 h old |
+| `ci.yml` | every push | lint and tests (SQLite and Postgres), site build, production freshness |
+
+Jobs that write to the database share one concurrency group, so they never overlap. A job fails
+(and GitHub emails you) when a collector errors on more than half the projects it ran for, or when
+data goes stale. GitHub pauses scheduled workflows after 60 days without a commit; re-enable them in
+the Actions tab.
 
 ## Layout
 
@@ -332,6 +386,23 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
     100, best practices 100, SEO 100. Discover scored 99/100/100/100. No page scrolls sideways at
     390px.
 36. **"Get alerts"** is a disabled placeholder until Phase 7 (Telegram).
+
+### Phase 6
+37. **One `DATABASE_URL` for everything.** The collectors accept `postgres://` and `postgresql://`
+    and add the psycopg driver themselves; the site uses the URL as-is.
+38. **Scheduling on GitHub Actions** (free). `raises.yml` runs every 15 minutes but returns
+    immediately when nothing is live, so the "only while a raise is live" rule costs a few seconds
+    per run. GitHub's cron can start runs late during busy periods.
+39. **Failure rule.** A job fails only on systemic problems (a collector erroring for more than half
+    of its projects, missing credentials, stale data), not when one project's site is down.
+40. **Postgres tested locally** with an embedded server (`pgserver`). The full test suite (134 tests)
+    and the whole pipeline (migrate, seed, backfill, collectors, hourly, raises, freshness) pass on
+    Postgres, as does the site's data layer, including the corrections write. CI repeats the suite
+    against a Postgres 16 service container.
+41. **Vercel builds with Bun** (`web/vercel.json`), and the functions run on Node. Not yet verified
+    on Vercel itself.
+42. **The daily job seeds before collecting**, so a project added to `seeds/projects.yaml` appears
+    on the next run (`tests/test_ops.py`).
 
 ## Rules this code enforces
 Every evidence row has a `source_url` and a timestamp. Claims and checks are separate (`kind`).

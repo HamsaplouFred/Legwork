@@ -1,0 +1,26 @@
+name: freshness
+
+# Fails (and GitHub emails the repo owner) when the newest evidence in production is older than
+# 48 hours, i.e. the scheduled jobs have stopped working.
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - run: python -m collectors.cli freshness --max-age-hours 48
