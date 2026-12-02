@@ -62,6 +62,13 @@ def main(argv: list[str] | None = None) -> int:
     target = p_run.add_mutually_exclusive_group(required=True)
     target.add_argument("--project", nargs="+", dest="projects")
     target.add_argument("--all", action="store_true")
+    p_sum = sub.add_parser("summarize")
+    sumtarget = p_sum.add_mutually_exclusive_group(required=True)
+    sumtarget.add_argument("--project", nargs="+", dest="projects")
+    sumtarget.add_argument("--all", action="store_true")
+    p_sum.add_argument(
+        "--force", action="store_true", help="regenerate even if evidence is unchanged"
+    )
     p_score = sub.add_parser("score")
     starget = p_score.add_mutually_exclusive_group(required=True)
     starget.add_argument("--project", nargs="+", dest="projects")
@@ -104,6 +111,33 @@ def main(argv: list[str] | None = None) -> int:
                 kind = status.split(":", 1)[0]
                 counts[kind] = counts.get(kind, 0) + 1
         log(logger, "run complete", collectors=list(results), **counts)
+        return 1 if counts.get("error") else 0
+
+    if args.cmd == "summarize":
+        from collectors.ai.summarize import AnthropicLLM, summarize
+
+        settings = get_settings()
+        llm = AnthropicLLM(
+            model=settings.llm_model, effort=settings.llm_effort, api_key=settings.anthropic_api_key
+        )
+        try:
+            with session_scope(engine) as s:
+                statuses = summarize(s, llm, None if args.all else args.projects, force=args.force)
+        except Exception as exc:
+            from collectors.ai.summarize import is_fatal
+
+            if not is_fatal(exc):
+                raise
+            print(
+                f"Anthropic credentials missing or rejected ({type(exc).__name__}). Set "
+                "ANTHROPIC_API_KEY in .env (or run `ant auth login`), then try again.",
+                file=sys.stderr,
+            )
+            return 2
+        counts: dict[str, int] = {}
+        for status in statuses.values():
+            counts[status.split(":", 1)[0]] = counts.get(status.split(":", 1)[0], 0) + 1
+        log(logger, "summarize complete", model=llm.model, **counts)
         return 1 if counts.get("error") else 0
 
     if args.cmd == "score":

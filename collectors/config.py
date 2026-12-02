@@ -15,7 +15,8 @@ class Settings(BaseSettings):
     helius_api_key: str | None = None
     solana_rpc_url: str | None = None
     anthropic_api_key: str | None = None
-    llm_model: str | None = None
+    llm_model: str | None = None  # defaults to claude-opus-5-5 (collectors/ai/summarize.py)
+    llm_effort: str = "medium"
     telegram_bot_token: str | None = None
     site_url: str = "http://localhost:3000"
     star_live_fetch: bool = False

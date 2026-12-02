@@ -3,8 +3,8 @@
 The evidence layer for onchain startup raises on Solana: what's raising, and what can actually be
 verified about it, with every fact linked to its source. Evidence, not advice. Full spec: `SPEC.md`.
 
-**Status:** Phase 3 (flags and coverage scores), on top of Phase 2 (evidence collectors) and
-Phase 1 (schema, seed data, launchpad adapters).
+**Status:** Phase 4 (AI evidence summaries), on top of Phases 1-3 (schema and seed data, evidence
+collectors, flags and coverage scores).
 
 ## Setup (local, SQLite)
 
@@ -17,6 +17,7 @@ cp .env.example .env            # add GITHUB_TOKEN and HELIUS_API_KEY for full c
 .venv/bin/python -m collectors.cli backfill seeds/evidence_2026-12-02.json
 .venv/bin/python -m collectors.cli run all --all
 .venv/bin/python -m collectors.cli score --all
+.venv/bin/python -m collectors.cli summarize --all   # needs ANTHROPIC_API_KEY
 .venv/bin/python -m pytest
 ```
 
@@ -31,6 +32,7 @@ For Postgres, set `DATABASE_URL=postgresql+psycopg://...` in `.env` and `pip ins
 | `cli backfill <file>` | Import a research pass as evidence rows. Re-runs add nothing new. |
 | `cli run <collector ...\|all> (--project SLUG ... \| --all)` | Run evidence collectors. Exit code 1 if any project errored. |
 | `cli score (--project SLUG ... \| --all)` | Compute red/green flags and v2 coverage scores, and print the ranking. |
+| `cli summarize (--project SLUG ... \| --all) [--force]` | Write AI evidence summaries. A project is skipped when its evidence hasn't changed since its last summary. |
 | `cli adapter <metadao\|star> [--fixture F]` | Print what a launchpad adapter sees. |
 | `python scripts/record_fixtures.py [group[/name]]` | Re-record real API responses as test fixtures. |
 
@@ -73,6 +75,35 @@ with a reason and evidence ids per bar). Thresholds are constants at the top of 
 | Safety | freeze off; mint revoked or labelled treasury/multisig; no incident | unlabelled mint authority, mint not checked, or incident resolved | freeze active, unresolved incident, or not checked |
 
 The total is for sorting only. Ties sort by traction, then fewer red flags, then liquidity.
+
+## AI evidence summaries (`collectors/ai/`)
+
+`cli summarize` builds one JSON pack per project: latest evidence (with ids, kind, source and
+first-seen date), every flag, the five coverage bars, and what changed in the last 30 days. It
+sends the pack to Claude (`LLM_MODEL`, default `claude-opus-5-5`, effort `LLM_EFFORT`, default
+`medium`) and asks for strict JSON in this shape:
+
+```
+overview / checks / claims / changes_since_last_month: [{"text": ..., "evidence_ids": [...]}]
+unknowns: ["..."]
+```
+
+The output is then validated in code (`validate()` in `collectors/ai/summarize.py`):
+- It must match the schema exactly.
+- Every sentence cites at least one id, and every id is real.
+- `claims` cite only claim evidence, and `checks` cite only check evidence.
+- `changes_since_last_month` cites only recent changes, and is empty when nothing changed.
+- No banned wording appears (advice, price talk, hype, speculation: `BANNED_PATTERNS` in
+  `collectors/ai/prompts.py`).
+
+A failed summary is sent back with its errors, up to 2 retries. After that the project errors and
+nothing is stored. A summary is regenerated only when `evidence_hash` changes: that's a hash of
+the pack, the prompt version and the model. Re-checking an unchanged value doesn't change it.
+
+"What changed since last month" includes:
+- each key whose latest value differs from its value at the start of the 30-day window;
+- proposals, incidents and funding rounds recorded in the window (a dated event counts only if its
+  own date is inside the window).
 
 ### Adding things
 - **A launchpad:** subclass `LaunchpadAdapter` in `collectors/launchpads/<slug>.py`, add it to
@@ -233,7 +264,29 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
       published treasury and multisig. The full addresses are truncated in the research file, so
       add them to `known_accounts` for the onchain check to label them too.
 
+### Phase 4
+24. **Model call.** Official `anthropic` SDK (2.x), structured outputs (`output_config.format`),
+    adaptive thinking (the default on Claude Opus 5.5), effort `medium`. The frozen system prompt
+    is marked for prompt caching (it may be under the model's minimum cacheable length, in which
+    case it simply isn't cached). On models that support it, refusals fall back to another model
+    server-side (`fallbacks: "default"`). Turn that off by choosing a model outside
+    `FALLBACK_MODELS`. A refusal that remains is an error for that project, not a retry.
+25. **Banned wording** is matched on word boundaries, so factual phrases still pass ("buys back
+    tokens", "investors including DBA", "said it would reimburse"). Speculation words ("likely",
+    "probably", "expected to") are banned too, because the summary must not present guesses as
+    facts.
+26. **Long lists inside evidence values are trimmed** in the pack (top holders, contributors,
+    deployer mints: first 5 plus a total). That keeps a pack around 3K tokens. Nothing else is
+    cut.
+27. **Credentials.** A key in `.env` is passed to the SDK explicitly (the SDK reads only the process
+    environment or an `ant auth login` profile). Missing or rejected credentials stop the whole run
+    with a clear message instead of failing all 40 projects one by one.
+28. **Not done yet:** generating real summaries for the seed projects. There was no API key on the
+    build machine. Every path, including the real client's request shape, is tested offline with a
+    fake model.
+
 ## Rules this code enforces
 Every evidence row has a `source_url` and a timestamp. Claims and checks are separate (`kind`).
 Missing values stay missing. No personal data beyond public, role-related links. Sites whose terms
-forbid automation are never requested.
+forbid automation are never requested. AI summaries cite evidence in every sentence and never give
+advice.
