@@ -1,0 +1,61 @@
+export function usd(n: number | null | undefined, opts: { compact?: boolean } = {}): string {
+  if (n === null || n === undefined) return "Unknown";
+  if (opts.compact) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      notation: "compact",
+      maximumFractionDigits: n >= 1e6 ? 1 : 0,
+    }).format(n);
+  }
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+}
+
+export function count(n: number | null | undefined): string {
+  if (n === null || n === undefined) return "Unknown";
+  return new Intl.NumberFormat("en-US").format(n);
+}
+
+export function date(iso: string | null | undefined): string {
+  if (!iso) return "Unknown";
+  const d = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  if (Number.isNaN(d.getTime())) return "Unknown";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+/** "3 hours ago", relative to `now` (server render time). */
+export function ago(iso: string | null | undefined, now: Date = new Date()): string {
+  if (!iso) return "never";
+  const secs = Math.round((now.getTime() - new Date(iso).getTime()) / 1000);
+  if (secs < 60) return "just now";
+  const units: [number, string][] = [
+    [60 * 60 * 24 * 365, "year"],
+    [60 * 60 * 24 * 30, "month"],
+    [60 * 60 * 24, "day"],
+    [60 * 60, "hour"],
+    [60, "minute"],
+  ];
+  for (const [size, name] of units) {
+    if (secs >= size) {
+      const v = Math.floor(secs / size);
+      return `${v} ${name}${v === 1 ? "" : "s"} ago`;
+    }
+  }
+  return "just now";
+}
+
+export function host(url: string | null | undefined): string {
+  if (!url) return "";
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+export function shortAddress(a: string | null | undefined): string {
+  if (!a) return "Unknown";
+  return a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a;
+}
+
+export const LAUNCHPAD_NAMES: Record<string, string> = { metadao: "MetaDAO", star: "Star" };

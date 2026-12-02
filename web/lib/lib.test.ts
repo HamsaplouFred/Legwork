@@ -1,0 +1,80 @@
+import { describe, expect, test } from "bun:test";
+import { bool, json, sqlitePath, toPg, ts } from "./db";
+import { ago, date, shortAddress, usd } from "./format";
+import { isSolanaAddress, parseBalances, tokenBalances } from "./solana";
+
+const CARS = "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta";
+const STAR = "StargWr5r6r8gZSjmEKGZ1dmvKWkj79r2z1xqjFstar";
+const acct = (mint: string, amount: string) => ({
+  account: { data: { parsed: { info: { mint, tokenAmount: { uiAmountString: amount } } } } },
+});
+
+describe("db helpers", () => {
+  test("placeholders become $n for Postgres", () => {
+    expect(toPg("SELECT * FROM t WHERE a = ? AND b = ?")).toBe("SELECT * FROM t WHERE a = $1 AND b = $2");
+  });
+  test("SQLite values are normalised", () => {
+    expect(ts("2026-12-02 00:00:00.000000")).toBe("2026-12-02T00:00:00.000Z"); // naive = UTC
+    expect(ts(null)).toBeNull();
+    expect(json('{"a":1}', {})).toEqual({ a: 1 });
+    expect(json({ a: 1 }, {})).toEqual({ a: 1 }); // Postgres already parsed
+    expect(json("not json", [])).toEqual([]);
+    expect(bool(1)).toBe(true);
+    expect(bool(0)).toBe(false);
+    expect(bool(null)).toBeNull(); // Unknown stays Unknown
+  });
+  test("sqlite URLs resolve like the Python side", () => {
+    expect(sqlitePath("sqlite:////abs/receipts.db")).toBe("/abs/receipts.db");
+    expect(sqlitePath("sqlite:///../receipts.db").endsWith("/receipts.db")).toBe(true);
+  });
+});
+
+describe("format", () => {
+  test("money, dates and time ago", () => {
+    expect(usd(1096878)).toBe("$1,096,878");
+    expect(usd(1096878, { compact: true })).toBe("$1.1M");
+    expect(usd(null)).toBe("Unknown");
+    expect(date("2026-07-22")).toBe("22 Jul 2026");
+    const now = new Date("2026-12-02T18:00:00Z");
+    expect(ago("2026-12-02T15:00:00Z", now)).toBe("3 hours ago");
+    expect(ago(null, now)).toBe("never");
+    expect(shortAddress(CARS)).toBe("CARS…meta");
+  });
+});
+
+describe("wallet check", () => {
+  test("address validation", () => {
+    expect(isSolanaAddress(CARS)).toBe(true);
+    expect(isSolanaAddress("0xabc")).toBe(false);
+    expect(isSolanaAddress("hello world")).toBe(false);
+  });
+
+  test("balances: zero accounts dropped, same mint summed across programs", () => {
+    const out = parseBalances([
+      { value: [acct(CARS, "10.5"), acct(STAR, "0")] },
+      { value: [acct(CARS, "1.5"), acct(STAR, "120.4")] },
+    ]);
+    expect(out).toEqual([
+      { mint: CARS, amount: 12 },
+      { mint: STAR, amount: 120.4 },
+    ]);
+  });
+
+  test("a wallet holding two tracked tokens (mocked RPC)", async () => {
+    const calls: string[] = [];
+    const fake = (async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      calls.push(body.params[1].programId);
+      const value = calls.length === 1 ? [acct(CARS, "250"), acct(STAR, "75")] : [];
+      return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { value } }));
+    }) as typeof fetch;
+    const balances = await tokenBalances("3jvjfHrmPD7pNkxJib84utDwqoP7TxDduoKgQHwTsmuT", fake);
+    expect(balances.map((b) => b.mint).sort()).toEqual([CARS, STAR].sort());
+    expect(calls).toHaveLength(2); // both token programs
+  });
+
+  test("RPC errors surface", async () => {
+    const fake = (async () => new Response(JSON.stringify({ error: { message: "rate limited" } }))) as unknown as typeof fetch;
+    await expect(tokenBalances(CARS, fake)).rejects.toThrow("rate limited");
+  });
+});

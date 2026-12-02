@@ -2,9 +2,12 @@ name: ci
 on:
   push:
   pull_request:
+
 jobs:
   python:
     runs-on: ubuntu-latest
+    env:
+      HTTP_CACHE_TTL: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -13,3 +16,38 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: pytest
+
+  web:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///receipts.db
+      HTTP_CACHE_TTL: "0"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The site prerenders Discover at build time, so build a database from the seed data
+      # (offline: seed + research-pass backfill + flags and scores, no network collectors).
+      - run: pip install -e .
+      - run: |
+          python -m collectors.cli migrate
+          python -m collectors.cli seed
+          python -m collectors.cli backfill seeds/evidence_2026-12-02.json
+          python -m collectors.cli score --all
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - working-directory: web
+        run: bun install --frozen-lockfile
+      - working-directory: web
+        run: bun --bun next typegen && bunx tsc --noEmit
+      - working-directory: web
+        run: bunx eslint .
+      - working-directory: web
+        run: bun test
+      - working-directory: web
+        env:
+          DATABASE_URL: sqlite:///../receipts.db
+        run: bun --bun next build

@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* Dark first. Every colour pairing below meets WCAG AA contrast on its background. */
+:root {
+  --bg: #0b0d10;
+  --surface: #12161b;
+  --surface-2: #181d24;
+  --border: #262d37;
+  --text: #e8eaed;
+  --muted: #a3acb9;
+  --accent: #6ee7d8;
+  --red: #fb8b8b;
+  --green: #5fe39a;
+  --grey: #a3acb9;
+  --bar-empty: #2a323d;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fbfbfa;
+    --surface: #ffffff;
+    --surface-2: #f3f4f6;
+    --border: #d9dde3;
+    --text: #111418;
+    --muted: #4b5563;
+    --accent: #0f766e;
+    --red: #b42318;
+    --green: #067647;
+    --grey: #4b5563;
+    --bar-empty: #e5e7eb;
+    color-scheme: light;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-red: var(--red);
+  --color-green: var(--green);
+  --color-grey: var(--grey);
+  --color-bar-empty: var(--bar-empty);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 2px;
+  }
+
+  /* Links inside running text are underlined, so colour is never the only signal. */
+  p a:not(.no-underline),
+  li a:not(.no-underline),
+  dd a:not(.no-underline),
+  td a:not(.no-underline) {
+    text-decoration-line: underline;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

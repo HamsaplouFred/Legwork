@@ -3,8 +3,8 @@
 The evidence layer for onchain startup raises on Solana: what's raising, and what can actually be
 verified about it, with every fact linked to its source. Evidence, not advice. Full spec: `SPEC.md`.
 
-**Status:** Phase 4 (AI evidence summaries), on top of Phases 1-3 (schema and seed data, evidence
-collectors, flags and coverage scores).
+**Status:** Phase 5 (the consumer site), on top of Phases 1-4 (schema and seed data, evidence
+collectors, flags and coverage scores, AI summaries).
 
 ## Setup (local, SQLite)
 
@@ -21,7 +21,15 @@ cp .env.example .env            # add GITHUB_TOKEN and HELIUS_API_KEY for full c
 .venv/bin/python -m pytest
 ```
 
-For Postgres, set `DATABASE_URL=postgresql+psycopg://...` in `.env` and `pip install "psycopg[binary]"`.
+Then the site (needs [Bun](https://bun.sh) 1.4+; Node 20+ also works for production):
+
+```bash
+cd web && bun install
+bun run dev          # http://localhost:3000, reads ../receipts.db
+```
+
+For Postgres, set `DATABASE_URL=postgresql+psycopg://...` in `.env` and `pip install "psycopg[binary]"`,
+and `DATABASE_URL=postgres://...` for the web app.
 
 ## Commands
 
@@ -104,6 +112,26 @@ the pack, the prompt version and the model. Re-checking an unchanged value doesn
 - each key whose latest value differs from its value at the start of the 30-day window;
 - proposals, incidents and funding rounds recorded in the window (a dated event counts only if its
   own date is inside the window).
+
+## The site (`web/`)
+
+Next.js 16 (App Router), TypeScript strict, Tailwind 4, Recharts. Dark-first and phone-first.
+
+| Page | What it shows |
+|---|---|
+| `/` Discover | Raises calendar (live, upcoming, closed) and the projects table: coverage bars, flag counts, last code push, runway, liquidity, launchpad and "checked X ago". Filters for launchpad, category, has public code, raising now, trading below raise and watchlist, plus search. |
+| `/p/[slug]` | Header, coverage bars with reasons, flags, AI summary with citation chips, Team, Build (commit chart with launch line), Product and traction, Token and market, Treasury and governance, and the raw evidence table. |
+| `/compare?p=a,b,c` | Up to 3 projects side by side. |
+| `/wallet/[address]` | "Check my bag": token balances via RPC matched to tracked mints. Read-only, never cached, `noindex`, `no-referrer`, and the address is not stored. |
+| `/methodology`, `/about`, `/corrections` | How scoring works, the independence statement, and a correction/removal form. |
+
+- **Data:** `web/lib/db.ts` reads the same database the collectors write: SQLite through sql.js
+  (WebAssembly) locally, Postgres via `postgres` in production. The site only reads. The one write
+  is a correction request. All scores and flags come from the Python side.
+- **Caching:** pages revalidate every 5 minutes (ISR). Project pages render on first visit.
+- **Checks:** `bun test` (helpers, wallet parsing), `bunx tsc --noEmit`, `bunx eslint .`. CI builds a
+  database from the seed data, then builds the site.
+- **Flag titles** come from `collectors/flags/rules.py` via `python scripts/export_rules.py`.
 
 ### Adding things
 - **A launchpad:** subclass `LaunchpadAdapter` in `collectors/launchpads/<slug>.py`, add it to
@@ -284,6 +312,26 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
 28. **Not done yet:** generating real summaries for the seed projects. There was no API key on the
     build machine. Every path, including the real client's request shape, is tested offline with a
     fake model.
+
+### Phase 5
+29. **Bun instead of Node locally.** The build machine has Bun and no Node. Scripts run Next with
+    `bun --bun`. Vercel can run the same app on Node.
+30. **Next.js 16 without Cache Components.** The previous caching model (`export const revalidate =
+    300`) is simpler for a read-mostly site and is still supported. Project pages use an empty
+    `generateStaticParams`, so they're ISR without needing the database at build time.
+31. **sql.js for local SQLite.** It's pure WebAssembly: no native module to compile under Bun. It is
+    bundled rather than external, because Turbopack's externals don't resolve under the Bun runtime.
+32. **TypeScript 6, not 7.** typescript-eslint doesn't support TS 7 yet.
+33. **Raises calendar** shows the 18 closed raises from the research pass ("date not recorded").
+    Live and upcoming stay empty, with an explanation, until a launchpad allows a feed.
+34. **Wallet check** uses `getTokenAccountsByOwner` on both token programs: Helius when
+    `HELIUS_API_KEY` is set, else `SOLANA_RPC_URL`, else the public mainnet RPC (which answers this
+    call). Verified live on Star's deployer wallet (1 tracked token). A wallet with 2+ tracked tokens
+    is covered by a mocked test; none of the 26 published deployer wallets holds two.
+35. **Lighthouse (mobile, production build):** project pages scored performance 99, accessibility
+    100, best practices 100, SEO 100. Discover scored 99/100/100/100. No page scrolls sideways at
+    390px.
+36. **"Get alerts"** is a disabled placeholder until Phase 7 (Telegram).
 
 ## Rules this code enforces
 Every evidence row has a `source_url` and a timestamp. Claims and checks are separate (`kind`).
