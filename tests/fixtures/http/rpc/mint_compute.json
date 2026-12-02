@@ -1,0 +1,26 @@
+{
+ "recorded_at": "2026-12-02T16:50:19Z",
+ "request": {
+  "method": "POST",
+  "url": "https://api.mainnet-beta.solana.com",
+  "body": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "getAccountInfo",
+   "params": [
+    "4WtWLfKMMexVN5RkDAh88bs5rUx89GXuoDGnb7QVStar",
+    {
+     "encoding": "jsonParsed"
+    }
+   ]
+  }
+ },
+ "response": {
+  "status": 200,
+  "headers": {},
+  "text": "{\"jsonrpc\":\"2.0\",\"result\":{\"context\":{\"apiVersion\":\"4.4.2\",\"slot\":476641857},\"value\":{\"data\":{\"parsed\":{\"info\":{\"decimals\":6,\"freezeAuthority\":null,\"isInitialized\":true,\"mintAuthority\":null,\"supply\":\"999965726030857\"},\"type\":\"mint\"},\"program\":\"spl-token\",\"space\":82},\"executable\":false,\"lamports\":1461600,\"owner\":\"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA\",\"rentEpoch\":18446744073709551615,\"space\":82}},\"id\":1}\n",
+  "final_url": null,
+  "redirects": [],
+  "error": null
+ }
+}

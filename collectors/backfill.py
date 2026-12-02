@@ -6,7 +6,8 @@ Mapping, per project (all rows use collector="backfill:<file name>"):
   raised                   -> raises row (closed) + evidence treasury.raised_usd (check)
   runway_mo                -> treasury_snapshots + evidence treasury.runway_months
                               (claim: company-reported on the launchpad page)
-  traction + traction_src  -> evidence traction.summary (check), only when sources exist
+  traction + traction_src  -> evidence traction.summary, only when sources exist (claim when the
+                              text says "company claim" or every source is the launchpad)
   code_detail + github     -> evidence code.summary (check), source = the GitHub URL
   safety_note              -> evidence token.authorities_note (check), source = explorer page
   scores / score           -> coverage_scores (scores_json.version = "v1-research-pass")
@@ -21,6 +22,7 @@ import logging
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
@@ -83,6 +85,20 @@ class ResearchFile(BaseModel):
     not_completed: list[str]
     screened_out: dict[str, Any]
     projects: list[ResearchProject]
+
+
+LAUNCHPAD_HOSTS = ("metadao.fi", "star.fun")
+
+
+def traction_kind(text: str, sources: list[str]) -> str:
+    """A traction line is a CLAIM when it says so, or when every source is the launchpad itself
+    (the launchpad repeating what the company told it). Otherwise it's a third-party check."""
+    if "company claim" in text.lower():
+        return "claim"
+    hosts = [urlparse(s).hostname or "" for s in sources]
+    if hosts and all(h.removeprefix("www.") in LAUNCHPAD_HOSTS for h in hosts):
+        return "claim"
+    return "check"
 
 
 def _at(d: date) -> datetime:
@@ -182,7 +198,7 @@ def backfill_project(session: Session, rp: ResearchProject, collector: str) -> i
 
     if rp.traction_src:
         ev(
-            "check",
+            traction_kind(rp.traction, rp.traction_src),
             "traction",
             "traction.summary",
             {"text": rp.traction, "sources": rp.traction_src},

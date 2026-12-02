@@ -1,0 +1,17 @@
+{
+ "recorded_at": "2026-12-02T16:50:16Z",
+ "request": {
+  "method": "GET",
+  "url": "https://api.llama.fi/summary/fees/loyal-earn?dataType=dailyRevenue"
+ },
+ "response": {
+  "status": 400,
+  "headers": {
+   "content-type": "text/plain; charset=utf-8"
+  },
+  "text": "Fees for loyal-earn not found, please visit /overview/fees to see available protocols",
+  "final_url": "https://api.llama.fi/summary/fees/loyal-earn?dataType=dailyRevenue",
+  "redirects": [],
+  "error": null
+ }
+}

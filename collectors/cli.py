@@ -57,6 +57,11 @@ def main(argv: list[str] | None = None) -> int:
     p_ad = sub.add_parser("adapter")
     p_ad.add_argument("launchpad", choices=["metadao", "star"])
     p_ad.add_argument("--fixture", type=Path)
+    p_run = sub.add_parser("run")
+    p_run.add_argument("collectors", nargs="+", help="collector names, or 'all'")
+    target = p_run.add_mutually_exclusive_group(required=True)
+    target.add_argument("--project", nargs="+", dest="projects")
+    target.add_argument("--all", action="store_true")
     args = parser.parse_args(argv)
 
     if args.cmd == "migrate":
@@ -83,6 +88,19 @@ def main(argv: list[str] | None = None) -> int:
             failed=failed,
         )
         return 1 if failed else 0
+
+    if args.cmd == "run":
+        from collectors.run import run
+
+        with session_scope(engine) as s:
+            results = run(s, args.collectors, None if args.all else args.projects)
+        counts: dict[str, int] = {}
+        for per_project in results.values():
+            for status in per_project.values():
+                kind = status.split(":", 1)[0]
+                counts[kind] = counts.get(kind, 0) + 1
+        log(logger, "run complete", collectors=list(results), **counts)
+        return 1 if counts.get("error") else 0
 
     if args.cmd == "adapter":
         fetch = _fixture_fetcher(args.fixture) if args.fixture else None

@@ -1,0 +1,17 @@
+{
+ "recorded_at": "2026-12-02T16:50:11Z",
+ "request": {
+  "method": "GET",
+  "url": "https://api.github.com/repos/anilyagiz/tdcc-exact-core/releases?per_page=10"
+ },
+ "response": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json; charset=utf-8"
+  },
+  "text": "[]",
+  "final_url": "https://api.github.com/repos/anilyagiz/tdcc-exact-core/releases?per_page=10",
+  "redirects": [],
+  "error": null
+ }
+}

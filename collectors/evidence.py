@@ -79,3 +79,16 @@ def _aware(dt: datetime) -> datetime:
     from datetime import UTC
 
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+
+
+def latest_values(session: Session, project_id: int, key_prefix: str) -> dict[str, dict[str, Any]]:
+    """Most recently checked value for every key starting with `key_prefix`."""
+    rows = session.scalars(
+        select(Evidence)
+        .where(Evidence.project_id == project_id, Evidence.key.startswith(key_prefix))
+        .order_by(Evidence.last_checked_at, Evidence.id)
+    ).all()
+    out: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        out[r.key] = r.value_json  # later rows overwrite earlier ones
+    return out

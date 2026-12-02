@@ -3,17 +3,18 @@
 The evidence layer for onchain startup raises on Solana: what's raising, and what can actually be
 verified about it, with every fact linked to its source. Evidence, not advice. Full spec: `SPEC.md`.
 
-**Status:** Phase 1 (skeleton, schema, real seed data, launchpad adapters).
+**Status:** Phase 2 (evidence collectors) on top of Phase 1 (schema, seed data, launchpad adapters).
 
 ## Setup (local, SQLite)
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-cp .env.example .env
+cp .env.example .env            # add GITHUB_TOKEN and HELIUS_API_KEY for full collection
 .venv/bin/python -m collectors.cli migrate
 .venv/bin/python -m collectors.cli seed
 .venv/bin/python -m collectors.cli backfill seeds/evidence_2026-12-02.json
+.venv/bin/python -m collectors.cli run all --all
 .venv/bin/python -m pytest
 ```
 
@@ -24,31 +25,60 @@ For Postgres, set `DATABASE_URL=postgresql+psycopg://...` in `.env` and `pip ins
 | Command | What it does |
 |---|---|
 | `cli migrate` | Create or upgrade the schema (Alembic). |
-| `cli seed` | Load `seeds/projects.yaml` + `seeds/star_test_cases.yaml`. Idempotent. |
+| `cli seed` | Load `seeds/projects.yaml`, `seeds/star_test_cases.yaml` and the known accounts in `seeds/editorial.yaml`. Idempotent. |
 | `cli backfill <file>` | Import a research pass as evidence rows. Re-runs add nothing new. |
+| `cli run <collector ...\|all> (--project SLUG ... \| --all)` | Run evidence collectors. Exit code 1 if any project errored. |
 | `cli adapter <metadao\|star> [--fixture F]` | Print what a launchpad adapter sees. |
+| `python scripts/record_fixtures.py [group[/name]]` | Re-record real API responses as test fixtures. |
+
+## Collectors (`collectors/sources/`)
+
+`run all` uses this order. Each project runs in its own savepoint, so one failure never stops the run,
+and each project gets one log line per collector.
+
+| Collector | Source | Needs | Writes |
+|---|---|---|---|
+| `liveness` | the project's website / app / docs URL | - | `product.site:*`, `code.github_links:*`, `product.app_links:*` |
+| `github` | GitHub REST API | `GITHUB_TOKEN` (60 req/h without) | `code.repo/contributors/commit_activity/commits_since_launch/releases/readme:<repo>`, `code.github_owner:<owner>`, `repo_weekly_activity` |
+| `founders` | GitHub, for usernames published in the seed data only | `GITHUB_TOKEN` | `team.github_account/github_top_repos/commits_to_project:<login>` |
+| `onchain` | Solana RPC (Helius) | `HELIUS_API_KEY` | `token.mint`, `token.top_holders`, `market.holder_count`*, `token.deployer`*, `token.deployer_mints`* (*Helius only) |
+| `market` | DexScreener `/tokens/v1` (30 mints/request) | - | `market.dexscreener` (incl. "no pool found"), `token_snapshots` |
+| `treasury` | editorial claims + onchain balances of labelled treasury accounts | RPC for balances | `treasury.claim:*` (claims), `treasury.onchain:*`, `treasury.runway_computed`, `treasury_snapshots` |
+| `governance` | editorial proposals | - | `proposals`, `treasury.proposal:*` |
+| `traction` | DefiLlama TVL/revenue, Apple App Store lookup | - | `traction.defillama_tvl/defillama_revenue:<slug>`, `traction.app_store:apple:<id>` |
+| `news` | editorial incidents and follow-on funding | - | `incident:*`, `traction.follow_on_funding:*` |
+
+Evidence keys are `<category>.<thing>[:<qualifier>]`. `collectors/evidence.py` is the only write path.
+A value seen again only bumps `last_checked_at`, and a changed value adds a new row.
+
+### Adding things
+- **A launchpad:** subclass `LaunchpadAdapter` in `collectors/launchpads/<slug>.py`, add it to
+  `LAUNCHPADS` in `collectors/seed.py`, add a recorded fixture and tests, and record its access
+  method and terms check below.
+- **A collector:** subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py`,
+  record fixtures with `scripts/record_fixtures.py`, and test the parsers.
+- **Editor-approved facts** (known accounts, DefiLlama slugs, treasury claims, proposals, incidents,
+  funding): add them to `seeds/editorial.yaml`. Every entry needs a `source_url`.
 
 ## Layout
 
 ```
 collectors/
-  config.py db.py models.py logs.py http.py evidence.py   shared plumbing
-  seed.py backfill.py cli.py
+  config.py db.py models.py logs.py http.py evidence.py editorial.py   shared plumbing
+  seed.py backfill.py cli.py run.py
   launchpads/ base.py metadao.py star.py                  one adapter per launchpad
+  sources/    base.py solana.py + one module per collector
 migrations/        Alembic (the only owner of the schema)
-seeds/             curated, checked input data
+seeds/             curated input data (projects, research pass, editorial facts)
+scripts/           fixture recorder
 tests/fixtures/    offline fixtures (see tests/fixtures/README.md)
 ```
-
-### Adding a launchpad
-Subclass `LaunchpadAdapter` in `collectors/launchpads/<slug>.py`, implement `list_projects()`,
-`list_raises()` and `project_detail()`, add the launchpad to `LAUNCHPADS` in `collectors/seed.py`,
-add a recorded fixture and tests, and record the access method and terms check below.
 
 ## Decisions
 
 Simplest reasonable choices where the spec was open. Change any of them by editing here first.
 
+### Phase 1
 1. **Repo location.** `receipts/` is its own git repo inside the working folder, kept apart from
    the unrelated `gstack/` checkout next to it.
 2. **Python 3.11+.** The build machine has Python 3.11.4 and no 3.12. The code targets 3.11 syntax
@@ -71,38 +101,78 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
 7. **People are never merged on a name alone.** They match on a published GitHub or X handle, or on
    the same name within the same project. `is_anonymous` stays empty (Unknown): it is never inferred.
 8. **Backfill mapping** (full table in `collectors/backfill.py`):
-   - MetaDAO runway is stored as a **claim** (company-reported). Market, holder, raise and authority
-     figures are **checks** sourced to the URLs in the research file.
+   - MetaDAO runway is stored as a **claim** (company-reported). Traction lines are claims when the
+     text says "company claim" or every source is the launchpad itself (fixed in Phase 2; Phase 1
+     marked them all as checks).
+   - Market, holder, raise and authority figures are **checks** sourced to the URLs in the research
+     file.
    - `valuation` is stored as `market.valuation_usd`, not as FDV, because the file doesn't say which
-     it is. The Phase 2 market collector records FDV directly.
-   - Token authority notes use the Solana Explorer page for the mint as their source link, because the
-     research pass read them over RPC and the explorer is where a reader can check them.
-   - The research pass's free-text `flags` and `team` lines are not imported. They are curator notes
-     (one is close to price commentary), and Phase 3 computes flags from rules. Values without a
-     source, such as "None found." traction, are not imported either, so they show as Unknown.
+     it is. The market collector records FDV directly.
+   - Token authority notes use the Solana Explorer page for the mint as their source link.
+   - The research pass's free-text `flags` and `team` lines are not imported (they are curator notes,
+     and Phase 3 computes flags from rules). Values without a source, such as "None found." traction,
+     are not imported either, so they show as Unknown.
    - Research-pass scores go into `coverage_scores` with `version: v1-research-pass`, so Phase 3 can
      compare v2 against them.
-9. **Launchpad access (checked 2 Dec 2026):**
-   - **MetaDAO: no scraping.** The Terms of Service (updated 29 Jun 2026) forbid using "any robot,
-     spider, or other automatic device… to access the Services… including monitoring or copying",
-     and metadao.fi sits behind a Vercel bot checkpoint. The adapter instead confirms MetaDAO tokens
-     through DexScreener's public token API (`dexId: metadao`) for the seeded mints, and never calls
-     metadao.fi. Raises, treasury and decisions need onchain reads of MetaDAO's programs (Phase 2) or
-     written permission or an API from MetaDAO. *Owner decision needed.*
-   - **Star: undocumented `GET /api/projects`.** Live fetching is off (`STAR_LIVE_FETCH=false`). The
-     terms could not be read because star.fun failed TLS certificate verification from the build
-     machine, in both curl and a browser. Turn it on only after reading the terms or getting a yes
-     from the Star team.
-   - **DexScreener:** documented public API. The rate limit and terms still need re-checking when the
-     site is reachable; it failed the same TLS check from the build machine.
-10. **Fixtures.** Because of the TLS failures, both adapter fixtures are **synthetic**, built from the
-    confirmed field names and seed values. They are labelled `SYNTHETIC_` and should be replaced with
-    recorded responses (`tests/fixtures/README.md`).
-11. **Star raises.** `list_raises()` returns nothing for both adapters until a real response shows
-    the raise fields. Guessing field names would put made-up data on the calendar.
-12. **HTTP.** One client (`collectors/http.py`) with a descriptive User-Agent, exponential backoff on
-    429/5xx, `Retry-After` support and an on-disk dev cache.
+9. **Launchpad access (checked 2 Dec 2026).** Both launchpads forbid automated access, so
+   `collectors/http.py` refuses any request to `metadao.fi` or `star.fun`
+   (`NO_AUTOMATION_HOSTS`). The liveness collector skips those hosts too (Star's own token site is
+   star.fun). A host comes off that list only with written permission from its operator.
+   - **MetaDAO:** the Terms of Service (updated 29 Jun 2026) forbid using "any robot, spider, or
+     other automatic device… to access the Services… including monitoring or copying", and the site
+     is behind a Vercel bot checkpoint. The adapter confirms MetaDAO tokens through DexScreener
+     (`dexId: metadao`) for the seeded mints. Raises, treasury and decisions need onchain reads of
+     MetaDAO's programs, or permission or an API from MetaDAO. *Owner decision needed.*
+   - **Star:** the Terms of Use (last updated 16 Jan 2025, section 21.1(i)) forbid "web crawlers,
+     bots, spiders or other automatic devices… to access, obtain, copy or monitor any part of the
+     platform", and `robots.txt` has `Disallow: /api/`. The adapter stays off (`STAR_LIVE_FETCH=false`
+     plus the host block). Star requested this product in the Solana RFS, so permission or an official
+     feed is the natural next step. *Owner decision needed.*
+10. **Star raises.** `list_raises()` returns nothing for both adapters. Guessing field names would put
+    made-up data on the calendar.
+
+### Phase 2
+11. **External APIs checked against current docs (2 Dec 2026):**
+    - DexScreener `/tokens/v1/{chain}/{addresses}`: up to 30 addresses, 300 requests/minute. Its API
+      terms allow commercial use, but not "a product or service whose primary purpose is to compete
+      directly with DEX Screener". Receipts is a research product, not a trading terminal. Revisit this
+      before the Phase 9 trade button.
+    - Helius free tier: 10 RPC req/s, 2 DAS req/s, 1M credits/month.
+    - DefiLlama free API: TVL from `/protocol/{slug}`, revenue from
+      `/summary/fees/{slug}?dataType=dailyRevenue`. There's no numeric rate limit; 429 means use the
+      pro API.
+    - GitHub REST version 2022-11-28.
+12. **Churn control.** Exact market numbers live in `token_snapshots` (one row per project per hour,
+    shared by the market and onchain collectors). Evidence rows round liquidity, volume, FDV, TVL,
+    holder counts and stars to 2 significant figures, so an hourly run only adds a row when something
+    meaningfully changes.
+13. **Wallets-only holder share.** `top10_pct_wallets_only` excludes holders labelled in
+    `known_accounts`, plus any owner that is a PDA (off the ed25519 curve), meaning program-controlled
+    accounts such as pools, vaults and vesting contracts. These show as label `program`. The raw figure
+    is kept alongside.
+14. **Helius-only parts.** Holder count (DAS `getTokenAccounts`, capped at 10,000 accounts) and the
+    deployer check (fee payer of the mint's first transaction via `getTransactionsForAddress`, plus
+    mints it created in its first 100 transactions) only run on a Helius RPC URL. Every public RPC
+    tried refuses `getTokenLargestAccounts`, so those fixtures are synthetic (`tests/synthetic.py`)
+    until a key is set.
+15. **Treasury and governance** come from `seeds/editorial.yaml` (editor-entered, sourced) and from
+    onchain balances of accounts labelled `treasury`/`multisig`. Computed runway counts stablecoins
+    only. Reading MetaDAO's decision markets onchain (from its program IDL) is not built yet.
+16. **Editor-approved facts** live in `seeds/editorial.yaml`, and every entry needs a source URL.
+    Facts in the research file without a URL (the Avici exploit, Umbra's previous $100K budget) are
+    listed there as "not added yet".
+17. **Liveness placeholder rule.** A phrase like "coming soon" only marks a placeholder when it's in
+    the page title or the page has under 1,500 characters of text. Real sites say "feature X coming
+    soon" (Umbra did).
+18. **Privacy.** Founders are looked up only through GitHub usernames the seed data published.
+    Apple's seller/developer name is not stored, because for individual developers it's a personal
+    name that could de-anonymise a pseudonymous founder. The fixture recorder strips personal
+    profile fields (name, location, bio, email, seller) before writing.
+19. **Build machine TLS.** curl and the system browser on the build machine reject star.fun's and
+    DexScreener's certificates (a macOS trust-store issue), but Python's certifi bundle accepts them.
+    The collectors use Python, so this doesn't affect them.
 
 ## Rules this code enforces
 Every evidence row has a `source_url` and a timestamp. Claims and checks are separate (`kind`).
-Missing values stay missing. No personal data beyond public, role-related links.
+Missing values stay missing. No personal data beyond public, role-related links. Sites whose terms
+forbid automation are never requested.

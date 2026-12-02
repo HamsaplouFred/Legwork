@@ -18,8 +18,9 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from collectors.editorial import Editorial, read_editorial
 from collectors.logs import log
-from collectors.models import Launchpad, Person, Project, ProjectPerson, Repo
+from collectors.models import KnownAccount, Launchpad, Person, Project, ProjectPerson, Repo
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +35,7 @@ LAUNCHPADS = {
         "name": "Star",
         "url": "https://star.fun",
         "has_public_api": False,
-        "notes": "Pages load from an undocumented GET /api/projects. Terms not yet confirmed.",
+        "notes": "Terms 21.1(i) forbid bots; robots.txt disallows /api/. See README Decisions.",
     },
 }
 
@@ -226,7 +227,27 @@ def upsert_project(session: Session, sp: SeedProject, launchpads: dict[str, Laun
     return project
 
 
-def load_seeds(session: Session, projects_path: Path, star_path: Path | None) -> int:
+def load_known_accounts(session: Session, ed: Editorial) -> int:
+    """Editor-labelled addresses (from project-published sources) -> known_accounts."""
+    slugs = {p.slug: p.id for p in session.scalars(select(Project)).all()}
+    for a in ed.known_accounts:
+        if a.project and a.project not in slugs:
+            raise ValueError(f"known account {a.address}: unknown project {a.project!r}")
+        row = session.get(KnownAccount, a.address) or KnownAccount(address=a.address)
+        row.label = a.label
+        row.project_id = slugs.get(a.project) if a.project else None
+        row.source_url = str(a.source_url)
+        session.add(row)
+    session.flush()
+    return len(ed.known_accounts)
+
+
+def load_seeds(
+    session: Session,
+    projects_path: Path,
+    star_path: Path | None,
+    editorial_path: Path | None = None,
+) -> int:
     primary = read_seed_file(projects_path)
     secondary = read_seed_file(star_path) if star_path else []
     merged = merge_seeds(primary, secondary)
@@ -234,4 +255,6 @@ def load_seeds(session: Session, projects_path: Path, star_path: Path | None) ->
     for sp in merged:
         upsert_project(session, sp, launchpads)
         log(logger, "seeded project", project=sp.slug, launchpad=sp.launchpad)
+    n_accounts = load_known_accounts(session, read_editorial(editorial_path))
+    log(logger, "seeded known accounts", count=n_accounts)
     return len(merged)

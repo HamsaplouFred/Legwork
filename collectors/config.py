@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     site_url: str = "http://localhost:3000"
     star_live_fetch: bool = False
     http_cache_dir: str = ".cache/http"
+    # Seconds to reuse a cached raw response. 0 disables the cache (CI and production).
+    http_cache_ttl: int = 3600
 
 
 @lru_cache

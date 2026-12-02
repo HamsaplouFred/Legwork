@@ -1,8 +1,9 @@
 """Star (star.fun) adapter.
 
 Access method: Star's project pages load their data from GET https://star.fun/api/projects, which
-is undocumented. Live fetching is OFF unless STAR_LIVE_FETCH=true, and stays off until Star's terms
-are confirmed or the Star team says yes (README "Decisions").
+is undocumented. Star's Terms of Use (section 21.1(i)) forbid bots and crawlers and robots.txt
+disallows /api/, so live fetching is OFF: STAR_LIVE_FETCH=false, and star.fun is in
+collectors.http.NO_AUTOMATION_HOSTS. Both change only with written permission from Star.
 
 Confirmed field names (from the 2 Dec 2026 research pass): contract_address, developer_wallet,
 github_project, is_verified, team_manual. Other field names (name, ticker, raise data) have not been
@@ -130,7 +131,8 @@ class StarAdapter(LaunchpadAdapter):
                 )
             from collectors.http import HttpClient
 
-            self._fetch = HttpClient().get_json
+            client = HttpClient()
+            self._fetch = lambda url: client.get(url).json()
         return self._fetch(API_URL)
 
     def list_projects(self) -> list[ListedProject]:

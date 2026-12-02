@@ -1,0 +1,49 @@
+# seeds/editorial.yaml: editor-approved facts that no collector can fetch automatically.
+#
+# Rules (SPEC 2.2, 2i):
+#   - every entry needs a source_url a reader can open; the loader rejects entries without one
+#   - only public, project-related facts; nothing about founders' private lives
+#   - `project` is a slug from projects.yaml / star_test_cases.yaml
+# Entries below were taken from seeds/evidence_2026-12-02.json, where the source URL was given.
+#
+# Not added yet (no source URL in the research file; add one to include them):
+#   - avici incident: 28 Aug 2026 exploit via third-party (Rain) card contract, 1,685 users,
+#     $500,859 lost, full reimbursement promised
+#   - umbra: previous monthly budget ($100K) before the $150K V2 budget
+
+# Addresses labelled from the project's own published sources (pool, treasury, vesting, multisig,
+# exchange). Used to label top holders and mint authorities.
+known_accounts: []
+
+# DefiLlama protocol slugs, where the protocol is listed.
+defillama:
+  - project: solomon
+    slug: solomon-usdv
+    source_url: https://defillama.com/protocol/solomon-usdv
+  - project: loyal
+    slug: loyal-earn
+    source_url: https://defillama.com/protocol/loyal-earn
+
+# Company-reported treasury/budget figures (stored as CLAIMS).
+treasury_claims: []
+
+# Governance decisions (budget changes, buybacks, liquidations).
+proposals:
+  - project: umbra
+    external_id: editorial:umbra-v2-monthly-budget
+    title: "Approve a $150K monthly budget for Umbra V2"
+    outcome: passed
+    effect: {type: budget_change, from_usd: null, to_usd: 150000}
+    source_url: https://01resolved.com/research/metadao-reallocates-1-9m-from-ownership-capital-to-an-ecosystem-fund-and-rip-cars-closes-its-1-5m-round/
+
+# Security incidents (exploits, outages with user losses).
+incidents: []
+
+# Follow-on funding rounds after the launchpad raise.
+funding:
+  - project: ripcars
+    date: 2026-10-29
+    round: strategic
+    amount_usd: 1500000
+    investors: [DBA, Colosseum]
+    source_url: https://01resolved.com/research/metadao-reallocates-1-9m-from-ownership-capital-to-an-ecosystem-fund-and-rip-cars-closes-its-1-5m-round/

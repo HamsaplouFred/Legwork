@@ -85,7 +85,8 @@ class MetaDAOAdapter(LaunchpadAdapter):
         if self._fetch is None:
             from collectors.http import HttpClient
 
-            self._fetch = HttpClient().get_json
+            client = HttpClient()
+            self._fetch = lambda url: client.get(url).json()
         return self._fetch
 
     def list_projects(self) -> list[ListedProject]:

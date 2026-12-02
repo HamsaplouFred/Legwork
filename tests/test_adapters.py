@@ -13,7 +13,12 @@ from collectors.launchpads.star import (
 from tests.conftest import FIXTURES
 
 STAR_FIXTURE = json.loads((FIXTURES / "star/SYNTHETIC_api_projects.json").read_text())
+# Synthetic: edge cases (several pairs per token, non-metadao pools, untracked mints).
 DEX_FIXTURE = json.loads((FIXTURES / "metadao/SYNTHETIC_dexscreener_tokens.json").read_text())
+# Recorded from api.dexscreener.com on 2 Dec 2026.
+DEX_RECORDED = json.loads(
+    json.loads((FIXTURES / "http/dexscreener/tokens_batch.json").read_text())["response"]["text"]
+)
 
 METADAO_SEED = {
     "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta": "ripcars",
@@ -101,6 +106,13 @@ def test_metadao_lists_seeded_tokens_with_metadao_pools():
     assert cars.launchpad_url == "https://metadao.fi/companies/ripcars"
     assert all("metadao.fi" not in u for u in seen_urls)
     assert all(u.startswith("https://api.dexscreener.com/tokens/v1/solana/") for u in seen_urls)
+
+
+def test_metadao_recorded_response():
+    projects = MetaDAOAdapter(METADAO_SEED, fetch_json=lambda _u: DEX_RECORDED).list_projects()
+    assert sorted(p.slug for p in projects) == ["loyal", "ripcars", "umbra"]
+    assert {p.ticker for p in projects} == {"CARS", "UMBRA", "LOYAL"}
+    assert all(p.extra["pair_address"] for p in projects)
 
 
 def test_metadao_batches_30_mints_per_request():

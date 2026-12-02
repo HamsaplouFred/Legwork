@@ -1,0 +1,17 @@
+{
+ "recorded_at": "2026-12-02T16:50:16Z",
+ "request": {
+  "method": "GET",
+  "url": "https://api.llama.fi/protocol/receipts-no-such-protocol"
+ },
+ "response": {
+  "status": 400,
+  "headers": {
+   "content-type": "text/plain; charset=utf-8"
+  },
+  "text": "Protocol not found",
+  "final_url": "https://api.llama.fi/protocol/receipts-no-such-protocol",
+  "redirects": [],
+  "error": null
+ }
+}
