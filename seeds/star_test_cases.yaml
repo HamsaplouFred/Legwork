@@ -1,0 +1,480 @@
+# seeds/projects.yaml
+# Hand-curated starting list for Receipts: 26 tokens (24 projects) launched on Star
+# (star.fun). Pullfun's developer wallet launched 3 tokens, and all three are listed.
+#
+# Collected 2 Dec 2026 from Star's public project pages (the data comes from the
+# endpoint those pages load, GET https://star.fun/api/projects) and from GitHub's
+# public API for the GitHub links.
+#
+# Selection: the most active projects on Star's /projects list (by market cap and
+# investor count) as of 2 Dec 2026, plus Trace (featured on the Star homepage).
+# Star lists 451 tokens, most with almost no investors. One obvious junk launch
+# ("nope", by "nothanks") was left out.
+#
+# Every value here is a CLAIM made by the project on Star, not a verified fact.
+# The collectors must check them. Founder names appear exactly as shown on Star,
+# and many are pseudonyms. Only project-published links are included. Team photos
+# and personal profiles are deliberately left out (see SPEC.md rule 2.4).
+#
+# Fields added beyond SPEC.md Phase 1 (the agent should add them to the schema):
+#   ticker, github_owner (GitHub user/org the project linked, when no specific
+#   repo was given), deployer_wallet (developer wallet as Star reports it: a claim
+#   for the onchain collector to confirm), launchpad_verified (Star's own
+#   "verified" badge), notes (curator notes: factual observations to check, never
+#   shown as evidence).
+#
+# launchpad_url: Star's project URLs follow the pattern <ticker>-<first 8 chars of
+# mint, lowercased>. 20 were seen directly on Star. These 6 were built from the
+# pattern and not opened, so the ingester should check them: adcode-4rhjfshj,
+# think-fghty8vr, weez-3q2o9h2w, pullfun-6sbz2bs8, pullfun-adnohmyi, full-5nzappfx.
+#
+# Note for Phase 1 "launchpad ingest": Star has no documented public API.
+# GET https://star.fun/api/projects returns the full project list as JSON
+# (undocumented). Check Star's terms of service, or ask the Star team, before
+# using it in an automated ingester.
+
+- slug: star-stargwr5
+  name: Star
+  ticker: STAR
+  launchpad: star
+  launchpad_url: https://star.fun/projects/star-stargwr5
+  mint_address: StargWr5r6r8gZSjmEKGZ1dmvKWkj79r2z1xqjFstar
+  website_url: https://www.star.fun
+  docs_url: https://docs.star.fun/
+  x_handle: stardotfun
+  category: utility
+  launch_date: 2025-06-23
+  launchpad_verified: true
+  deployer_wallet: 3jvjfHrmPD7pNkxJib84utDwqoP7TxDduoKgQHwTsmuT
+  repos: []
+  team:
+    - {display_name: Darryn, role: founder, source_url: https://star.fun/projects/star-stargwr5}
+    - {display_name: Adam Bergeman, role: founder, x_handle: adamcreates_, source_url: https://solana.com/request-for-startups}
+  notes: Launchpad's own token. An older STAR token (2dPkLQ...bstar) is now marked "Star (Deprecated)" on Solana Compass; don't confuse the two.
+
+- slug: compute-4wtwlfkm
+  name: Decentralized Compute Company
+  ticker: COMPUTE
+  launchpad: star
+  launchpad_url: https://star.fun/projects/compute-4wtwlfkm
+  mint_address: 4WtWLfKMMexVN5RkDAh88bs5rUx89GXuoDGnb7QVStar
+  website_url: http://decentralizedcompute.company
+  x_handle: computecompany
+  category: utility
+  launch_date: 2026-07-22
+  launchpad_verified: true
+  deployer_wallet: AmP7LzuR7nx7gkmi3Po9WQkomByLoQNzb6ojeTYQbxcB
+  repos: []
+  team:
+    - {display_name: Anil Yagiz, role: founder, source_url: https://star.fun/projects/compute-4wtwlfkm}
+  notes: Star page showed the top 2 holders with 20% of supply each on 2 Dec 2026; check whether these are pool or vesting accounts. Website is http, not https.
+
+- slug: play-playu3pk
+  name: DualMint
+  ticker: PLAY
+  launchpad: star
+  launchpad_url: https://star.fun/projects/play-playu3pk
+  mint_address: PLaYu3PKhGqtmvuwp7GuyTY1PG6JkwgE7R45Zqystar
+  website_url: https://www.dualmint.com/
+  x_handle: DualMintRWA
+  category: other
+  launch_date: 2026-09-22
+  launchpad_verified: true
+  deployer_wallet: 2nPxoXkEDAY4FJAwxDUSGBu4wMj4nzP8Zz9feonGdSj7
+  repos: []
+  team:
+    - {display_name: Bill Lee, role: founder, x_handle: billtlee, source_url: https://star.fun/projects/play-playu3pk}
+  notes: Real-world-asset revenue-share token (claims to be backed by 200 claw machines in Shenzhen, with monthly USDC payouts targeting 12–15% a year). Out of scope for the utility-first launch; keep as an "other" example. Its yield claims can't be checked onchain.
+
+- slug: skillspk-g9uu9p3r
+  name: Skills.Poker
+  ticker: SKILLSPK
+  launchpad: star
+  launchpad_url: https://star.fun/projects/skillspk-g9uu9p3r
+  mint_address: G9uu9P3rfEFWAz9P4S8EcK5Y82n91BDDi9Zc7smQKSXY
+  website_url: https://skillspoker.com
+  x_handle: skillspoker
+  category: other
+  launch_date: 2026-07-07
+  launchpad_verified: true
+  deployer_wallet: 2g3o3rRZYe5ASYUHrryypQKKp86UECHRHxoE26Pwa8oj
+  repos: []
+  team:
+    - {display_name: Sandy Corsillo, role: founder, source_url: https://star.fun/projects/skillspk-g9uu9p3r}
+  notes: Pitch is "Poker, rebuilt for the age of AI agents" (gambling-adjacent, so categorised as other).
+
+- slug: auriela-glm4nrju
+  name: Auriela
+  ticker: AURIELA
+  launchpad: star
+  launchpad_url: https://star.fun/projects/auriela-glm4nrju
+  mint_address: GLM4nRjuC1WRdtAysUrB1bfownX2MCHAb49hanpcStar
+  website_url: https://auriela.io
+  x_handle: aurielalabs
+  category: utility
+  launch_date: 2026-07-23
+  launchpad_verified: true
+  deployer_wallet: 2SVsKbgVGMhh1uJgCMRvobmiZiqPrWpVqi3WLVHsV3qT
+  repos: []
+  team:
+    - {display_name: Pawlos, role: founder, source_url: https://star.fun/projects/auriela-glm4nrju}
+    - {display_name: Jammel, role: core, x_handle: jammely985, source_url: https://star.fun/projects/auriela-glm4nrju}
+  notes: Team member's title on Star claims "Ex-Google". Record this as a claim; there's no evidence for it in the seed data.
+
+- slug: cripto-dlj1kczu
+  name: Criptomonedas.do
+  ticker: CRIPTO
+  launchpad: star
+  launchpad_url: https://star.fun/projects/cripto-dlj1kczu
+  mint_address: DLJ1KCZU7VwL3pfgPb15pZypJjhS2necfvK3ihoQStar
+  website_url: https://criptomonedas.do
+  x_handle: CriptomonedasDO
+  category: utility
+  launch_date: 2026-09-08
+  launchpad_verified: false
+  deployer_wallet: 7EzaRqMtmppUeQAG2kRBj8eZ3TTQrRZbQKUNctSBsofJ
+  github_owner: cmdt-us
+  repos: []
+  team:
+    - {display_name: Wolfhodl, role: founder, x_handle: wolfhodl, source_url: https://star.fun/projects/cripto-dlj1kczu}
+  notes: Linked GitHub account cmdt-us was created 2026-08-08 and had 0 public repos on 2 Dec 2026 (checked via the GitHub API).
+
+- slug: vlo-7bfspc7h
+  name: Vello Agents
+  ticker: VLO
+  launchpad: star
+  launchpad_url: https://star.fun/projects/vlo-7bfspc7h
+  mint_address: 7bFSPC7HXV9wxikGRphE55kHTiGnX8bmMiZDeYUnuwN3
+  website_url: https://velloagents.com
+  x_handle: velloagents
+  category: utility
+  launch_date: 2026-10-01
+  launchpad_verified: false
+  deployer_wallet: 2Pce1TdRcz9Za9fYCAhnLMcgoHfQfcpVoJfAS1e8DyAq
+  repos: []
+  team:
+    - {display_name: Along Rocket, role: founder, source_url: https://star.fun/projects/vlo-7bfspc7h}
+  notes: Pitch is vague ("The global attention economy of Solana").
+
+- slug: nahla-7nu18kic
+  name: Nahla.chat
+  ticker: NAHLA
+  launchpad: star
+  launchpad_url: https://star.fun/projects/nahla-7nu18kic
+  mint_address: 7nu18KicDnB5ujiqX4dqCprNSrzF5eyBkRsSTJjrtbMA
+  website_url: https://nahla.chat
+  x_handle: nahla_chat
+  category: utility
+  launch_date: 2026-07-07
+  launchpad_verified: false
+  deployer_wallet: DniuHBMyeNECsqYgCvcKGyGXzwQB61vgUhqLd6pa74Tw
+  repos: []
+  team:
+    - {display_name: ian, role: founder, source_url: https://star.fun/projects/nahla-7nu18kic}
+  notes: AI "twin" chat product for creators.
+
+- slug: xa-mwibtvvm
+  name: Xcursions
+  ticker: XA
+  launchpad: star
+  launchpad_url: https://star.fun/projects/xa-mwibtvvm
+  mint_address: MWibtVvMXrY5HCaM5a6LPuHQHtDCGEPtiLYpcULstar
+  website_url: http://www.xcursions.ng
+  x_handle: xcursionsdotng
+  category: utility
+  launch_date: 2026-09-07
+  launchpad_verified: false
+  deployer_wallet: DMv8yFhRPqefcqCiLWyrzw7iNvR4LpLXXV34kfKBKVe4
+  repos: []
+  team:
+    - {display_name: akpotare tega, role: founder, source_url: https://star.fun/projects/xa-mwibtvvm}
+  notes: African travel booking app. Website is http, not https.
+
+- slug: ttcs-3agcyx63
+  name: Tetrac.xyz
+  ticker: TTCS
+  launchpad: star
+  launchpad_url: https://star.fun/projects/ttcs-3agcyx63
+  mint_address: 3AgCYX63KY3u7VeTbQpDk7poxKb1KAPvXRbLMxRhz5HU
+  website_url: https://tetrac.xyz
+  x_handle: tetrac_xyz
+  category: utility
+  launch_date: 2026-07-07
+  launchpad_verified: false
+  deployer_wallet: 141QxxPoQP6JoXkzYoFhMHCN8NYMXhJQmrEmQHo1c5M5
+  github_owner: tetrac-official
+  repos:
+    - {owner: tetrac-official, name: tetrac-login-sdk, is_primary: true}
+  team:
+    - {display_name: Tetrac, role: founder, source_url: https://star.fun/projects/ttcs-3agcyx63}
+    - {display_name: Hedgebitcoin, role: core, x_handle: RealTradingTool, source_url: https://star.fun/projects/ttcs-3agcyx63}
+  notes: tetrac-login-sdk was the most recently pushed public repo on tetrac-official (not a fork) on 2 Dec 2026. Confirm it's the main product repo.
+
+- slug: ega-d1xjfcv9
+  name: EGA (Elite Gold Academy)
+  ticker: EGA
+  launchpad: star
+  launchpad_url: https://star.fun/projects/ega-d1xjfcv9
+  mint_address: D1XjFcV9wVFA4oBd6HbNm7aYgsVD5ZCSJSP4s67kX22U
+  website_url: https://www.elitegoldacademy.com/
+  category: utility
+  launch_date: 2026-09-17
+  launchpad_verified: false
+  deployer_wallet: J6GtzQhsVy8Fjw2r3Rh5cYGUuiCuGZDw9DP6szr9EpdT
+  repos: []
+  team:
+    - {display_name: Aaron Corky J, role: founder, github_username: AaronCorkyj, source_url: https://star.fun/projects/ega-d1xjfcv9}
+  notes: GitHub link on Star points to the founder's personal account, not a project repo. Their most recently pushed repo (worldmonitor) is a fork. No project repo identified yet.
+
+- slug: spine-7ccb6ueg
+  name: Spine
+  ticker: SPINE
+  launchpad: star
+  launchpad_url: https://star.fun/projects/spine-7ccb6ueg
+  mint_address: 7cCB6UeGhskpKGSyiUkKZ2Hm3ibEjhcKo27iRcdtstar
+  website_url: https://thealxlabs.poke.site
+  x_handle: thealxlabs
+  category: utility
+  launch_date: 2026-07-08
+  launchpad_verified: false
+  deployer_wallet: 9bdRUnLSvDpBMdB2u6XL8gq83NdKFJwQDVuyihQvXTMu
+  repos: []
+  team:
+    - {display_name: Alexander Wondwossen, role: founder, source_url: https://star.fun/projects/spine-7ccb6ueg}
+  notes: Website is on a site-builder subdomain (poke.site), not its own domain.
+
+- slug: ultraner-c9wu1psm
+  name: Ultraner
+  ticker: ULTRANER
+  launchpad: star
+  launchpad_url: https://star.fun/projects/ultraner-c9wu1psm
+  mint_address: C9WU1psmnFyxUufhSxpSP3Sz7SCY2Pop1s4WRt6iStar
+  website_url: https://ultraner.com
+  x_handle: Ultranerpayment
+  category: utility
+  launch_date: 2026-09-02
+  launchpad_verified: false
+  deployer_wallet: Fx8Db3PUp2R1Y6rQ2GusLwbPyPa46ihVTpFyb9NxieGT
+  repos: []
+  team:
+    - {display_name: Grack Harxat, role: founder, source_url: https://star.fun/projects/ultraner-c9wu1psm}
+  notes: Pan-African mobile payments API.
+
+- slug: seed-3n5qxgyf
+  name: OpenSeed
+  ticker: SEED
+  launchpad: star
+  launchpad_url: https://star.fun/projects/seed-3n5qxgyf
+  mint_address: 3n5qxGyfAyAECVgGxhBA1Me5Q7hfp7CCttpRUtUzStar
+  website_url: https://getopenseed.app
+  x_handle: getopenseed
+  category: utility
+  launch_date: 2026-08-20
+  launchpad_verified: false
+  deployer_wallet: 5XCTjwnd1xwKJZczzcWng4b7F5tmNZDBJUrXf4S93F87
+  repos: []
+  team:
+    - {display_name: Emmanuel Bankole, role: founder, source_url: https://star.fun/projects/seed-3n5qxgyf}
+  notes: Founder-funding tool.
+
+- slug: agroflow-7xqhfb5z
+  name: Agroflow
+  ticker: AGROFLOW
+  launchpad: star
+  launchpad_url: https://star.fun/projects/agroflow-7xqhfb5z
+  mint_address: 7xQhfb5zJ9dzEKgBdcUgsT9hHiWaAJenLqC7p2HKstar
+  website_url: http://agroflow.es
+  x_handle: AgroFlow_es
+  category: other
+  launch_date: 2026-08-08
+  launchpad_verified: false
+  deployer_wallet: 7tDfJzRAEcGYCKex2P7afDUW8HkAEJHpbsUEKtMETpbW
+  repos: []
+  team:
+    - {display_name: Borja Mosconi Rubio, role: founder, source_url: https://star.fun/projects/agroflow-7xqhfb5z}
+  notes: Pitch is "We tokenize olive oil" (a real-world asset). Website is http, not https.
+
+- slug: qyp-973rvpko
+  name: QYP
+  ticker: QYP
+  launchpad: star
+  launchpad_url: https://star.fun/projects/qyp-973rvpko
+  mint_address: 973rvpKoc7jcun7HHGejiu69k7zNus4m1QVkcLTkf55s
+  website_url: https://quantumyieldpartners.com/
+  category: utility
+  launch_date: 2026-09-24
+  launchpad_verified: false
+  deployer_wallet: BUJW96ntygG17FW2T5STi5J3wZ3Rwros5gKRBh9onnqb
+  repos: []
+  team:
+    - {display_name: Ilia Macuka, role: founder, source_url: https://star.fun/projects/qyp-973rvpko}
+    - {display_name: Dusan Radenovic, role: founder, source_url: https://star.fun/projects/qyp-973rvpko}
+    - {display_name: Vakaris Pupkus, role: founder, source_url: https://star.fun/projects/qyp-973rvpko}
+  notes: Pitch ("a personal AI that runs on your computer, glasses, and ring") doesn't obviously match the website domain (quantumyieldpartners.com). Check what the site actually shows.
+
+- slug: skiller-8dmtw3tu
+  name: Skiller AI
+  ticker: SKILLER
+  launchpad: star
+  launchpad_url: https://star.fun/projects/skiller-8dmtw3tu
+  mint_address: 8dmtW3TuYTfRyfvdGvA2rakLs2Vdf4ofxhRBCPu5Star
+  website_url: https://www.tiktok.com/@yrshfooty
+  category: other
+  launch_date: 2026-09-08
+  launchpad_verified: false
+  deployer_wallet: Ez6WjsFNDY6iq62uNJzvLY5StTtXv6euQMEHzpUCjHCn
+  repos: []
+  team:
+    - {display_name: Yaraish Azam, role: founder, source_url: https://star.fun/projects/skiller-8dmtw3tu}
+  notes: The "website" is a TikTok profile, and the pitch is just the project name. Good test case for the site_down / placeholder check.
+
+- slug: compute-ekqix4ur
+  name: The Compute Company
+  ticker: COMPUTE
+  launchpad: star
+  launchpad_url: https://star.fun/projects/compute-ekqix4ur
+  mint_address: Ekqix4Urf9AqBfT2taPzVkKACcDsbQurKBC9PDP9star
+  website_url: https://compute.company
+  category: other
+  launch_date: 2026-08-16
+  launchpad_verified: false
+  deployer_wallet: AWxAHCCsV6w7Vi7xcTcw3dTqQ8eBGwJ1RTRztHphnMSa
+  repos: []
+  team:
+    - {display_name: Clever Prophet, role: founder, source_url: https://star.fun/projects/compute-ekqix4ur}
+  notes: Same ticker (COMPUTE) and a similar name to Decentralized Compute Company but a different deployer wallet. Pitch text on Star is "99999999999". Good test case for a lookalike-token check.
+
+- slug: haga-86hmzbe4
+  name: Haga
+  ticker: HAGA
+  launchpad: star
+  launchpad_url: https://star.fun/projects/haga-86hmzbe4
+  mint_address: 86hmZBe43vU249U3mxVtxTtAoHvDVdv7KCx1dprVstar
+  website_url: https://haga.mushoodhanif.com
+  x_handle: mohdmushood
+  category: utility
+  launch_date: 2026-08-17
+  launchpad_verified: false
+  deployer_wallet: 4m6iuZoeSTdCjhhLoHNFDLp8sbxNsFGNFnmdN9eFoSuz
+  github_owner: haga-labs
+  repos: []
+  team:
+    - {display_name: Mushood Hanif, role: founder, source_url: https://star.fun/projects/haga-86hmzbe4}
+  notes: Linked GitHub (haga-labs) had 0 public repos on 2 Dec 2026. Website is a subdomain of the founder's personal domain.
+
+- slug: pullfun-6sbz2bs8
+  name: Pullfun
+  ticker: PULLFUN
+  launchpad: star
+  launchpad_url: https://star.fun/projects/pullfun-6sbz2bs8
+  mint_address: 6sbz2Bs8d89k9v8gZn4KCjs38vb4mrZzAVcHs8TWstar
+  website_url: https://pull.fun/en
+  category: other
+  launch_date: 2026-08-11
+  launchpad_verified: false
+  deployer_wallet: 2YzRfzjBCtpvsLczAz5aUqQMUGR1gqZptwaZTK4nFkiV
+  repos: []
+  team:
+    - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/pullfun-6sbz2bs8}
+  notes: The same developer wallet launched 3 tokens on Star in 4 days (PULLFUN on 9 and 11 Aug, FULL on 12 Aug). Good test case for deployer_dead_tokens.
+
+- slug: pullfun-adnohmyi
+  name: Pullfun (first launch)
+  ticker: PULLFUN
+  launchpad: star
+  launchpad_url: https://star.fun/projects/pullfun-adnohmyi
+  mint_address: AdNohMYiWUYciSDfU4AUMfW76pEDCmn3WUXLdUsAstar
+  website_url: https://pull.fun/en
+  category: other
+  launch_date: 2026-08-09
+  launchpad_verified: false
+  deployer_wallet: 2YzRfzjBCtpvsLczAz5aUqQMUGR1gqZptwaZTK4nFkiV
+  repos: []
+  team:
+    - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/pullfun-adnohmyi}
+  notes: Earlier launch by the same wallet as pullfun-6sbz2bs8.
+
+- slug: full-5nzappfx
+  name: Pullfun (FULL)
+  ticker: FULL
+  launchpad: star
+  launchpad_url: https://star.fun/projects/full-5nzappfx
+  mint_address: 5NzaPPFX6WEAz5TTc5dTzdTZmTggRZyR7W7dufgZStar
+  website_url: https://full.com
+  category: other
+  launch_date: 2026-08-12
+  launchpad_verified: false
+  deployer_wallet: 2YzRfzjBCtpvsLczAz5aUqQMUGR1gqZptwaZTK4nFkiV
+  repos: []
+  team:
+    - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/full-5nzappfx}
+  notes: Third launch by the same wallet. Website full.com is unrelated to pull.fun. Pitch is "fullpunn live".
+
+- slug: weez-3q2o9h2w
+  name: Wee Labs
+  ticker: WEEZ
+  launchpad: star
+  launchpad_url: https://star.fun/projects/weez-3q2o9h2w
+  mint_address: 3Q2o9h2wMpgAG21VSoDBWeveTyrh9oncfh78jW3astar
+  website_url: https://weelabs.io
+  x_handle: WeeLabsHQ
+  category: other
+  launch_date: 2026-09-01
+  launchpad_verified: false
+  deployer_wallet: GdLt9tXuGxFs8521x85XLVpyonggTQVYkNBZzHRAtsX
+  repos: []
+  team:
+    - {display_name: Elie Yammine, role: founder, source_url: https://star.fun/projects/weez-3q2o9h2w}
+  notes: Pitch is only "Unlock Your Potential." Product is unclear.
+
+- slug: adcode-4rhjfshj
+  name: ADCode
+  ticker: ADCODE
+  launchpad: star
+  launchpad_url: https://star.fun/projects/adcode-4rhjfshj
+  mint_address: 4rHJfSHjatjZP97dAugArhZgSxg4yxVkTBC2DMyw6QAk
+  website_url: https://adcode.bluethenics.com
+  x_handle: Bluethenics
+  category: utility
+  launch_date: 2026-10-10
+  launchpad_verified: false
+  deployer_wallet: 4D8phRXeExEErTG8LmjccjjTeiJL7po5FrTLxyJMG5ao
+  repos: []
+  team:
+    - {display_name: Sinan Faizal Bayan, role: founder, source_url: https://star.fun/projects/adcode-4rhjfshj}
+  notes: Pitch is "a free IDE that pays you to build with AI". An IDE with no linked repo is worth flagging.
+
+- slug: think-fghty8vr
+  name: THINK.
+  ticker: THINK
+  launchpad: star
+  launchpad_url: https://star.fun/projects/think-fghty8vr
+  mint_address: FGhtY8VRnPPkCnaRWJdnXWj5oe96NA3UpHDMJBNFstar
+  website_url: https://think.basketball/
+  x_handle: think_bball
+  category: utility
+  launch_date: 2026-07-08
+  launchpad_verified: false
+  deployer_wallet: FaAUjEn3yidPWJuQiCmJnYeKfrM3pFGEih6KuVGNDCVb
+  repos: []
+  team:
+    - {display_name: Lexxus, role: founder, source_url: https://star.fun/projects/think-fghty8vr}
+  notes: Basketball IQ training mobile app.
+
+- slug: trace-trchfhqr
+  name: trace
+  ticker: TRACE
+  launchpad: star
+  launchpad_url: https://star.fun/projects/trace-trchfhqr
+  mint_address: TrcHfHQrfCczwT1qJGXNwuh9DYQGpB23zB8XBQ5Star
+  website_url: https://remindmetrace.com
+  x_handle: remindmetrace
+  category: utility
+  launch_date: 2026-04-27
+  launchpad_verified: true
+  deployer_wallet: AyaTEo8wKXSspMFYe5WTpEuVyYEMXAhzC1yQGJ1ei8za
+  repos: []
+  team:
+    - {display_name: Arhaan Keshwani, role: founder, source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: Joey Zhang, role: founder, x_handle: joeysixfive, source_url: https://star.fun/projects/trace-trchfhqr}
+  notes: Voice-first reminder app. The Star homepage showed $15,000 raised. Star listed the website without https:// (as "remindmetrace.com"); added here.

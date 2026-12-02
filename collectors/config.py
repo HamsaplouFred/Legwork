@@ -1,0 +1,27 @@
+"""Settings loaded from the environment / .env. Secrets never live in code."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    database_url: str = "sqlite:///receipts.db"
+    github_token: str | None = None
+    helius_api_key: str | None = None
+    solana_rpc_url: str | None = None
+    anthropic_api_key: str | None = None
+    llm_model: str | None = None
+    telegram_bot_token: str | None = None
+    site_url: str = "http://localhost:3000"
+    star_live_fetch: bool = False
+    http_cache_dir: str = ".cache/http"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

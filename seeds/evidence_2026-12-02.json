@@ -1,0 +1,762 @@
+{
+  "generated": "2026-12-02",
+  "method": "Builds seeds/evidence_2026-12-02.json and prints the evidence scorecard.\n\nEvery value below was collected on 2 Dec 2026 from the source named next to it.\nScoring rules (0-2 points each, max 10) are deliberately simple and explainable:\n  traction : 2 = independent source reports real usage/revenue; 1 = some usage signal; 0 = none found\n  code     : 2 = public non-fork repos pushed in last 30 days (3+); 1 = some public code, older or thin; 0 = none public\n  runway   : 2 = >=18 months (MetaDAO-reported); 1 = 9-18 months; 0 = <9 months or unknown\n  market   : 2 = liquidity >= $250K AND >= 1,000 holders; 1 = one of the two; 0 = neither\n  safety   : 2 = freeze authority off, mint authority held by governed treasury/multisig or off, no incident found;\n             1 = same but a known incident or an unverified mint authority holder; 0 = active freeze authority",
+  "onchain_source": "Solana JSON-RPC via solana-rpc.publicnode.com (getAccountInfo, jsonParsed). Freeze authority was null for all 18 mints.",
+  "not_completed": [
+    "Holder concentration with pool/vesting/treasury accounts labelled: the public RPC refused getTokenLargestAccounts (rate limit). Phantom's raw top-10 % is recorded but includes locked team tranches and pools."
+  ],
+  "screened_out": {
+    "reason": "MetaDAO companies with valuation under $160K and/or no named team, not deep-checked",
+    "names": [
+      "Kimia",
+      "Futardio cult",
+      "GeSIM",
+      "HiveBits",
+      "MimiKrew",
+      "Areal Finance",
+      "Basket",
+      "LFOWN",
+      "PREDICT",
+      "Superclaw"
+    ]
+  },
+  "projects": [
+    {
+      "slug": "ripcars",
+      "name": "Rip Cars",
+      "ticker": "CARS",
+      "platform": "metadao",
+      "mint": "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta",
+      "site": "https://ripcars.io/",
+      "x": "ripcarsio",
+      "github": null,
+      "raised": 250000,
+      "valuation": 9000000,
+      "runway_mo": 21.1,
+      "liq": 305829,
+      "vol24": 137949,
+      "holders": 1196,
+      "holders_asof": "2026-11-04",
+      "traction": "$1.5M strategic round from investors including DBA and Colosseum (29 Oct 2026); ICO drew $31.9M for a $250K cap.",
+      "traction_src": [
+        "https://solanacompass.com/projects/MetaDAO",
+        "https://solanacompass.com/news/metadaos-rip-cars-ico-closes-127x-oversubscribed-with-319m-in-commitments"
+      ],
+      "team": "Founder 'David' quoted on MetaDAO homepage.",
+      "flags": [
+        "Valuation is ~36x the $250K ICO raise, so much of the early demand is already priced in.",
+        "No public GitHub."
+      ],
+      "scores": {
+        "traction": 2,
+        "code": 0,
+        "runway": 2,
+        "market": 2,
+        "safety": 1
+      },
+      "score": 7,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta",
+        "holders": "https://phantom.com/tokens/solana/CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta",
+        "platform": "https://metadao.fi/companies/ripcars"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "umbra",
+      "name": "Umbra",
+      "ticker": "UMBRA",
+      "platform": "metadao",
+      "mint": "PRVT6TB7uss3FrUd2D9xs2zqDBsa3GbMJMwCQsgmeta",
+      "site": "https://www.umbraprivacy.com/",
+      "x": "UmbraPrivacy",
+      "github": "umbra-defi",
+      "raised": 3000000,
+      "valuation": 6800000,
+      "runway_mo": 17.6,
+      "liq": 1096878,
+      "vol24": 4345,
+      "holders": 6584,
+      "holders_asof": "2026-12-02",
+      "code_detail": "7 non-fork public repos (oldest Jan 2026); 1 pushed in last 30 days (2026-11-23).",
+      "traction": "Launched on Robinhood Chain; approved a $150K monthly budget for V2 (01 Resolved, MetaDAO decisions).",
+      "traction_src": [
+        "https://01resolved.com/research/metadao-reallocates-1-9m-from-ownership-capital-to-an-ecosystem-fund-and-rip-cars-closes-its-1-5m-round/",
+        "https://metadao.fi/companies/umbra"
+      ],
+      "team": "Not checked beyond the MetaDAO page.",
+      "flags": [
+        "Monthly budget raised from $100K to $150K in Oct 2026, which shortens the 17.6-month runway figure."
+      ],
+      "safety_note": "Mint authority 6VsC8PuK\u2026 is the treasury wallet listed on Umbra's MetaDAO page.",
+      "scores": {
+        "traction": 1,
+        "code": 1,
+        "runway": 1,
+        "market": 2,
+        "safety": 2
+      },
+      "score": 7,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/PRVT6TB7uss3FrUd2D9xs2zqDBsa3GbMJMwCQsgmeta",
+        "holders": "https://phantom.com/tokens/solana/PRVT6TB7uss3FrUd2D9xs2zqDBsa3GbMJMwCQsgmeta",
+        "platform": "https://metadao.fi/companies/umbra"
+      },
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "avici",
+      "name": "Avici",
+      "ticker": "AVICI",
+      "platform": "metadao",
+      "mint": "BANKJmvhT8tiJRsBSS1n2HryMBPvT5Ze4HU95DUAmeta",
+      "site": "https://avici.money/",
+      "x": "Avici",
+      "github": "Avici-Labs",
+      "raised": 3500000,
+      "valuation": 3100000,
+      "runway_mo": 20.0,
+      "liq": 1155263,
+      "vol24": 9532,
+      "holders": 12034,
+      "holders_asof": "2026-12-02",
+      "code_detail": "2 non-fork public repos; none pushed since 2026-07-08.",
+      "traction": "MetaDAO says weekly actives grew from ~1,000 to ~10,000 after the raise (company claim). 12,034 token holders (Phantom).",
+      "traction_src": [
+        "https://metadao.fi/"
+      ],
+      "team": "Co-founder 'Ram' quoted on MetaDAO homepage.",
+      "flags": [
+        "Exploit on 28 Aug 2026: 1,685 users lost $500,859 through a third-party (Rain) card contract; Avici said it would reimburse in full.",
+        "Trading below the amount raised ($3.1M valuation vs $3.5M raised).",
+        "Public GitHub quiet since July."
+      ],
+      "scores": {
+        "traction": 1,
+        "code": 1,
+        "runway": 2,
+        "market": 2,
+        "safety": 1
+      },
+      "score": 7,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/BANKJmvhT8tiJRsBSS1n2HryMBPvT5Ze4HU95DUAmeta",
+        "holders": "https://phantom.com/tokens/solana/BANKJmvhT8tiJRsBSS1n2HryMBPvT5Ze4HU95DUAmeta",
+        "platform": "https://metadao.fi/companies/avici"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "omnipair",
+      "name": "Omnipair",
+      "ticker": "OMFG",
+      "platform": "metadao",
+      "mint": "omfgRBnxHsNJh6YeGbGAmWenNkenzsXyBXm3WDhmeta",
+      "site": "https://www.omnipair.fi/",
+      "x": "omnipair",
+      "github": "omnipair",
+      "raised": 1100000,
+      "valuation": 1500000,
+      "runway_mo": 15.7,
+      "liq": 453527,
+      "vol24": 1759,
+      "holders": 1766,
+      "holders_asof": "2026-12-02",
+      "code_detail": "13 non-fork public repos; 3 pushed in last 30 days, 6 in last 90; last push 2026-12-02; omnipair-rs has 12 stars.",
+      "traction": "No independent usage figures found in this pass.",
+      "traction_src": [],
+      "team": "Founder 'Rakka' quoted on MetaDAO homepage.",
+      "flags": [
+        "Valuation ($1.5M) is close to the amount raised ($1.1M)."
+      ],
+      "safety_note": "Mint authority 8s6Jdoh7\u2026 matches the Squads multisig linked on Omnipair's own site.",
+      "scores": {
+        "traction": 0,
+        "code": 2,
+        "runway": 1,
+        "market": 2,
+        "safety": 2
+      },
+      "score": 7,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/omfgRBnxHsNJh6YeGbGAmWenNkenzsXyBXm3WDhmeta",
+        "holders": "https://phantom.com/tokens/solana/omfgRBnxHsNJh6YeGbGAmWenNkenzsXyBXm3WDhmeta",
+        "platform": "https://metadao.fi/companies/omnipair"
+      },
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "credible",
+      "name": "Credible",
+      "ticker": "CRED",
+      "platform": "metadao",
+      "mint": "CREDBHvVqREBCAxMihzr8D1nepHMr2gmQoZWpmgGmeta",
+      "site": "https://credible.finance/",
+      "x": "crediblefin",
+      "github": null,
+      "raised": 4000000,
+      "valuation": 15300000,
+      "runway_mo": 11.4,
+      "liq": 2072884,
+      "vol24": 71028,
+      "holders": 2075,
+      "holders_asof": "2026-10-20",
+      "traction": "$162M payment volume and $324K revenue in July 2026; $3.5M annualised revenue run rate (RootData). Raise drew $32.7M of commitments for a $4M cap.",
+      "traction_src": [
+        "https://www.rootdata.com/projects/detail/Credible?k=MTMyMDE%3D",
+        "https://solanacompass.com/news/credible-finance-cred-token-goes-live-at-4m-cap-after-327m-in-demand-on"
+      ],
+      "team": "Named CEO/co-founder Shrikant Bhalerao (Blockworks Token Transparency filing); prior fintech exit claimed.",
+      "flags": [
+        "No public GitHub (closed-source B2B payments business)."
+      ],
+      "scores": {
+        "traction": 2,
+        "code": 0,
+        "runway": 1,
+        "market": 2,
+        "safety": 1
+      },
+      "score": 6,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/CREDBHvVqREBCAxMihzr8D1nepHMr2gmQoZWpmgGmeta",
+        "holders": "https://phantom.com/tokens/solana/CREDBHvVqREBCAxMihzr8D1nepHMr2gmQoZWpmgGmeta",
+        "platform": "https://metadao.fi/companies/credible"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "p2p-protocol",
+      "name": "P2P Protocol (P2P.me)",
+      "ticker": "P2P",
+      "platform": "metadao",
+      "mint": "P2PXup1ZvMpCDkJn3PQxtBYgxeCSfH39SFeurGSmeta",
+      "site": "https://p2p.me/",
+      "x": "P2Pdotme",
+      "github": null,
+      "raised": 6000000,
+      "valuation": 10000000,
+      "runway_mo": 23.7,
+      "liq": 1925882,
+      "vol24": 3588,
+      "holders": 564,
+      "holders_asof": "2026-12-02",
+      "traction": "23,000+ registered users and 2,000-2,500 weekly actives (Pine Analytics); $6.6M October 2026 volume, up ~22% month on month (01 Resolved).",
+      "traction_src": [
+        "https://pineanalytics.substack.com/p/p2p-metadao-ico-analysis",
+        "https://01resolved.com/research/metadao-reallocates-1-9m-from-ownership-capital-to-an-ecosystem-fund-and-rip-cars-closes-its-1-5m-round/"
+      ],
+      "team": "MetaDAO page links Multicoin Capital and Coinbase Ventures as backers.",
+      "flags": [
+        "Only 564 holders despite a $6M raise.",
+        "Product runs on Base; Solana deployment described as coming next (Pine Analytics).",
+        "No public GitHub linked."
+      ],
+      "scores": {
+        "traction": 2,
+        "code": 0,
+        "runway": 2,
+        "market": 1,
+        "safety": 1
+      },
+      "score": 6,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/P2PXup1ZvMpCDkJn3PQxtBYgxeCSfH39SFeurGSmeta",
+        "holders": "https://phantom.com/tokens/solana/P2PXup1ZvMpCDkJn3PQxtBYgxeCSfH39SFeurGSmeta",
+        "platform": "https://metadao.fi/companies/p2p-protocol"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "solomon",
+      "name": "Solomon",
+      "ticker": "SOLO",
+      "platform": "metadao",
+      "mint": "SoLo9oxzLDpcq1dpqAgMwgce5WqkRDtNXK7EPnbmeta",
+      "site": "https://solomonlabs.org/",
+      "x": "solomon_labs",
+      "github": null,
+      "raised": 8000000,
+      "valuation": 12700000,
+      "runway_mo": 23.6,
+      "liq": 2000492,
+      "vol24": 5939,
+      "holders": 3363,
+      "holders_asof": "2026-11-02",
+      "traction": "USDv TVL $8.74M on 24 Nov 2026 (DefiLlama), but DefiLlama shows protocol revenue of $4.99K in Q2 2026 and $0 in Q3.",
+      "traction_src": [
+        "https://defillama.com/protocol/solomon-usdv",
+        "https://defillama.com/token/SOLO"
+      ],
+      "team": "Not checked beyond the MetaDAO page.",
+      "flags": [
+        "TVL is real but reported revenue is near zero.",
+        "No public GitHub."
+      ],
+      "scores": {
+        "traction": 1,
+        "code": 0,
+        "runway": 2,
+        "market": 2,
+        "safety": 1
+      },
+      "score": 6,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/SoLo9oxzLDpcq1dpqAgMwgce5WqkRDtNXK7EPnbmeta",
+        "holders": "https://phantom.com/tokens/solana/SoLo9oxzLDpcq1dpqAgMwgce5WqkRDtNXK7EPnbmeta",
+        "platform": "https://metadao.fi/companies/solomon"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "loyal",
+      "name": "Loyal",
+      "ticker": "LOYAL",
+      "platform": "metadao",
+      "mint": "LYLikzBQtpa9ZgVrJsqYGQpR3cC1WMJrBHaXGrQmeta",
+      "site": "https://askloyal.com/",
+      "x": "loyal_hq",
+      "github": "loyal-labs",
+      "raised": 2500000,
+      "valuation": 1400000,
+      "runway_mo": 9.0,
+      "liq": 130000,
+      "vol24": 0,
+      "holders": 1386,
+      "holders_asof": "2026-12-02",
+      "code_detail": "7 non-fork public repos, all 7 pushed in last 30 days; last push 2026-12-02; loyal-app has 13 stars. Open source.",
+      "traction": "Loyal Earn TVL $364,893 on 14 Nov 2026, down 41.4% over 30 days (DefiLlama).",
+      "traction_src": [
+        "https://defillama.com/protocol/loyal-earn"
+      ],
+      "team": "Founder 'Chris' interviewed on Solana's Lightspeed podcast (May 2026).",
+      "flags": [
+        "Valuation ($1.4M) is below the $2.5M raised.",
+        "Almost no trading: 24h volume ~$0 (Phantom); DexScreener lists no pool.",
+        "TVL falling."
+      ],
+      "scores": {
+        "traction": 1,
+        "code": 2,
+        "runway": 1,
+        "market": 1,
+        "safety": 1
+      },
+      "score": 6,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/LYLikzBQtpa9ZgVrJsqYGQpR3cC1WMJrBHaXGrQmeta",
+        "holders": "https://phantom.com/tokens/solana/LYLikzBQtpa9ZgVrJsqYGQpR3cC1WMJrBHaXGrQmeta",
+        "platform": "https://metadao.fi/companies/loyal"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "jurassic-finance",
+      "name": "Jurassic Finance",
+      "ticker": "RAWR",
+      "platform": "metadao",
+      "mint": "4K1m7gAMDKzrxQn68yuZAd767w57Fw7Ykw69dG3umeta",
+      "site": "https://jurassic.finance/",
+      "x": "JurassicFi",
+      "github": null,
+      "raised": 200000,
+      "valuation": 1200000,
+      "runway_mo": 35.0,
+      "liq": 99354,
+      "vol24": 1631,
+      "holders": 1832,
+      "holders_asof": "2026-11-23",
+      "traction": "None found.",
+      "traction_src": [],
+      "team": "Not checked.",
+      "flags": [
+        "Real-world-asset business (dinosaur fossils), not a software product."
+      ],
+      "scores": {
+        "traction": 0,
+        "code": 0,
+        "runway": 2,
+        "market": 1,
+        "safety": 1
+      },
+      "score": 4,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/4K1m7gAMDKzrxQn68yuZAd767w57Fw7Ykw69dG3umeta",
+        "holders": "https://phantom.com/tokens/solana/4K1m7gAMDKzrxQn68yuZAd767w57Fw7Ykw69dG3umeta",
+        "platform": "https://metadao.fi/companies/jurassic-finance"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "play-playu3pk",
+      "name": "DualMint",
+      "ticker": "PLAY",
+      "platform": "star",
+      "mint": "PLaYu3PKhGqtmvuwp7GuyTY1PG6JkwgE7R45Zqystar",
+      "site": "https://www.dualmint.com/",
+      "x": "DualMintRWA",
+      "github": null,
+      "raised": 227500,
+      "valuation": 198000,
+      "runway_mo": null,
+      "liq": 27000,
+      "vol24": null,
+      "holders": 305,
+      "holders_asof": "2026-12-02",
+      "traction": "Claims $56K+ paid out to depositors (company claim on Star). Buys back PLAY below attested NAV (01 Resolved).",
+      "traction_src": [
+        "https://star.fun/",
+        "https://01resolved.com/research/metadao-reallocates-1-9m-from-ownership-capital-to-an-ecosystem-fund-and-rip-cars-closes-its-1-5m-round/"
+      ],
+      "team": "Founder Bill Lee.",
+      "flags": [
+        "Yield claims can't be verified onchain.",
+        "Real-world-asset product, not software."
+      ],
+      "safety_note": "Mint authority and freeze authority both revoked.",
+      "scores": {
+        "traction": 1,
+        "code": 0,
+        "runway": 0,
+        "market": 0,
+        "safety": 2
+      },
+      "score": 3,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/PLaYu3PKhGqtmvuwp7GuyTY1PG6JkwgE7R45Zqystar",
+        "holders": "https://phantom.com/tokens/solana/PLaYu3PKhGqtmvuwp7GuyTY1PG6JkwgE7R45Zqystar",
+        "platform": "https://star.fun/projects/play-playu3pk"
+      },
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "laso-finance",
+      "name": "Laso Finance",
+      "ticker": "LASO",
+      "platform": "metadao",
+      "mint": "LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta",
+      "site": "https://laso.finance/",
+      "x": "LasoFinance",
+      "github": null,
+      "raised": 1000000,
+      "valuation": 2400000,
+      "runway_mo": 11.0,
+      "liq": 357896,
+      "vol24": 78,
+      "holders": 431,
+      "holders_asof": "2026-12-02",
+      "traction": "Added Jupiter-token swaps and 930 gift cards (01 Resolved).",
+      "traction_src": [
+        "https://01resolved.com/research/metadao-reallocates-1-9m-from-ownership-capital-to-an-ecosystem-fund-and-rip-cars-closes-its-1-5m-round/"
+      ],
+      "team": "Not checked.",
+      "flags": [
+        "24h trading volume $78.",
+        "Top 10 holders 93%."
+      ],
+      "scores": {
+        "traction": 0,
+        "code": 0,
+        "runway": 1,
+        "market": 1,
+        "safety": 1
+      },
+      "score": 3,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta",
+        "holders": "https://phantom.com/tokens/solana/LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta",
+        "platform": "https://metadao.fi/companies/laso-finance"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "compute-4wtwlfkm",
+      "name": "Decentralized Compute Company",
+      "ticker": "COMPUTE",
+      "platform": "star",
+      "mint": "4WtWLfKMMexVN5RkDAh88bs5rUx89GXuoDGnb7QVStar",
+      "site": "https://decentralizedcompute.company/",
+      "x": "computecompany",
+      "github": "anilyagiz/tdcc-exact-core",
+      "raised": 115000,
+      "valuation": 258600,
+      "runway_mo": null,
+      "liq": 73820,
+      "vol24": 82074,
+      "holders": 313,
+      "holders_asof": "2026-12-02",
+      "code_detail": "One public repo, created 2026-10-10, last push 2026-10-16; described as 'built on openTPU' and its history includes commits from other authors.",
+      "traction": "None found.",
+      "traction_src": [],
+      "team": "Founder Anil Yagiz (Star page).",
+      "flags": [
+        "24h volume ($82K) exceeds liquidity ($74K): heavy speculative trading.",
+        "Two wallets each held 20% of supply on Star's page (unlabelled).",
+        "Repo appears to build on an existing open-source project; no pushes since mid-October."
+      ],
+      "safety_note": "Mint authority and freeze authority both revoked.",
+      "scores": {
+        "traction": 0,
+        "code": 1,
+        "runway": 0,
+        "market": 0,
+        "safety": 2
+      },
+      "score": 3,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/4WtWLfKMMexVN5RkDAh88bs5rUx89GXuoDGnb7QVStar",
+        "holders": "https://phantom.com/tokens/solana/4WtWLfKMMexVN5RkDAh88bs5rUx89GXuoDGnb7QVStar",
+        "platform": "https://star.fun/projects/compute-4wtwlfkm"
+      },
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "star-stargwr5",
+      "name": "Star",
+      "ticker": "STAR",
+      "platform": "star",
+      "mint": "StargWr5r6r8gZSjmEKGZ1dmvKWkj79r2z1xqjFstar",
+      "site": "https://star.fun",
+      "x": "stardotfun",
+      "github": null,
+      "raised": 451000,
+      "valuation": 410000,
+      "runway_mo": null,
+      "liq": 135538,
+      "vol24": 9790,
+      "holders": 877,
+      "holders_asof": "2026-12-02",
+      "traction": "8 live tokens, 7 closed rounds, $1.94M total raised across the platform (star.fun homepage).",
+      "traction_src": [
+        "https://star.fun/"
+      ],
+      "team": "Founders Darryn and Adam Bergeman.",
+      "flags": [
+        "Platform token; valuation below the $451K raised."
+      ],
+      "scores": {
+        "traction": 1,
+        "code": 0,
+        "runway": 0,
+        "market": 0,
+        "safety": 1
+      },
+      "score": 2,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/StargWr5r6r8gZSjmEKGZ1dmvKWkj79r2z1xqjFstar",
+        "holders": "https://phantom.com/tokens/solana/StargWr5r6r8gZSjmEKGZ1dmvKWkj79r2z1xqjFstar",
+        "platform": "https://star.fun/projects/star-stargwr5"
+      },
+      "safety_note": "Freeze authority off.",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "trace-trchfhqr",
+      "name": "trace",
+      "ticker": "TRACE",
+      "platform": "star",
+      "mint": "TrcHfHQrfCczwT1qJGXNwuh9DYQGpB23zB8XBQ5Star",
+      "site": "https://remindmetrace.com/",
+      "x": "remindmetrace",
+      "github": null,
+      "raised": 15000,
+      "valuation": null,
+      "runway_mo": null,
+      "liq": null,
+      "vol24": null,
+      "holders": null,
+      "holders_asof": null,
+      "traction": "App is live on the Apple App Store.",
+      "traction_src": [
+        "https://apps.apple.com/us/app/trace-ai-reminders/id6789507729"
+      ],
+      "team": "Founders Arhaan Keshwani and Joey Zhang (Star page).",
+      "flags": [
+        "No market data found on DexScreener or Phantom."
+      ],
+      "scores": {
+        "traction": 1,
+        "code": 0,
+        "runway": 0,
+        "market": 0,
+        "safety": 1
+      },
+      "score": 2,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/TrcHfHQrfCczwT1qJGXNwuh9DYQGpB23zB8XBQ5Star",
+        "holders": "https://phantom.com/tokens/solana/TrcHfHQrfCczwT1qJGXNwuh9DYQGpB23zB8XBQ5Star",
+        "platform": "https://star.fun/projects/trace-trchfhqr"
+      },
+      "safety_note": "Freeze authority off.",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "1609sat",
+      "name": "1609SAT",
+      "ticker": "SAT",
+      "platform": "metadao",
+      "mint": "BSwp4GjLnejXKqvmjueJmPXC7UZhNoF6RuMQJRpSmeta",
+      "site": "https://1609sat.com/",
+      "x": "1609SAT",
+      "github": null,
+      "raised": 100000,
+      "valuation": 690000,
+      "runway_mo": 5.0,
+      "liq": 33149,
+      "vol24": 1145,
+      "holders": null,
+      "holders_asof": null,
+      "traction": "Raise closed 79x oversubscribed with $7.9M committed for a $100K goal (first raise in MetaDAO's apps programme). Product live.",
+      "traction_src": [
+        "https://solanacompass.com/projects/MetaDAO"
+      ],
+      "team": "MetaDAO page links founder X account altalikh.",
+      "flags": [
+        "Only 5 months of runway.",
+        "Liquidity just $33K."
+      ],
+      "scores": {
+        "traction": 1,
+        "code": 0,
+        "runway": 0,
+        "market": 0,
+        "safety": 1
+      },
+      "score": 2,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/BSwp4GjLnejXKqvmjueJmPXC7UZhNoF6RuMQJRpSmeta",
+        "holders": "https://phantom.com/tokens/solana/BSwp4GjLnejXKqvmjueJmPXC7UZhNoF6RuMQJRpSmeta",
+        "platform": "https://metadao.fi/companies/1609sat"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "the-syndicate",
+      "name": "The Syndicate",
+      "ticker": "GANG",
+      "platform": "metadao",
+      "mint": "syQqkspvb2PRr1meJ5pJDmhgxwc4hUou2TMjjrTmeta",
+      "site": "https://thesyndicate.games/",
+      "x": "syndicategameHQ",
+      "github": null,
+      "raised": 600000,
+      "valuation": 873000,
+      "runway_mo": 11.0,
+      "liq": 175253,
+      "vol24": 30,
+      "holders": 233,
+      "holders_asof": "2026-12-02",
+      "traction": "None found.",
+      "traction_src": [],
+      "team": "MetaDAO page links three team X accounts; Colosseum-linked.",
+      "flags": [
+        "24h trading volume $30.",
+        "233 holders."
+      ],
+      "scores": {
+        "traction": 0,
+        "code": 0,
+        "runway": 1,
+        "market": 0,
+        "safety": 1
+      },
+      "score": 2,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/syQqkspvb2PRr1meJ5pJDmhgxwc4hUou2TMjjrTmeta",
+        "holders": "https://phantom.com/tokens/solana/syQqkspvb2PRr1meJ5pJDmhgxwc4hUou2TMjjrTmeta",
+        "platform": "https://metadao.fi/companies/the-syndicate"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "ordr",
+      "name": "ordr.trade",
+      "ticker": "ORDR",
+      "platform": "metadao",
+      "mint": "FgVcn25UXf4MoNf4coaz2o5xDGPK1goMbUBfyUgrmeta",
+      "site": "https://www.ordrtrade.com/",
+      "x": "ordrtrade",
+      "github": "CHA0S-LABS",
+      "raised": 150000,
+      "valuation": 142000,
+      "runway_mo": 4.0,
+      "liq": 36381,
+      "vol24": 2656,
+      "holders": 152,
+      "holders_asof": "2026-11-30",
+      "code_detail": "Site links 4 developer GitHub profiles and CHA0S-LABS; only 2 public non-fork repos (policy, .github).",
+      "traction": "None found.",
+      "traction_src": [],
+      "team": "Developers named via GitHub links on the site.",
+      "flags": [
+        "4 months of runway.",
+        "Valuation below amount raised."
+      ],
+      "scores": {
+        "traction": 0,
+        "code": 1,
+        "runway": 0,
+        "market": 0,
+        "safety": 1
+      },
+      "score": 2,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/FgVcn25UXf4MoNf4coaz2o5xDGPK1goMbUBfyUgrmeta",
+        "holders": "https://phantom.com/tokens/solana/FgVcn25UXf4MoNf4coaz2o5xDGPK1goMbUBfyUgrmeta",
+        "platform": "https://metadao.fi/companies/ordr"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    },
+    {
+      "slug": "mori-finance",
+      "name": "Mori Finance",
+      "ticker": "MORI",
+      "platform": "metadao",
+      "mint": "MoR1whCWjcLiUqAan4GHLRcn8wK4Jktk2DyDryNmeta",
+      "site": "https://mori.finance/",
+      "x": "morifinance_",
+      "github": null,
+      "raised": 250000,
+      "valuation": 1500000,
+      "runway_mo": null,
+      "liq": 155235,
+      "vol24": 12115,
+      "holders": 570,
+      "holders_asof": "2026-11-30",
+      "traction": "Raised $250K from 248 owners on 13 Nov 2026 (MetaDAO). Too new for usage data.",
+      "traction_src": [
+        "https://metadao.fi/"
+      ],
+      "team": "Not checked.",
+      "flags": [
+        "Launched 3 weeks ago; runway not yet reported."
+      ],
+      "scores": {
+        "traction": 0,
+        "code": 0,
+        "runway": 0,
+        "market": 0,
+        "safety": 1
+      },
+      "score": 1,
+      "sources": {
+        "market": "https://api.dexscreener.com/tokens/v1/solana/MoR1whCWjcLiUqAan4GHLRcn8wK4Jktk2DyDryNmeta",
+        "holders": "https://phantom.com/tokens/solana/MoR1whCWjcLiUqAan4GHLRcn8wK4Jktk2DyDryNmeta",
+        "platform": "https://metadao.fi/companies/mori-finance"
+      },
+      "safety_note": "Freeze authority off; mint authority held by an address not individually verified (MetaDAO tokens keep a governed mint for performance tranches).",
+      "checked": "2026-12-02"
+    }
+  ]
+}

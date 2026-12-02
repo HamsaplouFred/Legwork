@@ -1,0 +1,105 @@
+from datetime import date
+
+import pytest
+from pydantic import ValidationError
+from sqlalchemy import func, select
+
+from collectors.models import Launchpad, Person, Project, ProjectPerson, Repo
+from collectors.seed import SeedProject, load_seeds, merge_seeds, read_seed_file
+from tests.conftest import SEEDS
+
+PROJECTS = SEEDS / "projects.yaml"
+STAR = SEEDS / "star_test_cases.yaml"
+
+
+def count(session, model):
+    return session.scalar(select(func.count()).select_from(model))
+
+
+def test_seed_files_validate():
+    assert len(read_seed_file(PROJECTS)) == 18
+    assert len(read_seed_file(STAR)) == 26
+
+
+def test_seed_loads_cleanly(session):
+    n = load_seeds(session, PROJECTS, STAR)
+    session.commit()
+    # 18 + 26 with 4 slugs in both files
+    assert n == 40
+    assert count(session, Project) == 40
+    assert count(session, Launchpad) == 2
+    star = session.scalar(select(Launchpad).where(Launchpad.slug == "star"))
+    star_projects = session.scalars(select(Project).where(Project.launchpad_id == star.id)).all()
+    assert len(star_projects) == 26
+    assert all(p.status == "active" for p in star_projects)
+
+
+def test_seed_is_idempotent(session):
+    load_seeds(session, PROJECTS, STAR)
+    session.commit()
+    before = [count(session, m) for m in (Project, Person, ProjectPerson, Repo)]
+    load_seeds(session, PROJECTS, STAR)
+    session.commit()
+    assert [count(session, m) for m in (Project, Person, ProjectPerson, Repo)] == before
+
+
+def test_overlap_merge_rules(session):
+    load_seeds(session, PROJECTS, STAR)
+    session.commit()
+    compute = session.scalar(select(Project).where(Project.slug == "compute-4wtwlfkm"))
+    # projects.yaml wins on fields it sets (https site), star file fills gaps (deployer wallet)
+    assert compute.website_url.startswith("https://decentralizedcompute.company")
+    assert compute.deployer_wallet == "AmP7LzuR7nx7gkmi3Po9WQkomByLoQNzb6ojeTYQbxcB"
+    assert compute.launchpad_verified is True
+    assert compute.launch_date == date(2026, 7, 22)
+    repos = session.scalars(select(Repo).where(Repo.project_id == compute.id)).all()
+    assert [(r.owner, r.name, r.is_primary) for r in repos] == [
+        ("anilyagiz", "tdcc-exact-core", True)
+    ]
+    star = session.scalar(select(Project).where(Project.slug == "star-stargwr5"))
+    team = session.scalars(
+        select(Person.display_name)
+        .join(ProjectPerson, ProjectPerson.person_id == Person.id)
+        .where(ProjectPerson.project_id == star.id)
+    ).all()
+    assert sorted(team) == ["Adam Bergeman", "Darryn"]  # no duplicates from the second file
+
+
+def test_people_never_merged_on_name_alone(session):
+    load_seeds(session, PROJECTS, STAR)
+    session.commit()
+    links = session.scalars(select(ProjectPerson)).all()
+    assert all(link.source_url.startswith("http") for link in links)
+    # every person without a handle is linked to exactly one project
+    for person in session.scalars(select(Person)).all():
+        if not (person.x_handle or person.github_username):
+            n = session.scalar(
+                select(func.count())
+                .select_from(ProjectPerson)
+                .where(ProjectPerson.person_id == person.id)
+            )
+            assert n == 1
+        assert person.is_anonymous is None  # never inferred
+
+
+def test_rejects_bad_rows():
+    with pytest.raises(ValidationError):
+        SeedProject.model_validate({"slug": "Bad Slug", "name": "x", "launchpad": "star"})
+    with pytest.raises(ValidationError):
+        SeedProject.model_validate({"slug": "x", "name": "x", "launchpad": "pumpfun"})
+    with pytest.raises(ValidationError):
+        SeedProject.model_validate({"slug": "x", "name": "x", "launchpad": "star", "surprise": 1})
+
+
+def test_merge_primary_wins():
+    a = SeedProject(slug="x", name="A", launchpad="star", website_url="https://a.example")
+    b = SeedProject(
+        slug="x",
+        name="B",
+        launchpad="star",
+        website_url="https://b.example",
+        deployer_wallet="W" * 32,
+    )
+    (m,) = merge_seeds([a], [b])
+    assert m.name == "A" and str(m.website_url).startswith("https://a.example")
+    assert m.deployer_wallet == "W" * 32

@@ -1,0 +1,106 @@
+"""Command line: python -m collectors.cli <command>.
+
+migrate                          create/upgrade the schema (alembic upgrade head)
+seed [--projects P] [--star S]   load the curated seed files
+backfill <evidence.json>         import a research pass as evidence rows
+adapter <metadao|star> [--fixture F]   list what an adapter sees (fixture = offline JSON)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import select
+
+from collectors.backfill import run_backfill
+from collectors.config import get_settings
+from collectors.db import make_engine, session_scope
+from collectors.launchpads.metadao import MetaDAOAdapter
+from collectors.launchpads.star import StarAdapter
+from collectors.logs import RUN_ID, log, setup_logging
+from collectors.models import Launchpad, Project
+from collectors.seed import load_seeds
+
+ROOT = Path(__file__).resolve().parent.parent
+logger = logging.getLogger("collectors.cli")
+
+
+def migrate(database_url: str | None = None) -> None:
+    cfg = Config(str(ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", database_url or get_settings().database_url)
+    cfg.attributes["configure_logger"] = False
+    command.upgrade(cfg, "head")
+
+
+def _fixture_fetcher(path: Path):
+    data = json.loads(path.read_text())
+    return lambda _url: data
+
+
+def main(argv: list[str] | None = None) -> int:
+    setup_logging()
+    parser = argparse.ArgumentParser(prog="collectors.cli")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("migrate")
+    p_seed = sub.add_parser("seed")
+    p_seed.add_argument("--projects", type=Path, default=ROOT / "seeds/projects.yaml")
+    p_seed.add_argument("--star", type=Path, default=ROOT / "seeds/star_test_cases.yaml")
+    p_back = sub.add_parser("backfill")
+    p_back.add_argument("path", type=Path)
+    p_ad = sub.add_parser("adapter")
+    p_ad.add_argument("launchpad", choices=["metadao", "star"])
+    p_ad.add_argument("--fixture", type=Path)
+    args = parser.parse_args(argv)
+
+    if args.cmd == "migrate":
+        migrate()
+        log(logger, "migrated", run_id=RUN_ID)
+        return 0
+
+    engine = make_engine()
+    if args.cmd == "seed":
+        with session_scope(engine) as s:
+            n = load_seeds(s, args.projects, args.star)
+        log(logger, "seed complete", projects=n)
+        return 0
+
+    if args.cmd == "backfill":
+        with session_scope(engine) as s:
+            results = run_backfill(s, args.path)
+        failed = sorted(k for k, v in results.items() if v < 0)
+        log(
+            logger,
+            "backfill complete",
+            projects=len(results),
+            new_evidence=sum(v for v in results.values() if v > 0),
+            failed=failed,
+        )
+        return 1 if failed else 0
+
+    if args.cmd == "adapter":
+        fetch = _fixture_fetcher(args.fixture) if args.fixture else None
+        if args.launchpad == "star":
+            adapter = StarAdapter(fetch_json=fetch)
+        else:
+            with session_scope(engine) as s:
+                rows = s.execute(
+                    select(Project.mint_address, Project.slug)
+                    .join(Launchpad)
+                    .where(Launchpad.slug == "metadao", Project.mint_address.is_not(None))
+                ).all()
+            adapter = MetaDAOAdapter({m: slug for m, slug in rows}, fetch_json=fetch)
+        for p in adapter.list_projects():
+            print(json.dumps({"slug": p.slug, "ticker": p.ticker, "mint": p.mint_address}))
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

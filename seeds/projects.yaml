@@ -1,0 +1,321 @@
+# seeds/projects.yaml
+# The 18 most promising onchain startup-token candidates on Solana, found and checked on 2 Dec 2026.
+#
+# Where they came from: MetaDAO's companies list (14, covering its curated raises and its open
+# platform Backable) and Star's 4 projects with real traction. Ten tiny MetaDAO companies were screened
+# out (valuation under $160K and/or no named team); see evidence_2026-12-02.json.
+# Umia (Base, not Solana) and memecoin-style launchpads (Believe, Bags, pump.fun) were left out.
+#
+# Order = evidence scorecard rank (traction, code, runway, market, safety; 0-2 each). It's a research
+# ordering of how much verifiable evidence exists, NOT investment advice. Full evidence, sources and
+# red flags for every project are in seeds/evidence_2026-12-02.json.
+#
+# launch_date = first DEX pool date (DexScreener) unless the evidence file says otherwise.
+# Team lists only names that appear in public sources; an empty list means not yet researched.
+# Star's lower-traction tokens (useful red-flag test cases) moved to seeds/star_test_cases.yaml.
+
+- slug: ripcars
+  rank: 1
+  evidence_score: 7
+  name: "Rip Cars"
+  ticker: CARS
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/ripcars
+  mint_address: CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta
+  website_url: https://ripcars.io/
+  x_handle: ripcarsio
+  category: other
+  launch_date: 2026-07-25
+  repos: []
+  team:
+    - {display_name: "David", role: founder, source_url: https://metadao.fi/}
+  notes: "Valuation is ~36x the $250K ICO raise, so much of the early demand is already priced in. No public GitHub."
+
+- slug: umbra
+  rank: 2
+  evidence_score: 7
+  name: "Umbra"
+  ticker: UMBRA
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/umbra
+  mint_address: PRVT6TB7uss3FrUd2D9xs2zqDBsa3GbMJMwCQsgmeta
+  website_url: https://www.umbraprivacy.com/
+  x_handle: UmbraPrivacy
+  category: utility
+  launch_date: 2025-10-10
+  github_owner: umbra-defi
+  repos: []
+  team: []
+  notes: "Monthly budget raised from $100K to $150K in Oct 2026, which shortens the 17.6-month runway figure."
+
+- slug: avici
+  rank: 3
+  evidence_score: 7
+  name: "Avici"
+  ticker: AVICI
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/avici
+  mint_address: BANKJmvhT8tiJRsBSS1n2HryMBPvT5Ze4HU95DUAmeta
+  website_url: https://avici.money/
+  x_handle: Avici
+  category: utility
+  launch_date: 2025-10-18
+  github_owner: Avici-Labs
+  repos: []
+  team:
+    - {display_name: "Ram", role: founder, source_url: https://metadao.fi/}
+  notes: "Exploit on 28 Aug 2026: 1,685 users lost $500,859 through a third-party (Rain) card contract; Avici said it would reimburse in full. Trading below the amount raised ($3.1M valuation vs $3.5M raised). Public GitHub quiet since July."
+
+- slug: omnipair
+  rank: 4
+  evidence_score: 7
+  name: "Omnipair"
+  ticker: OMFG
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/omnipair
+  mint_address: omfgRBnxHsNJh6YeGbGAmWenNkenzsXyBXm3WDhmeta
+  website_url: https://www.omnipair.fi/
+  x_handle: omnipair
+  category: utility
+  launch_date: 2026-02-19
+  github_owner: omnipair
+  repos: []
+  team:
+    - {display_name: "Rakka", role: founder, source_url: https://metadao.fi/}
+  notes: "Valuation ($1.5M) is close to the amount raised ($1.1M)."
+
+- slug: credible
+  rank: 5
+  evidence_score: 6
+  name: "Credible"
+  ticker: CRED
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/credible
+  mint_address: CREDBHvVqREBCAxMihzr8D1nepHMr2gmQoZWpmgGmeta
+  website_url: https://credible.finance/
+  x_handle: crediblefin
+  category: utility
+  launch_date: 2026-07-17
+  repos: []
+  team:
+    - {display_name: "Shrikant Bhalerao", role: founder, source_url: https://blockworks.com/token-transparency/filing/credible-finance}
+  notes: "No public GitHub (closed-source B2B payments business)."
+
+- slug: p2p-protocol
+  rank: 6
+  evidence_score: 6
+  name: "P2P Protocol (P2P.me)"
+  ticker: P2P
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/p2p-protocol
+  mint_address: P2PXup1ZvMpCDkJn3PQxtBYgxeCSfH39SFeurGSmeta
+  website_url: https://p2p.me/
+  x_handle: P2Pdotme
+  category: utility
+  launch_date: 2026-04-01
+  repos: []
+  team: []
+  notes: "Only 564 holders despite a $6M raise. Product runs on Base; Solana deployment described as coming next (Pine Analytics). No public GitHub linked."
+
+- slug: solomon
+  rank: 7
+  evidence_score: 6
+  name: "Solomon"
+  ticker: SOLO
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/solomon
+  mint_address: SoLo9oxzLDpcq1dpqAgMwgce5WqkRDtNXK7EPnbmeta
+  website_url: https://solomonlabs.org/
+  x_handle: solomon_labs
+  category: utility
+  launch_date: 2025-11-18
+  repos: []
+  team: []
+  notes: "TVL is real but reported revenue is near zero. No public GitHub."
+
+- slug: loyal
+  rank: 8
+  evidence_score: 6
+  name: "Loyal"
+  ticker: LOYAL
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/loyal
+  mint_address: LYLikzBQtpa9ZgVrJsqYGQpR3cC1WMJrBHaXGrQmeta
+  website_url: https://askloyal.com/
+  x_handle: loyal_hq
+  category: utility
+  launch_date: 2025-10-22
+  github_owner: loyal-labs
+  repos: []
+  team:
+    - {display_name: "Chris", role: founder, source_url: https://solana.com/fi/podcasts/lightspeed/episodes/agentic-finance-for-everyday-users-chris-2026-05-12}
+  notes: "Valuation ($1.4M) is below the $2.5M raised. Almost no trading: 24h volume ~$0 (Phantom); DexScreener lists no pool. TVL falling."
+
+- slug: jurassic-finance
+  rank: 9
+  evidence_score: 4
+  name: "Jurassic Finance"
+  ticker: RAWR
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/jurassic-finance
+  mint_address: 4K1m7gAMDKzrxQn68yuZAd767w57Fw7Ykw69dG3umeta
+  website_url: https://jurassic.finance/
+  x_handle: JurassicFi
+  category: other
+  launch_date: 2026-05-15
+  repos: []
+  team: []
+  notes: "Real-world-asset business (dinosaur fossils), not a software product."
+
+- slug: play-playu3pk
+  rank: 10
+  evidence_score: 3
+  name: "DualMint"
+  ticker: PLAY
+  launchpad: star
+  launchpad_url: https://star.fun/projects/play-playu3pk
+  mint_address: PLaYu3PKhGqtmvuwp7GuyTY1PG6JkwgE7R45Zqystar
+  website_url: https://www.dualmint.com/
+  x_handle: DualMintRWA
+  category: other
+  launch_date: 2026-09-22
+  repos: []
+  team:
+    - {display_name: "Bill Lee", role: founder, x_handle: billtlee, source_url: https://star.fun/projects/play-playu3pk}
+  notes: "Yield claims can't be verified onchain. Real-world-asset product, not software."
+
+- slug: laso-finance
+  rank: 11
+  evidence_score: 3
+  name: "Laso Finance"
+  ticker: LASO
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/laso-finance
+  mint_address: LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta
+  website_url: https://laso.finance/
+  x_handle: LasoFinance
+  category: utility
+  launch_date: 2026-07-04
+  repos: []
+  team: []
+  notes: "24h trading volume $78. Top 10 holders 93%."
+
+- slug: compute-4wtwlfkm
+  rank: 12
+  evidence_score: 3
+  name: "Decentralized Compute Company"
+  ticker: COMPUTE
+  launchpad: star
+  launchpad_url: https://star.fun/projects/compute-4wtwlfkm
+  mint_address: 4WtWLfKMMexVN5RkDAh88bs5rUx89GXuoDGnb7QVStar
+  website_url: https://decentralizedcompute.company/
+  x_handle: computecompany
+  category: utility
+  launch_date: 2026-07-22
+  repos:
+    - {owner: anilyagiz, name: tdcc-exact-core, is_primary: true}
+  team:
+    - {display_name: "Anil Yagiz", role: founder, source_url: https://star.fun/projects/compute-4wtwlfkm}
+  notes: "24h volume ($82K) exceeds liquidity ($74K): heavy speculative trading. Two wallets each held 20% of supply on Star's page (unlabelled). Repo appears to build on an existing open-source project; no pushes since mid-October."
+
+- slug: star-stargwr5
+  rank: 13
+  evidence_score: 2
+  name: "Star"
+  ticker: STAR
+  launchpad: star
+  launchpad_url: https://star.fun/projects/star-stargwr5
+  mint_address: StargWr5r6r8gZSjmEKGZ1dmvKWkj79r2z1xqjFstar
+  website_url: https://star.fun
+  x_handle: stardotfun
+  category: utility
+  launch_date: 2025-06-23
+  repos: []
+  team:
+    - {display_name: "Darryn", role: founder, source_url: https://star.fun/projects/star-stargwr5}
+    - {display_name: "Adam Bergeman", role: founder, x_handle: adamcreates_, source_url: https://solana.com/request-for-startups}
+  notes: "Platform token; valuation below the $451K raised."
+
+- slug: trace-trchfhqr
+  rank: 14
+  evidence_score: 2
+  name: "trace"
+  ticker: TRACE
+  launchpad: star
+  launchpad_url: https://star.fun/projects/trace-trchfhqr
+  mint_address: TrcHfHQrfCczwT1qJGXNwuh9DYQGpB23zB8XBQ5Star
+  website_url: https://remindmetrace.com/
+  x_handle: remindmetrace
+  category: utility
+  launch_date: 2026-04-27
+  repos: []
+  team:
+    - {display_name: "Arhaan Keshwani", role: founder, source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: "Joey Zhang", role: founder, x_handle: joeysixfive, source_url: https://star.fun/projects/trace-trchfhqr}
+  notes: "No market data found on DexScreener or Phantom."
+
+- slug: 1609sat
+  rank: 15
+  evidence_score: 2
+  name: "1609SAT"
+  ticker: SAT
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/1609sat
+  mint_address: BSwp4GjLnejXKqvmjueJmPXC7UZhNoF6RuMQJRpSmeta
+  website_url: https://1609sat.com/
+  x_handle: 1609SAT
+  category: utility
+  launch_date: 2026-11-09
+  repos: []
+  team:
+    - {display_name: "altalikh", role: founder, x_handle: altalikh, source_url: https://metadao.fi/companies/1609sat}
+  notes: "Only 5 months of runway. Liquidity just $33K."
+
+- slug: the-syndicate
+  rank: 16
+  evidence_score: 2
+  name: "The Syndicate"
+  ticker: GANG
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/the-syndicate
+  mint_address: syQqkspvb2PRr1meJ5pJDmhgxwc4hUou2TMjjrTmeta
+  website_url: https://thesyndicate.games/
+  x_handle: syndicategameHQ
+  category: other
+  launch_date: 2026-10-11
+  repos: []
+  team: []
+  notes: "24h trading volume $30. 233 holders."
+
+- slug: ordr
+  rank: 17
+  evidence_score: 2
+  name: "ordr.trade"
+  ticker: ORDR
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/ordr
+  mint_address: FgVcn25UXf4MoNf4coaz2o5xDGPK1goMbUBfyUgrmeta
+  website_url: https://www.ordrtrade.com/
+  x_handle: ordrtrade
+  category: utility
+  launch_date: 2026-07-31
+  github_owner: CHA0S-LABS
+  repos: []
+  team: []
+  notes: "4 months of runway. Valuation below amount raised."
+
+- slug: mori-finance
+  rank: 18
+  evidence_score: 1
+  name: "Mori Finance"
+  ticker: MORI
+  launchpad: metadao
+  launchpad_url: https://metadao.fi/companies/mori-finance
+  mint_address: MoR1whCWjcLiUqAan4GHLRcn8wK4Jktk2DyDryNmeta
+  website_url: https://mori.finance/
+  x_handle: morifinance_
+  category: utility
+  launch_date: 2026-11-13
+  repos: []
+  team: []
+  notes: "Launched 3 weeks ago; runway not yet reported."

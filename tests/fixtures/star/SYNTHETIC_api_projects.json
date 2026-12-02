@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Star",
+    "ticker": "STAR",
+    "contract_address": "StargWr5r6r8gZSjmEKGZ1dmvKWkj79r2z1xqjFstar",
+    "developer_wallet": "3jvjfHrmPD7pNkxJib84utDwqoP7TxDduoKgQHwTsmuT",
+    "github_project": null,
+    "is_verified": true,
+    "website": "https://www.star.fun",
+    "twitter": "@stardotfun",
+    "team_manual": [{"name": "Darryn", "role": "founder"}]
+  },
+  {
+    "name": "Decentralized Compute Company",
+    "ticker": "COMPUTE",
+    "contract_address": "4WtWLfKMMexVN5RkDAh88bs5rUx89GXuoDGnb7QVStar",
+    "developer_wallet": "AmP7LzuR7nx7gkmi3Po9WQkomByLoQNzb6ojeTYQbxcB",
+    "github_project": "https://github.com/anilyagiz/tdcc-exact-core",
+    "is_verified": true,
+    "team_manual": [{"name": "Anil Yagiz", "role": "founder"}]
+  },
+  {
+    "name": "DualMint",
+    "ticker": "PLAY",
+    "contract_address": "PLaYu3PKhGqtmvuwp7GuyTY1PG6JkwgE7R45Zqystar",
+    "developer_wallet": "2nPxoXkEDAY4FJAwxDUSGBu4wMj4nzP8Zz9feonGdSj7",
+    "github_project": "",
+    "is_verified": false,
+    "team_manual": [{"name": "Bill Lee", "role": "founder", "twitter": "billtlee"}]
+  },
+  {
+    "name": "No mint yet",
+    "ticker": "NOPE",
+    "contract_address": null,
+    "is_verified": false
+  }
+]

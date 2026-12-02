@@ -1,0 +1,48 @@
+[
+  {
+    "chainId": "solana",
+    "dexId": "metadao",
+    "url": "https://dexscreener.com/solana/synthpaircars1",
+    "pairAddress": "SynthPairCars1111111111111111111111111111111",
+    "baseToken": {"address": "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", "name": "Rip Cars", "symbol": "CARS"},
+    "quoteToken": {"address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "name": "USD Coin", "symbol": "USDC"},
+    "priceUsd": "0.75",
+    "volume": {"h24": 137949},
+    "liquidity": {"usd": 305829},
+    "fdv": 9000000,
+    "pairCreatedAt": 1785024000000
+  },
+  {
+    "chainId": "solana",
+    "dexId": "metadao",
+    "url": "https://dexscreener.com/solana/synthpaircars2",
+    "pairAddress": "SynthPairCars2222222222222222222222222222222",
+    "baseToken": {"address": "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", "name": "Rip Cars", "symbol": "CARS"},
+    "liquidity": {"usd": 1200},
+    "pairCreatedAt": 1785024000000
+  },
+  {
+    "chainId": "solana",
+    "dexId": "raydium",
+    "url": "https://dexscreener.com/solana/synthpaircars3",
+    "pairAddress": "SynthPairCars3333333333333333333333333333333",
+    "baseToken": {"address": "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta", "name": "Rip Cars", "symbol": "CARS"},
+    "liquidity": {"usd": 999999999}
+  },
+  {
+    "chainId": "solana",
+    "dexId": "metadao",
+    "url": "https://dexscreener.com/solana/synthpairumbra",
+    "pairAddress": "SynthPairUmbra111111111111111111111111111111",
+    "baseToken": {"address": "PRVT6TB7uss3FrUd2D9xs2zqDBsa3GbMJMwCQsgmeta", "name": "Umbra", "symbol": "umbra"},
+    "liquidity": {"usd": 1096878}
+  },
+  {
+    "chainId": "solana",
+    "dexId": "metadao",
+    "url": "https://dexscreener.com/solana/synthpairother",
+    "pairAddress": "SynthPairOther111111111111111111111111111111",
+    "baseToken": {"address": "UntrackedMint1111111111111111111111111111meta", "name": "Untracked", "symbol": "UNT"},
+    "liquidity": {"usd": 50000}
+  }
+]
