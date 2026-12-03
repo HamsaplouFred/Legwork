@@ -23,5 +23,8 @@ jobs:
       HTTP_CACHE_TTL: "0"
     steps:
       - uses: actions/checkout@v4
+        if: env.DATABASE_URL != ''  # skip quietly until the DATABASE_URL secret is set
       - uses: ./.github/actions/setup-collectors
+        if: env.DATABASE_URL != ''  # skip quietly until the DATABASE_URL secret is set
       - run: python -m collectors.cli hourly
+        if: env.DATABASE_URL != ''  # skip quietly until the DATABASE_URL secret is set

@@ -33,7 +33,11 @@ jobs:
       HTTP_CACHE_TTL: "0"
     steps:
       - uses: actions/checkout@v4
+        if: env.DATABASE_URL != ''  # skip quietly until the DATABASE_URL secret is set
       - uses: ./.github/actions/setup-collectors
+        if: env.DATABASE_URL != ''  # skip quietly until the DATABASE_URL secret is set
       # Seed first, so a project added to seeds/*.yaml shows up on this run.
       - run: python -m collectors.cli daily ${{ github.event_name == 'workflow_dispatch' && !inputs.summaries && '--no-summaries' || '' }}
+        if: env.DATABASE_URL != ''  # skip quietly until the DATABASE_URL secret is set
       - run: python -m collectors.cli freshness --max-age-hours 48
+        if: env.DATABASE_URL != ''  # skip quietly until the DATABASE_URL secret is set
