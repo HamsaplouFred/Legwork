@@ -1,7 +1,7 @@
 #!/bin/sh
 # After a deploy: load every page in the sitemap plus the health check, fail on an error page or on
 # leaked raw dates ("GMT+0000", "Invalid Date") - the Postgres-only bugs CI (SQLite) can't catch.
-BASE=${SITE_URL:-https://legwork.wilfredlyt50.workers.dev}
+BASE=${SITE_URL:-https://upncoming.xyz}
 urls=$(curl -fsS "$BASE/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//') || { echo "smoke: sitemap unreachable"; exit 1; }
 fail=0
 for u in $urls "$BASE/api/health" "$BASE/market" "$BASE/changes" "$BASE/coverage"; do

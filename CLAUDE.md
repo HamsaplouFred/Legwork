@@ -1,8 +1,8 @@
-# LegWork
+# UpNComing
 
-LegWork is a research site for Solana startup token raises (MetaDAO, Star). It does the investor's legwork: every fact about a project's team, code, product, token and treasury, each with its source. The repo folder is still called `receipts/` (the v2 name); the product name everywhere users see it is **LegWork**.
+UpNComing (formerly LegWork) is a research site for Solana startup token raises (MetaDAO, Star). It does the investor's legwork: every fact about a project's team, code, product, token and treasury, each with its source. The repo folder is still called `receipts/` (the v2 name) and internal names (Worker `legwork`, R2 `legwork-cache`, the docs under `docs/`) keep the v3 name LegWork; the product name everywhere users see it is **UpNComing**.
 
-State on 2026-12-03: a rough but complete v3 build is live at https://legwork.wilfredlyt50.workers.dev (Cloudflare Workers + Neon; GitHub Actions fill the database). The owner is reviewing it and will redesign the look in a separate chat. Not built yet: Telegram alerts, launchpad discovery via Helius, X. README "Deploy" has the steps. Redeploying needs the Neon string at build time (`DATABASE_URL=... bun run deploy` in `web/`), because pages are pre-rendered from the live database; it ends by loading every page (`web/scripts/smoke.sh`).
+State on 2026-12-03: a rough but complete v3 build is live at https://upncoming.xyz (also https://legwork.wilfredlyt50.workers.dev) (Cloudflare Workers + Neon; GitHub Actions fill the database). The owner is reviewing it and will redesign the look in a separate chat. Not built yet: Telegram alerts, launchpad discovery via Helius, X. README "Deploy" has the steps. Redeploying needs the Neon string at build time (`DATABASE_URL=... bun run deploy` in `web/`), because pages are pre-rendered from the live database; it ends by loading every page (`web/scripts/smoke.sh`).
 
 ## Where decisions live
 

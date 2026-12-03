@@ -4,7 +4,7 @@ import { RULES, RULE_ORDER, METHODOLOGY_VERSION, METHODOLOGY_DATE } from "@/lib/
 
 export const metadata: Metadata = {
   title: "Methodology",
-  description: "How LegWork collects evidence, separates claims from checks, scores evidence coverage and raises flags.",
+  description: "How UpNComing collects evidence, separates claims from checks, scores evidence coverage and raises flags.",
 };
 
 const BARS = [
@@ -28,7 +28,7 @@ export default function MethodologyPage() {
       <section className="space-y-2">
         <h2 className="section-title">Evidence, not advice</h2>
         <p>
-          LegWork collects public evidence about each project and shows it with its source and the time it was checked. We
+          UpNComing collects public evidence about each project and shows it with its source and the time it was checked. We
           never say whether to buy or sell, and we never estimate a number we couldn&apos;t source: it shows as{" "}
           <em>Unknown</em>.
         </p>

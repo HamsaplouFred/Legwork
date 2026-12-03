@@ -3,7 +3,7 @@ import { projectOptions } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Corrections",
-  description: "Ask LegWork to correct or remove information about a project or a person.",
+  description: "Ask UpNComing to correct or remove information about a project or a person.",
 };
 
 export const revalidate = 300;
@@ -17,7 +17,7 @@ export default async function CorrectionsPage(props: PageProps<"/corrections">) 
     <div className="max-w-2xl space-y-5">
       <h1 className="page-title">Corrections and removals</h1>
       <p>
-        If something on LegWork is wrong, out of date, or about you and you want it removed, tell us here. Founders can ask us to
+        If something on UpNComing is wrong, out of date, or about you and you want it removed, tell us here. Founders can ask us to
         remove personal information at any time. We reply to every request.
       </p>
       {sent && (

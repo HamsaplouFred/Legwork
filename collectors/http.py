@@ -19,7 +19,7 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 
 from collectors.config import get_settings
 
-USER_AGENT = "ReceiptsBot/0.1 (+evidence research; respects rate limits)"
+USER_AGENT = "UpNComingBot/0.1 (+evidence research; respects rate limits)"
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 # Sites whose terms forbid automated access (checked 2 Dec 2026; README "Decisions"). Requests to

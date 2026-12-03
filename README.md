@@ -1,4 +1,4 @@
-# LegWork
+# UpNComing
 
 The evidence layer for onchain startup raises on Solana: what's raising, and what can actually be
 verified about it, with every fact linked to its source. Evidence, not advice. Full spec: `SPEC.md`.
@@ -182,7 +182,7 @@ Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py
    - `bunx wrangler secret put DATABASE_URL` and `bunx wrangler secret put HELIUS_API_KEY`;
      set `SITE_URL` (the public URL) under `vars` in `wrangler.jsonc`;
    - `DATABASE_URL=<neon url> bun run deploy` (the build prerenders pages, so it needs the database too; it builds in UTC and then loads every page with `scripts/smoke.sh`, failing on errors or raw dates).
-   Add your domain under Workers > legwork > Settings > Domains.
+   The domain is set in `wrangler.jsonc` ("routes"); the zone must be on the same Cloudflare account.
 5. **Check:** open `/api/health`. It returns 200 with `"status": "ok"` when the database is reachable
    and the data is under 48 hours old.
 
