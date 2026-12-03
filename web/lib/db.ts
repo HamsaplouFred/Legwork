@@ -3,8 +3,7 @@
  *
  * - DATABASE_URL=sqlite:///<path> (local dev): the SQLite file the collectors write, read with
  *   sql.js (pure WebAssembly, no native build). The file is reloaded when it changes on disk.
- * - DATABASE_URL=postgres://... (production): Neon via the `postgres` driver. On Cloudflare Workers
- *   a connection can't be reused across requests, so each query opens and closes its own.
+ * - DATABASE_URL=postgres://... (production): Neon via its HTTP driver (one fetch per query).
  *
  * Queries use `?` placeholders; they're rewritten to $1, $2... for Postgres.
  */
@@ -58,28 +57,11 @@ function sqlite(): Promise<Database> {
 
 // --- Postgres ----------------------------------------------------------------------------------
 
-type PgSql = { unsafe: (q: string, params?: unknown[]) => Promise<Row[]>; end: () => Promise<void> };
-let pg: PgSql | null = null;
-
-const onWorkers = () => globalThis.navigator?.userAgent === "Cloudflare-Workers";
-
-async function newPgClient(max: number): Promise<PgSql> {
-  const postgres = (await import("postgres")).default;
-  return postgres(databaseUrl(), { max, idle_timeout: 20, prepare: false }) as unknown as PgSql;
-}
-
-// shortcut: one connection per query on Workers; switch to Cloudflare Hyperdrive if Neon connection time shows up in page latency.
-async function withPostgres<T>(run: (client: PgSql) => Promise<T>): Promise<T> {
-  if (!onWorkers()) {
-    pg ??= await newPgClient(5);
-    return run(pg);
-  }
-  const client = await newPgClient(1);
-  try {
-    return await run(client);
-  } finally {
-    await client.end();
-  }
+// Neon's HTTP driver: each query is one fetch, so there is no socket to open or close. Raw TCP
+// drivers (postgres.js) failed on Workers with "releaseLock() ... outstanding read promises".
+async function pgQuery(sql: string, params: unknown[]): Promise<Row[]> {
+  const { neon } = await import("@neondatabase/serverless");
+  return (await neon(databaseUrl()).query(toPg(sql), params)) as Row[];
 }
 
 export function toPg(sql: string): string {
@@ -91,7 +73,7 @@ export function toPg(sql: string): string {
 
 export async function query<T extends Row = Row>(sql: string, params: unknown[] = []): Promise<T[]> {
   if (isPostgres()) {
-    return (await withPostgres((c) => c.unsafe(toPg(sql), params))) as T[];
+    return (await pgQuery(sql, params)) as T[];
   }
   const db = await sqlite();
   const stmt = db.prepare(sql);
@@ -118,7 +100,7 @@ export async function insertCorrection(
   const sql =
     "INSERT INTO corrections (project_id, requester_contact, message, status, created_at) VALUES (?, ?, ?, 'open', ?)";
   if (isPostgres()) {
-    await withPostgres((c) => c.unsafe(toPg(sql), [projectId, contact, message, now]));
+    await pgQuery(sql, [projectId, contact, message, now]);
     return;
   }
   const file = sqlitePath();

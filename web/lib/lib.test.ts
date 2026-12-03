@@ -16,6 +16,8 @@ describe("db helpers", () => {
   test("SQLite values are normalised", () => {
     expect(ts("2026-12-02 00:00:00.000000")).toBe("2026-12-02T00:00:00.000Z"); // naive = UTC
     expect(ts(null)).toBeNull();
+    expect(ts(new Date("2026-12-01T00:00:00Z"))).toBe("2026-12-01T00:00:00.000Z"); // Postgres date column
+    expect(ts("2026-12-01")).toBe("2026-12-01T00:00:00.000Z"); // SQLite date column
     expect(json('{"a":1}', {})).toEqual({ a: 1 });
     expect(json({ a: 1 }, {})).toEqual({ a: 1 }); // Postgres already parsed
     expect(json("not json", [])).toEqual([]);

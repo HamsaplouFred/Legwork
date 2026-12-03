@@ -125,7 +125,7 @@ Next.js 16 (App Router), TypeScript strict, Tailwind 4, Recharts. Dark-first and
 | `/methodology`, `/about`, `/corrections` | How scoring works, the independence statement, and a correction/removal form. |
 
 - **Data:** `web/lib/db.ts` reads the same database the collectors write: SQLite through sql.js
-  (WebAssembly) locally, Postgres via `postgres` in production. The site only reads. The one write
+  (WebAssembly) locally, Postgres via Neon's HTTP driver (`@neondatabase/serverless`) in production. The site only reads. The one write
   is a correction request. All scores and flags come from the Python side.
 - **Caching:** pages revalidate every 5 minutes (ISR). Project pages render on first visit.
 - **Checks:** `bun test` (helpers, wallet parsing), `bunx tsc --noEmit`, `bunx eslint .`. CI builds a
@@ -410,7 +410,7 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
 41. **Hosting is Cloudflare Workers** (decided 2026-12-03 for cost: $5/month vs Vercel Pro $20).
     Next.js is pinned to 16.4.6 because adapter 1.20.19 breaks on Next 16.5 (a startup read of
     `functions-config-manifest.json` it doesn't patch). Unpin when the adapter supports 16.5.
-    On Workers, each Postgres query opens its own connection; move to Hyperdrive if that is slow.
+    Postgres goes through Neon's HTTP driver (one fetch per query): postgres.js over TCP failed on Workers with a `releaseLock()` error.
 42. **The daily job seeds before collecting**, so a project added to `seeds/projects.yaml` appears
     on the next run (`tests/test_ops.py`).
 

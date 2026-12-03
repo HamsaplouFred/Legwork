@@ -5,6 +5,7 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "vars": { "SITE_URL": "https://legwork.wilfredlyt50.workers.dev" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "legwork" }],
   // Cached pages (revalidate = 300). Create once: bunx wrangler r2 bucket create legwork-cache
   "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "legwork-cache" }],
