@@ -178,7 +178,7 @@ async function allFlags(projectId?: number): Promise<Map<number, FlagRow[]>> {
 export async function listProjects(): Promise<ProjectSummaryRow[]> {
   const [projects, evidence, coverage, flags, raising, raiseDateRows] = await Promise.all([
     query<ProjectDb>(
-      `SELECT p.id, p.slug, p.name, p.ticker, p.category, p.launch_date,
+      `SELECT p.id, p.slug, p.name, p.ticker, p.category, CAST(p.launch_date AS TEXT) AS launch_date,
               l.name AS launchpad_name, l.slug AS launchpad_slug
        FROM projects p JOIN launchpads l ON l.id = p.launchpad_id
        WHERE p.status = 'active'`,
@@ -327,8 +327,9 @@ export type ProjectDetail = {
 };
 
 export async function getProject(slug: string): Promise<ProjectDetail | null> {
+  // DATE columns are read as text: Postgres drivers return Date objects (in the machine's time zone), SQLite returns "YYYY-MM-DD".
   const rows = await query<Record<string, unknown>>(
-    `SELECT p.*, l.name AS launchpad_name, l.slug AS launchpad_slug
+    `SELECT p.*, CAST(p.launch_date AS TEXT) AS launch_day, l.name AS launchpad_name, l.slug AS launchpad_slug
      FROM projects p JOIN launchpads l ON l.id = p.launchpad_id WHERE p.slug = ?`,
     [slug],
   );
@@ -348,7 +349,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
       query<Record<string, unknown>>("SELECT computed_at, scores_json, total FROM coverage_scores WHERE project_id = ? ORDER BY computed_at", [id]),
       query<Record<string, unknown>>("SELECT body_json, model, created_at FROM summaries WHERE project_id = ? ORDER BY created_at DESC, id DESC LIMIT 1", [id]),
       query<Record<string, unknown>>(
-        `SELECT a.week_start, a.commits, r.owner || '/' || r.name AS repo
+        `SELECT CAST(a.week_start AS TEXT) AS week_start, a.commits, r.owner || '/' || r.name AS repo
          FROM repo_weekly_activity a JOIN repos r ON r.id = a.repo_id WHERE r.project_id = ? ORDER BY a.week_start`,
         [id],
       ),
@@ -382,7 +383,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
     name: String(p.name),
     ticker: (p.ticker as string) ?? null,
     category: String(p.category),
-    launchDate: ts(p.launch_date),
+    launchDate: ts(p.launch_day),
     mint: (p.mint_address as string) ?? null,
     websiteUrl: (p.website_url as string) ?? null,
     appUrl: (p.app_url as string) ?? null,
