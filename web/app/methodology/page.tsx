@@ -1,29 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RULES, RULE_ORDER } from "@/lib/rules";
+import { RULES, RULE_ORDER, METHODOLOGY_VERSION, METHODOLOGY_DATE } from "@/lib/rules";
 
 export const metadata: Metadata = {
   title: "Methodology",
-  description: "How Receipts collects evidence, separates claims from checks, scores evidence coverage and raises flags.",
+  description: "How LegWork collects evidence, separates claims from checks, scores evidence coverage and raises flags.",
 };
 
 const BARS = [
-  ["Traction", "An independent source reports usage or revenue (DefiLlama TVL or revenue, a credible third-party report)", "Company-reported usage only, or weak signals", "Nothing found"],
+  ["Traction", "An independent source reports usage or revenue (DefiLlama TVL or revenue, a credible third-party report)", "Company-reported usage only, or weak signals", "Checked and nothing found (? when not checked)"],
   ["Build", "3+ public non-fork repos pushed in the last 30 days, or verified shipping (an App Store listing, a GitHub release in the last 180 days)", "Some public code or shipping evidence, older or thin", "None found"],
-  ["Runway", "18 months or more (labelled company-reported where it is)", "9 to 18 months", "Under 9 months, or unknown"],
-  ["Market", "Liquidity of $250K or more and 1,000+ holders", "One of the two", "Neither"],
-  ["Safety", "Freeze authority off; mint authority off or held by a labelled treasury or multisig; no incident", "Unlabelled mint authority, or an incident resolved with reimbursement", "Active freeze authority, an unresolved incident, or not checked"],
+  ["Runway", "18 months or more (labelled company-reported where it is)", "9 to 18 months", "Under 9 months (unknown shows as ?, not 0)"],
+  ["Market", "Liquidity of $250K or more and 1,000+ holders", "One of the two", "Neither (? when neither was checked)"],
+  ["Safety", "Freeze authority off; mint authority off or held by a labelled treasury or multisig; no incident", "Unlabelled mint authority, or an incident resolved with reimbursement", "Active freeze authority or an unresolved incident (? when not checked)"],
 ] as const;
 
 export default function MethodologyPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold">Methodology</h1>
+      <p className="text-sm text-muted">
+        Version {METHODOLOGY_VERSION}, {METHODOLOGY_DATE}. Changes in this version: notes (grey) separated from flags;
+        &quot;No market yet&quot; is now a note; &quot;Trades below raise&quot; now compares against the raise price per token;
+        new note &quot;Valued below its treasury&quot;; unknown bars show as ?, not 0; the list is sorted by raise date.
+      </p>
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Evidence, not advice</h2>
         <p>
-          Receipts collects public evidence about each project and shows it with its source and the time it was checked. We
+          LegWork collects public evidence about each project and shows it with its source and the time it was checked. We
           never say whether to buy or sell, and we never estimate a number we couldn&apos;t source: it shows as{" "}
           <em>Unknown</em>.
         </p>
@@ -53,8 +58,8 @@ export default function MethodologyPage() {
         <h2 className="text-lg font-semibold">Evidence coverage bars</h2>
         <p>
           Each project gets five bars from 0 to 2. They measure <strong>how much verifiable evidence exists</strong>, not
-          whether the project is good. The total is only used to sort the list. Ties go to more traction, then fewer red flags,
-          then more liquidity.
+          whether the project is good. A bar we haven&apos;t checked shows as <strong>?</strong> with a dashed outline, never
+          as 0. The list is sorted by raise date, not by these bars.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -89,11 +94,11 @@ export default function MethodologyPage() {
           Each flag is <strong>triggered</strong>, <strong>checked and not found</strong>, or <strong>Unknown</strong> (not
           enough evidence to decide). Unknown is never shown as passing.
         </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {(["red", "green"] as const).map((color) => (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {(["red", "green", "info"] as const).map((color) => (
             <div key={color}>
-              <h3 className={`mb-1 text-sm font-semibold ${color === "red" ? "text-red" : "text-green"}`}>
-                {color === "red" ? "Red flags" : "Green flags"}
+              <h3 className={`mb-1 text-sm font-semibold ${color === "red" ? "text-red" : color === "green" ? "text-green" : "text-muted"}`}>
+                {color === "red" ? "Red flags" : color === "green" ? "Green flags" : "Notes (never counted as flags)"}
               </h3>
               <ul className="list-disc pl-5 text-sm">
                 {RULE_ORDER.filter((id) => RULES[id]?.color === color).map((id) => (

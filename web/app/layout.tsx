@@ -6,10 +6,10 @@ const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Receipts: evidence for onchain startup raises", template: "%s · Receipts" },
+  title: { default: "LegWork: evidence for onchain startup raises", template: "%s · LegWork" },
   description:
     "Find onchain startup raises on Solana and check the evidence behind them: team, code, product, token and treasury, with a source for every fact.",
-  openGraph: { siteName: "Receipts", type: "website" },
+  openGraph: { siteName: "LegWork", type: "website" },
   twitter: { card: "summary" },
 };
 
@@ -24,6 +24,9 @@ export const viewport: Viewport = {
 
 const NAV = [
   { href: "/", label: "Discover" },
+  { href: "/market", label: "Overview" },
+  { href: "/changes", label: "What changed" },
+  { href: "/coverage", label: "Coverage" },
   { href: "/compare", label: "Compare" },
   { href: "/wallet", label: "Check my bag" },
   { href: "/methodology", label: "Methodology" },
@@ -40,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="border-b border-border">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
             <Link href="/" className="text-lg font-semibold text-text no-underline">
-              Receipts
+              LegWork
             </Link>
             <nav aria-label="Main">
               <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -61,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mt-12 border-t border-border">
           <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-sm text-muted">
             <p>
-              <strong className="text-text">Not financial advice.</strong> Receipts shows what can be verified about a
+              <strong className="text-text">Not financial advice.</strong> LegWork shows what can be verified about a
               project and where it came from. It never says what to buy or sell. Do your own research.
             </p>
             <p>

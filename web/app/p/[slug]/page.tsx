@@ -23,10 +23,10 @@ export async function generateMetadata(props: PageProps<"/p/[slug]">): Promise<M
   const red = p.flags.filter((f) => f.color === "red" && f.triggered === true).length;
   const description = `${p.name}${ticker} on ${p.launchpad.name}: evidence coverage, ${red} red flag${red === 1 ? "" : "s"}, team, code, token and treasury, with a source for every fact.`;
   return {
-    title: `${p.name}${ticker} receipts`,
+    title: `${p.name}${ticker} evidence`,
     description,
     alternates: { canonical: `/p/${p.slug}` },
-    openGraph: { title: `${p.name}${ticker} receipts`, description, type: "article" },
+    openGraph: { title: `${p.name}${ticker} evidence`, description, type: "article" },
   };
 }
 
@@ -475,7 +475,7 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
   const now = new Date();
   const red = p.flags.filter((f) => f.color === "red" && f.triggered === true).length;
   const green = p.flags.filter((f) => f.color === "green" && f.triggered === true).length;
-  const unknown = p.flags.filter((f) => f.triggered === null).length;
+  const unknown = p.flags.filter((f) => f.color !== "info" && f.triggered === null).length;
 
   return (
     <article className="space-y-5">
@@ -484,7 +484,7 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
         <Card title="Evidence coverage" id="coverage" aside={<Link href="/methodology" className="text-xs">How scoring works</Link>}>
           <CoverageBars coverage={p.coverage} showReasons />
           <p className="mt-3 text-xs text-muted">
-            Each bar measures how much verifiable evidence exists (0 to 2), not how good the project is. Unknown counts as 0.
+            Each bar measures how much verifiable evidence exists (0 to 2), not how good the project is. A dashed bar means not checked yet; it never counts as 0.
           </p>
         </Card>
         <Card title="Flags" id="flags" aside={<FlagCounts red={red} green={green} unknown={unknown} />}>

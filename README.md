@@ -1,4 +1,4 @@
-# Receipts
+# LegWork
 
 The evidence layer for onchain startup raises on Solana: what's raising, and what can actually be
 verified about it, with every fact linked to its source. Evidence, not advice. Full spec: `SPEC.md`.
@@ -176,9 +176,13 @@ Subclass `Collector` in `collectors/sources/`, register it in `collectors/run.py
 3. **First data:** run the `daily` workflow by hand (Actions > daily > Run workflow). It migrates,
    seeds and collects. To include the research pass, run
    `DATABASE_URL=... python -m collectors.cli backfill seeds/evidence_2026-12-02.json` once.
-4. **Site:** import the repo into Vercel with root directory `web` (it picks up `web/vercel.json`).
-   Set the environment variables `DATABASE_URL` and `SITE_URL` (the public URL), plus
-   `HELIUS_API_KEY` for the wallet check. Deploy.
+4. **Site (Cloudflare Workers, $5/month paid plan):** from `web/`:
+   - `bunx wrangler login` (opens your Cloudflare account in the browser);
+   - `bunx wrangler r2 bucket create legwork-cache` (once; stores cached pages);
+   - `bunx wrangler secret put DATABASE_URL` and `bunx wrangler secret put HELIUS_API_KEY`;
+     set `SITE_URL` (the public URL) under `vars` in `wrangler.jsonc`;
+   - `DATABASE_URL=<neon url> bun run deploy` (the build prerenders pages, so it needs the database too).
+   Add your domain under Workers > legwork > Settings > Domains.
 5. **Check:** open `/api/health`. It returns 200 with `"status": "ok"` when the database is reachable
    and the data is under 48 hours old.
 
@@ -369,7 +373,7 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
 
 ### Phase 5
 29. **Bun instead of Node locally.** The build machine has Bun and no Node. Scripts run Next with
-    `bun --bun`. Vercel can run the same app on Node.
+    `bun --bun`. Production runs on Cloudflare Workers through `@opennextjs/cloudflare`.
 30. **Next.js 16 without Cache Components.** The previous caching model (`export const revalidate =
     300`) is simpler for a read-mostly site and is still supported. Project pages use an empty
     `generateStaticParams`, so they're ISR without needing the database at build time.
@@ -403,8 +407,10 @@ Simplest reasonable choices where the spec was open. Change any of them by editi
     and the whole pipeline (migrate, seed, backfill, collectors, hourly, raises, freshness) pass on
     Postgres, as does the site's data layer, including the corrections write. CI repeats the suite
     against a Postgres 16 service container.
-41. **Vercel builds with Bun** (`web/vercel.json`), and the functions run on Node. Not yet verified
-    on Vercel itself.
+41. **Hosting is Cloudflare Workers** (decided 2026-12-03 for cost: $5/month vs Vercel Pro $20).
+    Next.js is pinned to 16.4.6 because adapter 1.20.19 breaks on Next 16.5 (a startup read of
+    `functions-config-manifest.json` it doesn't patch). Unpin when the adapter supports 16.5.
+    On Workers, each Postgres query opens its own connection; move to Hyperdrive if that is slow.
 42. **The daily job seeds before collecting**, so a project added to `seeds/projects.yaml` appears
     on the next run (`tests/test_ops.py`).
 

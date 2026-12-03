@@ -43,7 +43,7 @@ def test_market_thresholds():
     one = view({"market.dexscreener": {"pool_found": True, "liquidity_usd": 300000.0}})
     assert c.score(both).scores["market"] == 2
     assert c.score(one).scores["market"] == 1
-    assert c.score(view()).scores["market"] == 0
+    assert c.score(view()).scores["market"] is None
 
 
 def test_build_accepts_verified_shipping_without_code():
@@ -64,7 +64,7 @@ def test_runway_and_claim_label():
     assert (
         c.score(view({"treasury.runway_months": ({"value": 18.0}, "claim")})).scores["runway"] == 2
     )
-    assert c.score(view()).scores["runway"] == 0
+    assert c.score(view()).scores["runway"] is None
 
 
 def test_safety_levels():
@@ -90,7 +90,7 @@ def test_safety_levels():
         }
     }
     assert c.score(view({"token.mint": mint(), **unresolved})).scores["safety"] == 0
-    assert c.score(view()).scores["safety"] == 0  # unknown is never passing
+    assert c.score(view()).scores["safety"] is None  # unknown is never 0 and never passing
 
 
 def test_traction_levels():
@@ -100,7 +100,7 @@ def test_traction_levels():
     )
     assert c.score(indep).scores["traction"] == 2
     assert c.score(claim).scores["traction"] == 1  # a claim never scores 2
-    assert c.score(view()).scores["traction"] == 0
+    assert c.score(view()).scores["traction"] is None
 
 
 def test_ties_sort_by_traction_then_red_flags_then_liquidity():
@@ -130,23 +130,17 @@ def test_v2_reproduces_research_scores(backfilled):
     for p in RESEARCH["projects"]:
         card = results[p["slug"]].card
         v1 = {V1_TO_V2[k]: v for k, v in p["scores"].items()}
-        assert card.scores == v1, (p["slug"], card.scores, v1, card.reasons)
+        # v1 wrote unknown as 0; v3 keeps it as None, so compare with None read as 0.
+        known = {k: (v or 0) for k, v in card.scores.items()}
+        assert known == v1, (p["slug"], card.scores, v1, card.reasons)
         assert card.total == p["score"]
 
 
-def test_v2_ranking_matches_research_except_documented_tiebreak(backfilled):
-    """v1 order is projects.yaml `rank`. The only difference: among the 2-point projects, v2's
-    tie-break (fewer red flags first) puts trace above star-stargwr5, which is valued below its
-    raise ($410K vs $451K raised)."""
-    v1_order = RESEARCH_SLUGS  # the research file is in rank order
+def test_v2_ranking_matches_research(backfilled):
+    """v1 order is projects.yaml `rank`. v3 dropped the old below-raise red flag (it compared FDV
+    with the amount raised), so the documented star/trace tie-break swap is gone."""
     v2_order = [r.slug for r in compute(backfilled, RESEARCH_SLUGS, now=CHECKED)]
-    expected = list(v1_order)
-    i, j = expected.index("star-stargwr5"), expected.index("trace-trchfhqr")
-    expected[i], expected[j] = expected[j], expected[i]
-    assert v2_order == expected
-    star = next(r for r in compute(backfilled, ["star-stargwr5"], now=CHECKED))
-    below = dict((rule.id, o) for rule, o in star.flags)["below_raise"]
-    assert below.triggered is True and "$410,000 vs $451,000" in below.detail
+    assert v2_order == RESEARCH_SLUGS
 
 
 def test_live_traction_moves_scores_as_documented(backfilled):

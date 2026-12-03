@@ -3,15 +3,15 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Receipts is an independent evidence layer for onchain startup raises. Projects and launchpads cannot pay for coverage or rankings.",
+  description: "LegWork is an independent evidence layer for onchain startup raises. Projects and launchpads cannot pay for coverage or rankings.",
 };
 
 export default function AboutPage() {
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">About Receipts</h1>
+      <h1 className="text-2xl font-semibold">About LegWork</h1>
       <p>
-        Investors commit millions to onchain startup raises with little more than a social feed to go on. Receipts collects the
+        Investors commit millions to onchain startup raises with little more than a social feed to go on. LegWork collects the
         evidence that exists (team, code, product, token, treasury) across every Solana launchpad, and shows it with a source
         for every fact, before you buy and after.
       </p>
@@ -29,7 +29,7 @@ export default function AboutPage() {
             scored or shown.
           </li>
           <li>
-            A launchpad that embeds Receipts sees the same evidence everyone else sees, including the red flags on its own
+            A launchpad that embeds LegWork sees the same evidence everyone else sees, including the red flags on its own
             projects.
           </li>
           <li>Scores measure how much verifiable evidence exists, never whether to buy.</li>

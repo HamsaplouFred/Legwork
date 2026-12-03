@@ -19,10 +19,10 @@ function Column({ p, now }: { p: ProjectDetail; now: Date }) {
   const dex = p.latest.get("market.dexscreener");
   const valuation = p.latest.get("market.valuation_usd");
   const fdv = dex?.value.fdv_usd ?? valuation?.value.value;
-  const triggered = p.flags.filter((f) => f.triggered === true);
+  const triggered = p.flags.filter((f) => f.color !== "info" && f.triggered === true);
   const red = triggered.filter((f) => f.color === "red").length;
   const green = triggered.filter((f) => f.color === "green").length;
-  const unknown = p.flags.filter((f) => f.triggered === null).length;
+  const unknown = p.flags.filter((f) => f.color !== "info" && f.triggered === null).length;
   return (
     <section aria-labelledby={`c-${p.slug}`} className="min-w-0 rounded-xl border border-border bg-surface p-4">
       <h2 id={`c-${p.slug}`} className="text-lg font-semibold">

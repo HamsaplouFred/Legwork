@@ -35,7 +35,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   safety: "Safety",
 };
 
-/** Five 0-2 bars. The number is always written out, so colour is never the only signal. */
+/** Five 0-2 bars. The number is always written out, so colour is never the only signal. Unknown = dashed outline + "?", never 0. */
 export function CoverageBars({
   coverage,
   compact = false,
@@ -53,17 +53,17 @@ export function CoverageBars({
         return (
           <div key={c} className={compact ? "" : "grid grid-cols-[5rem_auto_1fr] items-start gap-x-3"}>
             <dt className={compact ? "sr-only" : "text-sm"}>{CATEGORY_LABEL[c]}</dt>
-            <dd className={`flex items-center ${compact ? "gap-0.5" : "gap-1 pt-1"}`} title={`${CATEGORY_LABEL[c]}: ${s} of 2`}>
+            <dd className={`flex items-center ${compact ? "gap-0.5" : "gap-1 pt-1"}`} title={`${CATEGORY_LABEL[c]}: ${s === null ? "unknown" : `${s} of 2`}`}>
               {[0, 1].map((i) => (
                 <span
                   key={i}
                   aria-hidden="true"
-                  className={`h-2 ${compact ? "w-2" : "w-5"} rounded-sm ${i < s ? "bg-accent" : "bg-bar-empty"}`}
+                  className={`h-2 ${compact ? "w-2" : "w-5"} rounded-sm ${s === null ? "border border-dashed border-grey" : i < s ? "bg-accent" : "bg-bar-empty"}`}
                 />
               ))}
               <span className={`tabular ${compact ? "sr-only" : "ml-1 text-xs text-muted"}`}>
                 {compact ? `${CATEGORY_LABEL[c]} ` : ""}
-                {s}/2
+                {s === null ? "? Unknown" : `${s}/2`}
               </span>
             </dd>
             {showReasons && <dd className="text-sm text-muted">{coverage.reasons[c] ?? ""}</dd>}
@@ -77,19 +77,22 @@ export function CoverageBars({
 const STATUS = {
   red: { true: { icon: "✕", label: "Red flag", cls: "text-red" }, false: { icon: "○", label: "red flag checked, not found", cls: "text-muted" } },
   green: { true: { icon: "✓", label: "Green flag", cls: "text-green" }, false: { icon: "○", label: "green flag checked, not found", cls: "text-muted" } },
+  info: { true: { icon: "•", label: "Note", cls: "text-muted" }, false: { icon: "○", label: "note checked, not found", cls: "text-muted" } },
 } as const;
+
+const COLOR_ORDER = { red: 0, green: 1, info: 2 } as const;
 
 /** Triggered flags first; "checked, not found" and "Unknown" fold away so the list stays short. */
 export function FlagList({ flags, evidenceAnchor = true }: { flags: FlagRow[]; evidenceAnchor?: boolean }) {
   const order = new Map(RULE_ORDER.map((id, i) => [id, i]));
   const sort = (list: FlagRow[]) =>
-    [...list].sort((a, b) => (a.color === b.color ? 0 : a.color === "red" ? -1 : 1) || (order.get(a.ruleId) ?? 0) - (order.get(b.ruleId) ?? 0));
+    [...list].sort((a, b) => (COLOR_ORDER[a.color] - COLOR_ORDER[b.color]) || (order.get(a.ruleId) ?? 0) - (order.get(b.ruleId) ?? 0));
   const triggered = sort(flags.filter((f) => f.triggered === true));
   const notFound = sort(flags.filter((f) => f.triggered === false));
   const unknown = sort(flags.filter((f) => f.triggered === null));
   return (
     <div className="space-y-2">
-      {triggered.length ? <FlagRows flags={triggered} evidenceAnchor={evidenceAnchor} /> : <p className="text-sm text-muted">No red or green flags triggered.</p>}
+      {triggered.length ? <FlagRows flags={triggered} evidenceAnchor={evidenceAnchor} /> : <p className="text-sm text-muted">No flags or notes triggered.</p>}
       {notFound.length > 0 && (
         <details>
           <summary className="cursor-pointer text-sm">Checked, not found ({notFound.length})</summary>

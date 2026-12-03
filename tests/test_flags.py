@@ -118,14 +118,14 @@ CASES = {
         {"treasury.runway_months": ({"value": 12.0}, "claim")},
         {},
     ),
-    "below_raise": (
+    "mcap_below_treasury": (
         {
             "market.dexscreener": {"pool_found": True, "fdv_usd": 1_000_000.0},
-            "treasury.raised_usd": {"value": 2_000_000},
+            "treasury.onchain:main": {"stable_usd": 2_000_000},
         },
         {
             "market.dexscreener": {"pool_found": True, "fdv_usd": 9_000_000.0},
-            "treasury.raised_usd": {"value": 2_000_000},
+            "treasury.onchain:main": {"stable_usd": 2_000_000},
         },
         {"treasury.raised_usd": {"value": 2_000_000}},
     ),
@@ -241,7 +241,7 @@ RULES = {rule.id: rule for rule in r.RULES}
 
 
 def test_every_rule_is_covered():
-    special = {"lookalike_ticker", "follow_on_funding"}  # tested below
+    special = {"lookalike_ticker", "follow_on_funding", "below_raise_price"}  # tested below
     assert set(CASES) | special == set(RULES)
 
 
@@ -348,10 +348,9 @@ def test_rule_ids_match_spec():
         "deployer_dead_tokens",
         "site_down",
         "runway_short",
-        "below_raise",
+        "below_raise_price",
         "budget_increase",
         "incident_recent",
-        "no_market",
         "lookalike_ticker",
     }
     spec_green = {
@@ -366,3 +365,16 @@ def test_rule_ids_match_spec():
         "follow_on_funding",
     }
     assert {x.id for x in r.RED} == spec_red and {x.id for x in r.GREEN} == spec_green
+    assert {x.id for x in r.INFO} == {"no_market", "mcap_below_treasury"}
+    assert all(x.color == "info" for x in r.INFO)
+
+
+def test_below_raise_price_is_unknown_until_price_per_token_exists():
+    v = view(
+        {
+            "market.dexscreener": {"pool_found": True, "fdv_usd": 1.0},
+            "treasury.raised_usd": {"value": 2},
+        }
+    )
+    out = r.below_raise_price(v)
+    assert out.triggered is None and out.detail

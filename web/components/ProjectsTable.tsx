@@ -14,11 +14,10 @@ type Filters = {
   category: string;
   publicCode: boolean;
   raising: boolean;
-  belowRaise: boolean;
   watching: boolean;
 };
 
-const INITIAL: Filters = { q: "", launchpad: "", category: "", publicCode: false, raising: false, belowRaise: false, watching: false };
+const INITIAL: Filters = { q: "", launchpad: "", category: "", publicCode: false, raising: false, watching: false };
 
 export function ProjectsTable({ rows, nowIso }: { rows: ProjectSummaryRow[]; nowIso: string }) {
   const now = useMemo(() => new Date(nowIso), [nowIso]);
@@ -33,7 +32,6 @@ export function ProjectsTable({ rows, nowIso }: { rows: ProjectSummaryRow[]; now
     if (f.category && r.category !== f.category) return false;
     if (f.publicCode && !r.hasPublicCode) return false;
     if (f.raising && !r.raisingNow) return false;
-    if (f.belowRaise && !r.belowRaise) return false;
     if (f.watching && !watchlist.includes(r.slug)) return false;
     return true;
   });
@@ -76,7 +74,6 @@ export function ProjectsTable({ rows, nowIso }: { rows: ProjectSummaryRow[]; now
             [
               ["publicCode", "Has public code"],
               ["raising", "Raising now"],
-              ["belowRaise", "Trading below raise"],
               ["watching", "My watchlist"],
             ] as const
           ).map(([k, label]) => (
@@ -89,8 +86,8 @@ export function ProjectsTable({ rows, nowIso }: { rows: ProjectSummaryRow[]; now
       </form>
 
       <p className="mb-2 text-sm text-muted" aria-live="polite">
-        Showing {shown.length} of {rows.length} projects. Sorted by evidence coverage (for sorting only: each bar measures how much
-        verifiable evidence exists, not quality).
+        Showing {shown.length} of {rows.length} projects. Sorted by raise date, newest first. Bars measure how much evidence exists, not
+        quality; a dashed bar means not checked yet.
       </p>
 
       {/* Phones: cards */}

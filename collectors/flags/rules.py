@@ -18,7 +18,7 @@ from collectors.flags.view import View
 REPO_YOUNG_DAYS = 90  # oldest repo created less than this many days before launch
 LOW_LIQUIDITY_USD = 10_000
 HOLDER_CONCENTRATION_PCT = 50  # wallets-only top 10
-RUNWAY_SHORT_MONTHS = 6
+RUNWAY_SHORT_MONTHS = 9
 LONG_RUNWAY_MONTHS = 18
 INCIDENT_RECENT_DAYS = 180
 DEAD_TOKEN_LIQUIDITY_USD = 1_000
@@ -26,6 +26,10 @@ DEAD_TOKENS_MIN = 2
 ACTIVE_DEV_DAYS = 30
 MULTI_CONTRIBUTOR_MIN = 3
 TRACK_RECORD_YEARS = 2
+
+# Shown on /methodology. Flags are recomputed in full on every run, so no row stores it.
+METHODOLOGY_VERSION = "3.0"
+METHODOLOGY_DATE = "2026-12-03"
 
 
 @dataclass(frozen=True)
@@ -42,7 +46,7 @@ def unknown(detail: str, ids: list[int] | None = None) -> Outcome:
 @dataclass(frozen=True)
 class Rule:
     id: str
-    color: str  # "red" | "green"
+    color: str  # "red" | "green" | "info" (a neutral note, never counted as a flag)
     title: str
     check: Callable[[View], Outcome]
 
@@ -241,15 +245,19 @@ def runway_short(v: View) -> Outcome:
     return Outcome(r.value < RUNWAY_SHORT_MONTHS, f"Runway {r.value} months{suffix}", r.ids)
 
 
-def below_raise(v: View) -> Outcome:
-    f, raised = m.fdv(v), m.raised(v)
-    if not f.known or not raised.known:
-        return unknown("Valuation or amount raised unknown", f.ids + raised.ids)
-    label = "FDV" if f.note.startswith("FDV") else "Valuation"
+def below_raise_price(v: View) -> Outcome:
+    # Needs the per-token raise price (epic #5); until then it is honestly unknown.
+    return unknown("Raise price per token not known yet")
+
+
+def mcap_below_treasury(v: View) -> Outcome:
+    f, t = m.fdv(v), m.treasury_stable_usd(v)
+    if not f.known or not t.known:
+        return unknown("Valuation or onchain treasury unknown", f.ids + t.ids)
     return Outcome(
-        f.value < raised.value,
-        f"{label} {_usd(f.value)} vs {_usd(raised.value)} raised",
-        f.ids + raised.ids,
+        f.value < t.value,
+        f"Valuation {_usd(f.value)} vs {_usd(t.value)} in stablecoins held onchain",
+        f.ids + t.ids,
     )
 
 
@@ -460,10 +468,9 @@ RED: list[Rule] = [
     Rule("deployer_dead_tokens", "red", "Deployer launched dead tokens", deployer_dead_tokens),
     Rule("site_down", "red", "Website down", site_down),
     Rule("runway_short", "red", "Short runway", runway_short),
-    Rule("below_raise", "red", "Valued below the amount raised", below_raise),
+    Rule("below_raise_price", "red", "Trades below the raise price", below_raise_price),
     Rule("budget_increase", "red", "Spending increased by vote", budget_increase),
     Rule("incident_recent", "red", "Recent security incident", incident_recent),
-    Rule("no_market", "red", "No market", no_market),
     Rule("lookalike_ticker", "red", "Lookalike ticker", lookalike_ticker),
 ]
 GREEN: list[Rule] = [
@@ -482,7 +489,11 @@ GREEN: list[Rule] = [
     Rule("long_runway", "green", "Long runway", long_runway),
     Rule("follow_on_funding", "green", "Follow-on funding", follow_on_funding),
 ]
-RULES: list[Rule] = RED + GREEN
+INFO: list[Rule] = [
+    Rule("no_market", "info", "No market yet", no_market),
+    Rule("mcap_below_treasury", "info", "Valued below its treasury", mcap_below_treasury),
+]
+RULES: list[Rule] = RED + GREEN + INFO
 
 
 def evaluate(v: View) -> list[tuple[Rule, Outcome]]:

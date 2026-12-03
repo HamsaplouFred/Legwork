@@ -17,14 +17,14 @@ export type EvidenceItem = {
 
 export type FlagRow = {
   ruleId: string;
-  color: "red" | "green";
+  color: "red" | "green" | "info";
   triggered: boolean | null;
   detail: string;
   evidenceIds: number[];
 };
 
 export type Coverage = {
-  scores: Record<Category, number>;
+  scores: Record<Category, number | null>; // null = unknown, never 0
   reasons: Partial<Record<Category, string>>;
   evidenceIds: Partial<Record<Category, number[]>>;
   total: number;
@@ -51,7 +51,7 @@ export type ProjectSummaryRow = {
   runway: Sourced<number | null> & { companyReported: boolean };
   lastPush: Sourced<string | null>;
   hasPublicCode: boolean;
-  belowRaise: boolean;
+  raiseDate: string | null;
   raisingNow: boolean;
   lastChecked: string | null;
 };

@@ -78,7 +78,7 @@ export default async function WalletResultPage(props: PageProps<"/wallet/[addres
                       </span>
                     </div>
                     <Link href={`/p/${p.slug}`} className="mt-2 inline-block text-sm">
-                      Full receipts →
+                      Full evidence →
                     </Link>
                   </li>
                 );

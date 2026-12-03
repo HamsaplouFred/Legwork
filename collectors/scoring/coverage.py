@@ -23,11 +23,11 @@ RUNWAY_GOOD, RUNWAY_SOME = 18, 9
 
 @dataclass
 class Card:
-    scores: dict[str, int] = field(default_factory=dict)
+    scores: dict[str, int | None] = field(default_factory=dict)  # None = unknown, never 0
     reasons: dict[str, str] = field(default_factory=dict)
     evidence_ids: dict[str, list[int]] = field(default_factory=dict)
 
-    def set(self, cat: str, score: int, reason: str, ids: list[int] | None = None) -> None:
+    def set(self, cat: str, score: int | None, reason: str, ids: list[int] | None = None) -> None:
         self.scores[cat], self.reasons[cat], self.evidence_ids[cat] = (
             score,
             reason,
@@ -36,7 +36,7 @@ class Card:
 
     @property
     def total(self) -> int:
-        return sum(self.scores.values())
+        return sum(s for s in self.scores.values() if s is not None)
 
     def as_json(self, flag_counts: dict[str, int]) -> dict[str, Any]:
         return {
@@ -50,7 +50,9 @@ class Card:
 
 def score_traction(v: View, card: Card) -> None:
     t = m.traction(v)
-    if not t.known or t.value == 0:
+    if not t.known:
+        card.set("traction", None, "No usage evidence checked yet", t.ids)
+    elif t.value == 0:
         card.set("traction", 0, "No usage evidence found", t.ids)
     elif t.value >= 2:
         card.set("traction", 2, f"Independent usage or revenue evidence: {t.note}", t.ids)
@@ -86,7 +88,7 @@ def score_runway(v: View, card: Card) -> None:
     r = m.runway(v)
     note = f" ({r.note})" if r.note else ""
     if not r.known:
-        card.set("runway", 0, "Runway unknown")
+        card.set("runway", None, "Runway unknown")
     elif r.value >= RUNWAY_GOOD:
         card.set("runway", 2, f"{r.value} months{note}", r.ids)
     elif r.value >= RUNWAY_SOME:
@@ -101,6 +103,9 @@ def score_market(v: View, card: Card) -> None:
     wide = h.known and h.value >= MARKET_HOLDERS
     liq_txt = f"liquidity ${liq.value:,.0f}" if liq.known else "liquidity unknown"
     h_txt = f"{h.value:,.0f} holders" if h.known else "holders unknown"
+    if not liq.known and not h.known:
+        card.set("market", None, "Market not checked yet")
+        return
     card.set("market", int(deep) + int(wide), f"{liq_txt}; {h_txt}", liq.ids + h.ids)
 
 
@@ -114,7 +119,7 @@ def score_safety(v: View, card: Card) -> None:
         card.set("safety", 0, f"Unresolved incident: {unresolved[-1].value.get('title')}", ids)
         return
     if not a.known or a.value["freeze_off"] is None:
-        card.set("safety", 0, "Token authorities not checked", ids)
+        card.set("safety", None, "Token authorities not checked", ids)
         return
     if not a.value["freeze_off"]:
         card.set("safety", 0, "Freeze authority is active", ids)
@@ -146,6 +151,6 @@ def score(v: View) -> Card:
     return card
 
 
-def sort_key(total: int, traction: int, red_flags: int, liquidity: float | None) -> tuple:
+def sort_key(total: int, traction: int | None, red_flags: int, liquidity: float | None) -> tuple:
     """Higher total first; ties: more traction, then fewer red flags, then more liquidity."""
-    return (-total, -traction, red_flags, -(liquidity or 0))
+    return (-total, -(traction or 0), red_flags, -(liquidity or 0))

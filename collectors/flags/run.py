@@ -74,7 +74,7 @@ def compute(
         counts = {
             "red": result.red,
             "green": result.count("green", True),
-            "unknown": sum(1 for _, o in flags if o.triggered is None),
+            "unknown": sum(1 for r, o in flags if o.triggered is None and r.color != "info"),
         }
         session.merge(
             CoverageScore(
@@ -96,13 +96,12 @@ def ranking_table(results: list[ProjectResult]) -> str:
     lines = [" #  project              T B R M S  total  red green unk"]
     for i, r in enumerate(results, 1):
         s = r.card.scores
-        unk = sum(1 for _, o in r.flags if o.triggered is None)
+        unk = sum(1 for rule, o in r.flags if o.triggered is None and rule.color != "info")
+        s = {k: "?" if v is None else v for k, v in s.items()}
         lines.append(
             f"{i:>2}  {r.slug:<20} {s['traction']:>1} {s['build']:>1} {s['runway']:>1} "
             f"{s['market']:>1} {s['safety']:>1}  {r.card.total:>5}  {r.red:>3} "
             f"{r.count('green', True):>5} {unk:>3}"
         )
-    lines.append(
-        "Total is for sorting only: each bar measures how much verifiable evidence exists."
-    )
+    lines.append("? = unknown. Bars measure how much verifiable evidence exists, not quality.")
     return "\n".join(lines)

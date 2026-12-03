@@ -140,7 +140,7 @@ async function latestCoverage(): Promise<Map<number, Coverage>> {
     const s = json<Record<string, unknown>>(r.scores_json, {});
     if (s.version !== "v2") continue;
     out.set(Number(r.project_id), {
-      scores: Object.fromEntries(CATEGORIES.map((c) => [c, Number(s[c] ?? 0)])) as Record<Category, number>,
+      scores: Object.fromEntries(CATEGORIES.map((c) => [c, s[c] == null ? null : Number(s[c])])) as Record<Category, number | null>,
       reasons: (s.reasons ?? {}) as Coverage["reasons"],
       evidenceIds: (s.evidence_ids ?? {}) as Coverage["evidenceIds"],
       total: Number(r.total),
@@ -148,6 +148,11 @@ async function latestCoverage(): Promise<Map<number, Coverage>> {
     });
   }
   return out;
+}
+
+function flagColor(c: string): FlagRow["color"] {
+  if (c === "red" || c === "green" || c === "info") return c;
+  throw new Error(`Unknown flag colour: ${c}`);
 }
 
 async function allFlags(projectId?: number): Promise<Map<number, FlagRow[]>> {
@@ -160,7 +165,7 @@ async function allFlags(projectId?: number): Promise<Map<number, FlagRow[]>> {
     const list = out.get(Number(r.project_id)) ?? [];
     list.push({
       ruleId: r.rule_id,
-      color: r.color === "green" ? "green" : "red",
+      color: flagColor(r.color),
       triggered: bool(r.triggered),
       detail: r.detail ?? "",
       evidenceIds: json<number[]>(r.evidence_ids, []),
@@ -171,7 +176,7 @@ async function allFlags(projectId?: number): Promise<Map<number, FlagRow[]>> {
 }
 
 export async function listProjects(): Promise<ProjectSummaryRow[]> {
-  const [projects, evidence, coverage, flags, raising] = await Promise.all([
+  const [projects, evidence, coverage, flags, raising, raiseDateRows] = await Promise.all([
     query<ProjectDb>(
       `SELECT p.id, p.slug, p.name, p.ticker, p.category, p.launch_date,
               l.name AS launchpad_name, l.slug AS launchpad_slug
@@ -182,7 +187,9 @@ export async function listProjects(): Promise<ProjectSummaryRow[]> {
     latestCoverage(),
     allFlags(),
     query<{ project_id: number }>("SELECT DISTINCT project_id FROM raises WHERE status IN ('live', 'upcoming')"),
+    query<{ project_id: number; d: unknown }>("SELECT project_id, MAX(COALESCE(ends_at, starts_at)) AS d FROM raises GROUP BY project_id"),
   ]);
+  const raiseDates = new Map(raiseDateRows.map((r) => [Number(r.project_id), r.d ? ts(r.d) : null]));
   const byProject = new Map<number, EvidenceItem[]>();
   for (const r of evidence) {
     const list = byProject.get(Number(r.project_id)) ?? [];
@@ -208,13 +215,13 @@ export async function listProjects(): Promise<ProjectSummaryRow[]> {
       coverage: coverage.get(Number(p.id)) ?? null,
       red: f.filter((x) => x.color === "red" && x.triggered === true).length,
       green: f.filter((x) => x.color === "green" && x.triggered === true).length,
-      unknown: f.filter((x) => x.triggered === null).length,
+      unknown: f.filter((x) => x.color !== "info" && x.triggered === null).length,
       liquidity: liq,
       noPool,
       runway: runwayOf(latest),
       lastPush: lastPushOf(latest),
       hasPublicCode: hasPublicCodeOf(latest),
-      belowRaise: f.some((x) => x.ruleId === "below_raise" && x.triggered === true),
+      raiseDate: raiseDates.get(Number(p.id)) ?? p.launch_date ?? null,
       raisingNow: raisingIds.has(Number(p.id)),
       lastChecked: items.map((i) => i.lastCheckedAt ?? "").sort().at(-1) || null,
     };
@@ -223,12 +230,12 @@ export async function listProjects(): Promise<ProjectSummaryRow[]> {
 
 /** Ranking: higher total, then more traction, then fewer red flags, then more liquidity. */
 export function rank(rows: ProjectSummaryRow[]): ProjectSummaryRow[] {
+  // Newest raise first; projects with no known date go last, then by name.
   return [...rows].sort(
     (a, b) =>
-      (b.coverage?.total ?? -1) - (a.coverage?.total ?? -1) ||
-      (b.coverage?.scores.traction ?? 0) - (a.coverage?.scores.traction ?? 0) ||
-      a.red - b.red ||
-      (b.liquidity.value ?? 0) - (a.liquidity.value ?? 0),
+      (a.raiseDate === null ? 1 : 0) - (b.raiseDate === null ? 1 : 0) ||
+      (b.raiseDate ?? "").localeCompare(a.raiseDate ?? "") ||
+      a.name.localeCompare(b.name),
   );
 }
 
@@ -358,7 +365,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
     const s = json<Record<string, unknown>>(r.scores_json, {});
     if (s.version === "v2") {
       coverage = {
-        scores: Object.fromEntries(CATEGORIES.map((c) => [c, Number(s[c] ?? 0)])) as Record<Category, number>,
+        scores: Object.fromEntries(CATEGORIES.map((c) => [c, s[c] == null ? null : Number(s[c])])) as Record<Category, number | null>,
         reasons: (s.reasons ?? {}) as Coverage["reasons"],
         evidenceIds: (s.evidence_ids ?? {}) as Coverage["evidenceIds"],
         total: Number(r.total),

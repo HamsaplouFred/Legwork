@@ -93,6 +93,15 @@ def raised(v: View) -> Metric:
 # --- treasury ---
 
 
+def treasury_stable_usd(v: View) -> Metric:
+    # shortcut: counts stablecoins only and ignores SOL held, so it understates the treasury;
+    # upgrade when a SOL price source is added.
+    items = v.prefix("treasury.onchain:")
+    if not items:
+        return UNKNOWN
+    return Metric(sum(i.value.get("stable_usd") or 0 for i in items), [i.id for i in items])
+
+
 def runway(v: View) -> Metric:
     """Months of runway. A computed onchain figure beats a company claim; otherwise the newest
     claim. `note` says whether it is company-reported."""
