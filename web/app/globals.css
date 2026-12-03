@@ -1,36 +1,25 @@
 @import "tailwindcss";
 
-/* Dark first. Every colour pairing below meets WCAG AA contrast on its background. */
 :root {
-  --bg: #0b0d10;
-  --surface: #12161b;
-  --surface-2: #181d24;
-  --border: #262d37;
-  --text: #e8eaed;
-  --muted: #a3acb9;
-  --accent: #6ee7d8;
-  --red: #fb8b8b;
-  --green: #5fe39a;
-  --grey: #a3acb9;
-  --bar-empty: #2a323d;
+  /* Observatory tokens; see DESIGN.md. Dark only. Every text pairing meets WCAG AA on ink and surface. */
+  --bg: #070a1f;
+  --surface: #0e1233;
+  --surface-2: #151a45;
+  --border: #262c5c;
+  --text: #eef0ff;
+  --muted: #9aa1c9;
+  --accent: #8ea0ff;
+  --core: #2b4bff;
+  --label: #e9ecff;
+  --on-label: #0b0f2e;
+  --red: #ff8a8a;
+  --green: #5ee6a0;
+  --grey: #a3a9c2;
+  --red-on-label: #b3262d;
+  --green-on-label: #1f7a4b;
+  --grey-on-label: #5a6080;
+  --bar-empty: #1e2452;
   color-scheme: dark;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #fbfbfa;
-    --surface: #ffffff;
-    --surface-2: #f3f4f6;
-    --border: #d9dde3;
-    --text: #111418;
-    --muted: #4b5563;
-    --accent: #0f766e;
-    --red: #b42318;
-    --green: #067647;
-    --grey: #4b5563;
-    --bar-empty: #e5e7eb;
-    color-scheme: light;
-  }
 }
 
 @theme inline {
@@ -45,12 +34,15 @@
   --color-green: var(--green);
   --color-grey: var(--grey);
   --color-bar-empty: var(--bar-empty);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-core: var(--core);
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @layer base {
   html {
+    font-synthesis-weight: none; /* Instrument Serif has one weight; never fake a bold */
     background: var(--bg);
     color: var(--text);
     -webkit-text-size-adjust: 100%;
@@ -61,6 +53,13 @@
     color: var(--text);
     font-family: var(--font-sans);
     line-height: 1.5;
+  }
+
+  /* Serif for page titles only: Instrument Serif is too light below ~1.5rem. */
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 
   a {
@@ -83,6 +82,306 @@
   }
 }
 
+/* Shared components (DESIGN.md). Inside pages are a ledger: hairline rules and type do the structure, not boxes. */
+@layer components {
+  .page-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .section-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .panel {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+  .panel-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .field {
+    min-height: 2.5rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .field:hover {
+    border-color: var(--muted);
+  }
+  .field:focus-visible {
+    border-color: var(--accent);
+    outline-offset: 0;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition:
+      background-color 120ms cubic-bezier(0.16, 1, 0.3, 1),
+      scale 100ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn:hover {
+    background: #b3c0ff;
+  }
+  .btn:active {
+    scale: 0.97;
+  }
+  /* Tables: no filled header band; a rule under the header, quiet row hover. */
+  main table thead {
+    background: transparent;
+  }
+  main table thead th {
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+  main table tbody tr {
+    transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  main table tbody tr:hover {
+    background: var(--surface);
+  }
+  /* Nav: an underline draws in on hover; the current page keeps it. */
+  .nav-link {
+    position: relative;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.35rem;
+    height: 1px;
+    background: var(--accent);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
+    color: var(--text);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after {
+    scale: 1 1;
+  }
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Tunnel opener on Discover (DESIGN.md "the one authored moment").
+   Performance: scrolling only changes transform/opacity on the camera, caption, depth line and index (set in JS),
+   and no tile has a filter, so the browser composites instead of repainting. */
+.tunnel {
+  position: relative;
+  height: 440svh;
+  margin: -1.5rem calc(50% - 50vw) 2rem;
+  background: var(--bg);
+}
+.tunnel-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  contain: layout paint;
+}
+.tunnel-view {
+  position: absolute;
+  inset: 0;
+  perspective: 560px;
+  transform-style: preserve-3d;
+}
+.tunnel-camera,
+.tunnel-ring,
+.tunnel-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+}
+.tunnel-camera,
+.tunnel-spin {
+  will-change: transform;
+}
+.tunnel-spin {
+  animation: tunnel-spin linear infinite;
+}
+.tunnel-spin-rev {
+  animation-direction: reverse;
+}
+.tunnel-spin:has(.tunnel-tile:hover) {
+  animation-play-state: paused;
+}
+@keyframes tunnel-spin {
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+.tunnel-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  backface-visibility: hidden;
+}
+.tunnel-tile {
+  --notch: 36px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  color: var(--on-label);
+  /* Depth fog: deeper rings sink toward the ink. */
+  background: color-mix(in srgb, var(--label) calc(var(--fog, 1) * 100%), var(--bg));
+}
+.tunnel-shot {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: var(--fog, 1);
+}
+.tunnel-label {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem 1.1rem 0.9rem;
+}
+.tunnel-tile:not([data-shot]) .tunnel-label {
+  margin-top: auto;
+}
+/* The notch says the launchpad: MetaDAO top-left, Star top-right. */
+.tunnel-tile[data-pad="metadao"] {
+  clip-path: polygon(var(--notch) 0, 100% 0, 100% 100%, 0 100%, 0 var(--notch));
+}
+.tunnel-tile[data-pad="star"] {
+  clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%);
+}
+.tunnel-ticker {
+  padding: 1.5rem 1.25rem 0;
+  color: var(--core);
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.tunnel-core {
+  position: absolute;
+  width: 760px;
+  height: 760px;
+  margin: -380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #5b78ff 0, var(--core) 45%, #1a2fd6 68%, transparent 71%);
+}
+.tunnel-caption,
+.tunnel-depth,
+.tunnel-index {
+  position: absolute;
+  z-index: 1;
+  will-change: opacity, transform;
+}
+.tunnel-caption {
+  left: clamp(1rem, 4vw, 3rem);
+  bottom: clamp(1.25rem, 5vh, 3rem);
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+  padding: 2rem 2rem 0 0;
+  background: radial-gradient(ellipse at 0 100%, var(--bg) 30%, rgb(7 10 31 / 0.8) 55%, transparent 75%);
+}
+.tunnel-depth {
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: clamp(1.25rem, 5vh, 3rem);
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  background: rgb(7 10 31 / 0.85);
+  opacity: 0;
+}
+.tunnel-index {
+  left: clamp(1rem, 5vw, 4rem);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(30rem, 42vw);
+  opacity: 0;
+}
+/* Ink falls off from the left edge so stray near tiles never sit behind the index text. */
+.tunnel-index::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -100vh -8rem -100vh -100vw;
+  background: linear-gradient(to right, var(--bg) 70%, transparent);
+}
+.tunnel-index-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  padding: 0.8rem 0;
+}
+.tunnel-index-link > :nth-child(2) {
+  grid-column: 1;
+}
+.tunnel-index-arrow {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  color: var(--accent);
+  transition: translate 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tunnel-index-link:hover .tunnel-index-arrow,
+.tunnel-index-link:focus-visible .tunnel-index-arrow {
+  translate: 4px 0;
+}
+@media (max-width: 640px) {
+  .tunnel-caption {
+    right: 1rem;
+    background: linear-gradient(to top, var(--bg) 40%, rgb(7 10 31 / 0.85) 70%, transparent);
+  }
+  .tunnel-index {
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    padding: 1.25rem;
+    border-radius: 12px;
+    background: rgb(7 10 31 / 0.92);
+  }
+  .tunnel-depth {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tunnel-spin {
+    animation: none;
+  }
 }

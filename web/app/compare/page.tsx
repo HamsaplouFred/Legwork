@@ -24,8 +24,8 @@ function Column({ p, now }: { p: ProjectDetail; now: Date }) {
   const green = triggered.filter((f) => f.color === "green").length;
   const unknown = p.flags.filter((f) => f.color !== "info" && f.triggered === null).length;
   return (
-    <section aria-labelledby={`c-${p.slug}`} className="min-w-0 rounded-xl border border-border bg-surface p-4">
-      <h2 id={`c-${p.slug}`} className="text-lg font-semibold">
+    <section aria-labelledby={`c-${p.slug}`} className="min-w-0 panel">
+      <h2 id={`c-${p.slug}`} className="section-title">
         <Link href={`/p/${p.slug}`} className="text-text hover:text-accent">
           {p.name}
         </Link>{" "}
@@ -98,13 +98,13 @@ export default async function ComparePage(props: PageProps<"/compare">) {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">Compare</h1>
+      <h1 className="page-title">Compare</h1>
       <p className="text-muted">Pick up to three projects to see their evidence side by side.</p>
-      <form action="/compare" method="get" className="grid gap-2 rounded-xl border border-border bg-surface p-3 sm:grid-cols-4">
+      <form action="/compare" method="get" className="grid gap-2 panel sm:grid-cols-4">
         {[0, 1, 2].map((i) => (
           <label key={i} className="flex flex-col gap-1 text-sm">
             <span className="text-muted">Project {i + 1}</span>
-            <select name="p" defaultValue={slugs[i] ?? ""} className="rounded-md border border-border bg-bg px-2 py-1.5 text-text">
+            <select name="p" defaultValue={slugs[i] ?? ""} className="field">
               <option value="">None</option>
               {options.map((o) => (
                 <option key={o.slug} value={o.slug}>

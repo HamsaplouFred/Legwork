@@ -33,7 +33,7 @@ export default async function WalletResultPage(props: PageProps<"/wallet/[addres
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">Check my bag</h1>
+      <h1 className="page-title">Check my bag</h1>
       <WalletForm initial={valid ? address : ""} />
       {!valid ? (
         <p className="text-red" role="alert">
@@ -60,7 +60,7 @@ export default async function WalletResultPage(props: PageProps<"/wallet/[addres
               {tracked.map((b) => {
                 const p = byMint.get(b.mint)!;
                 return (
-                  <li key={b.mint} className="rounded-xl border border-border bg-surface p-4">
+                  <li key={b.mint} className="panel">
                     <div className="flex items-baseline justify-between gap-2">
                       <Link href={`/p/${p.slug}`} className="text-lg font-semibold text-text hover:text-accent">
                         {p.name}

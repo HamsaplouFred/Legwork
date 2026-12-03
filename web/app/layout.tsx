@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Instrument_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
+import { NavLinks } from "@/components/NavLinks";
 import "./globals.css";
+
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument-sans", display: "swap" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument-serif", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", display: "swap" });
 
 const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
 
@@ -16,10 +22,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d10" },
-    { media: "(prefers-color-scheme: light)", color: "#fbfbfa" },
-  ],
+  themeColor: "#070a1f",
 };
 
 const NAV = [
@@ -35,26 +38,18 @@ const NAV = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body className="min-h-screen">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-surface focus:p-2">
           Skip to content
         </a>
         <header className="border-b border-border">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-            <Link href="/" className="text-lg font-semibold text-text no-underline">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-10 gap-y-2 px-4 py-4">
+            <Link href="/" className="font-serif text-2xl text-text no-underline">
               LegWork
             </Link>
             <nav aria-label="Main">
-              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                {NAV.map((n) => (
-                  <li key={n.href}>
-                    <Link href={n.href} className="text-muted no-underline hover:text-text">
-                      {n.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <NavLinks items={NAV} />
             </nav>
           </div>
         </header>

@@ -30,7 +30,7 @@ export default async function MarketPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Market overview</h1>
+      <h1 className="page-title">Market overview</h1>
       <p className="max-w-3xl text-muted">Every number says how many projects it rests on. Unknowns are counted, never dropped.</p>
       <div className="grid gap-3 sm:grid-cols-4">
         <Tile label="Projects tracked" value={String(n)} sub={byPad.map(([k, v]) => `${k} ${v}`).join(" · ")} />
@@ -39,7 +39,7 @@ export default async function MarketPage() {
         <Tile label="Live or upcoming raises" value={String(raises.filter((r) => r.status === "live" || r.status === "upcoming").length)} sub="no launchpad feed connected yet" />
       </div>
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Flags across all projects</h2>
+        <h2 className="section-title">Flags across all projects</h2>
         <table className="w-full max-w-3xl text-left text-sm">
           <thead className="text-muted"><tr><th className="py-1">Flag or note</th><th>Triggered</th><th>Checked, not found</th><th>Unknown</th></tr></thead>
           <tbody className="tabular divide-y divide-border">
@@ -62,7 +62,7 @@ export default async function MarketPage() {
 
 function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-3">
+    <div className="panel">
       <p className="text-xs text-muted">{label}</p>
       <p className="tabular text-2xl font-semibold">{value}</p>
       <p className="text-xs text-muted">{sub}</p>

@@ -13,7 +13,7 @@ export default async function ChangesPage() {
   const changed = rows.filter((r) => r.changed).length;
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">What changed</h1>
+      <h1 className="page-title">What changed</h1>
       <p className="max-w-3xl text-muted">
         The newest {rows.length} facts we recorded, newest first. <strong className="text-text">{changed}</strong> of them changed
         a value we already had; the rest are first records. Telegram alerts (/watch, /unwatch, /raises, /digest) will send these

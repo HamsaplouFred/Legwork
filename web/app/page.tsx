@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProjectsTable } from "@/components/ProjectsTable";
+import { Tunnel } from "@/components/Tunnel";
 import { Source, Unknown } from "@/components/ui";
 import { freshness, listProjects, listRaises, rank, type RaiseRow } from "@/lib/data";
 import { ago, date, usd } from "@/lib/format";
@@ -8,7 +9,7 @@ export const revalidate = 300;
 
 function RaiseList({ title, rows, empty, now }: { title: string; rows: RaiseRow[]; empty: React.ReactNode; now: Date }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-3">
+    <div className="panel">
       <h3 className="mb-2 text-sm font-semibold">
         {title} <span className="font-normal text-muted">({rows.length})</span>
       </h3>
@@ -50,10 +51,15 @@ export default async function DiscoverPage() {
 
   return (
     <div className="space-y-8">
+      <Tunnel
+        projects={rank(projects).map(({ slug, name, ticker, launchpad, launchpadSlug, category, raiseDate, red, green, unknown }) => ({
+          slug, name, ticker, launchpad, launchpadSlug, category, raiseDate, red, green, unknown,
+        }))}
+      />
       <section aria-labelledby="hero-h" className="space-y-2">
-        <h1 id="hero-h" className="text-2xl font-semibold sm:text-3xl">
+        <h2 id="hero-h" className="page-title">
           Onchain startup raises, with the receipts
-        </h1>
+        </h2>
         <p className="max-w-3xl text-muted">
           Every Solana startup raise we track, across launchpads, and what can actually be verified about each one: team, code,
           product, token and treasury. Every fact links to its source. Unknown means we couldn&apos;t verify it, never that it
@@ -63,7 +69,7 @@ export default async function DiscoverPage() {
       </section>
 
       <section aria-labelledby="raises-h">
-        <h2 id="raises-h" className="mb-3 text-lg font-semibold">
+        <h2 id="raises-h" className="section-title mb-4">
           Raises calendar
         </h2>
         <div className="grid gap-3 md:grid-cols-3">
@@ -74,7 +80,7 @@ export default async function DiscoverPage() {
       </section>
 
       <section aria-labelledby="projects-h">
-        <h2 id="projects-h" className="mb-3 text-lg font-semibold">
+        <h2 id="projects-h" className="section-title mb-4">
           All projects
         </h2>
         <ProjectsTable rows={rank(projects)} nowIso={now.toISOString()} />

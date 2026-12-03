@@ -9,15 +9,15 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">About LegWork</h1>
+      <h1 className="page-title">About LegWork</h1>
       <p>
         Investors commit millions to onchain startup raises with little more than a social feed to go on. LegWork collects the
         evidence that exists (team, code, product, token, treasury) across every Solana launchpad, and shows it with a source
         for every fact, before you buy and after.
       </p>
 
-      <section aria-labelledby="independence" className="space-y-2 rounded-xl border border-border bg-surface p-4">
-        <h2 id="independence" className="text-lg font-semibold">
+      <section aria-labelledby="independence" className="space-y-2 panel">
+        <h2 id="independence" className="section-title">
           Independence
         </h2>
         <ul className="list-disc space-y-1 pl-5">
@@ -37,7 +37,7 @@ export default function AboutPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Privacy</h2>
+        <h2 className="section-title">Privacy</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>
             For founders, we record only public, professional information tied to their role in the project, and only through
@@ -49,7 +49,7 @@ export default function AboutPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Launchpad data</h2>
+        <h2 className="section-title">Launchpad data</h2>
         <p>
           MetaDAO&apos;s and Star&apos;s terms of service don&apos;t allow automated access to their sites, so we don&apos;t scrape
           them. Live and upcoming raises will appear once a launchpad gives us permission or an official feed. Until then we

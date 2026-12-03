@@ -34,10 +34,10 @@ export function WalletForm({ initial = "" }: { initial?: string }) {
           placeholder="Paste an address, nothing to connect or sign"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "wallet-error" : undefined}
-          className="rounded-md border border-border bg-bg px-2 py-2 font-mono text-sm text-text"
+          className="field font-mono text-sm"
         />
       </label>
-      <button type="submit" className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-bg">
+      <button type="submit" className="btn">
         Check my bag
       </button>
       {error && (

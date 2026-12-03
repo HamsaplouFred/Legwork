@@ -18,7 +18,7 @@ const BARS = [
 export default function MethodologyPage() {
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">Methodology</h1>
+      <h1 className="page-title">Methodology</h1>
       <p className="text-sm text-muted">
         Version {METHODOLOGY_VERSION}, {METHODOLOGY_DATE}. Changes in this version: notes (grey) separated from flags;
         &quot;No market yet&quot; is now a note; &quot;Trades below raise&quot; now compares against the raise price per token;
@@ -26,7 +26,7 @@ export default function MethodologyPage() {
       </p>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Evidence, not advice</h2>
+        <h2 className="section-title">Evidence, not advice</h2>
         <p>
           LegWork collects public evidence about each project and shows it with its source and the time it was checked. We
           never say whether to buy or sell, and we never estimate a number we couldn&apos;t source: it shows as{" "}
@@ -40,7 +40,7 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Where the evidence comes from</h2>
+        <h2 className="section-title">Where the evidence comes from</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Code: GitHub&apos;s public API for repos the project or its website links to.</li>
           <li>Token: Solana mint accounts and top holders (labelled pools, treasuries and program accounts are separated from wallets).</li>
@@ -55,7 +55,7 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Evidence coverage bars</h2>
+        <h2 className="section-title">Evidence coverage bars</h2>
         <p>
           Each project gets five bars from 0 to 2. They measure <strong>how much verifiable evidence exists</strong>, not
           whether the project is good. A bar we haven&apos;t checked shows as <strong>?</strong> with a dashed outline, never
@@ -89,7 +89,7 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Flags</h2>
+        <h2 className="section-title">Flags</h2>
         <p>
           Each flag is <strong>triggered</strong>, <strong>checked and not found</strong>, or <strong>Unknown</strong> (not
           enough evidence to decide). Unknown is never shown as passing.
@@ -111,7 +111,7 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">AI summaries</h2>
+        <h2 className="section-title">AI summaries</h2>
         <p>
           The summary on a project page is written by AI from that project&apos;s evidence only. Every sentence cites the evidence
           it rests on, and the summary is checked in code before it&apos;s shown: real citations, claims kept separate from checks,

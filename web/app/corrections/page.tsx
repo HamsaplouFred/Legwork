@@ -15,7 +15,7 @@ export default async function CorrectionsPage(props: PageProps<"/corrections">) 
   const options = await projectOptions();
   return (
     <div className="max-w-2xl space-y-5">
-      <h1 className="text-2xl font-semibold">Corrections and removals</h1>
+      <h1 className="page-title">Corrections and removals</h1>
       <p>
         If something on LegWork is wrong, out of date, or about you and you want it removed, tell us here. Founders can ask us to
         remove personal information at any time. We reply to every request.
@@ -30,10 +30,10 @@ export default async function CorrectionsPage(props: PageProps<"/corrections">) 
           Please give a way to reach you and a message of at least 10 characters.
         </p>
       )}
-      <form action="/api/corrections" method="post" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+      <form action="/api/corrections" method="post" className="space-y-3 panel">
         <label className="flex flex-col gap-1 text-sm">
           <span>Project (optional)</span>
-          <select name="project" className="rounded-md border border-border bg-bg px-2 py-2 text-text" defaultValue="">
+          <select name="project" className="field" defaultValue="">
             <option value="">Not about a specific project</option>
             {options.map((o) => (
               <option key={o.slug} value={o.slug}>
@@ -44,11 +44,11 @@ export default async function CorrectionsPage(props: PageProps<"/corrections">) 
         </label>
         <label className="flex flex-col gap-1 text-sm">
           <span>How can we reach you? (email or X handle)</span>
-          <input name="contact" required maxLength={200} autoComplete="email" className="rounded-md border border-border bg-bg px-2 py-2 text-text" />
+          <input name="contact" required maxLength={200} autoComplete="email" className="field" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           <span>What should we correct or remove?</span>
-          <textarea name="message" required minLength={10} maxLength={2000} rows={5} className="rounded-md border border-border bg-bg px-2 py-2 text-text" />
+          <textarea name="message" required minLength={10} maxLength={2000} rows={5} className="field" />
         </label>
         {/* Spam trap: hidden from people, filled in by bots. */}
         <div aria-hidden="true" className="hidden">
@@ -56,7 +56,7 @@ export default async function CorrectionsPage(props: PageProps<"/corrections">) 
             Leave this empty <input name="website" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
-        <button type="submit" className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-bg">
+        <button type="submit" className="btn">
           Send request
         </button>
         <p className="text-xs text-muted">We store your contact details only to reply to this request.</p>

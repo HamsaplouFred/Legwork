@@ -17,7 +17,7 @@ export default async function CoveragePage() {
   const gaps = [...projects].sort((a, b) => countUnknown(b) - countUnknown(a)).slice(0, 15);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Coverage</h1>
+      <h1 className="page-title">Coverage</h1>
       <p className="max-w-3xl text-muted">What we&apos;ve checked across all {n} projects. &quot;?&quot; means not checked yet; it never counts as 0.</p>
       <table className="w-full max-w-2xl text-left text-sm">
         <thead className="text-muted">
@@ -34,7 +34,7 @@ export default async function CoveragePage() {
         </tbody>
       </table>
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Biggest gaps</h2>
+        <h2 className="section-title">Biggest gaps</h2>
         <ul className="divide-y divide-border rounded-xl border border-border">
           {gaps.map((p) => (
             <li key={p.slug} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">

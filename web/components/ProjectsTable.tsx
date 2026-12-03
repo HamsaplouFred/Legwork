@@ -40,7 +40,7 @@ export function ProjectsTable({ rows, nowIso }: { rows: ProjectSummaryRow[]; now
 
   return (
     <div>
-      <form className="mb-4 grid gap-3 rounded-xl border border-border bg-surface p-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => e.preventDefault()} role="search" aria-label="Filter projects">
+      <form className="mb-4 grid gap-3 panel sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => e.preventDefault()} role="search" aria-label="Filter projects">
         <label className="flex flex-col gap-1 text-sm sm:col-span-2 lg:col-span-1">
           <span className="text-muted">Search name or ticker</span>
           <input
@@ -48,12 +48,12 @@ export function ProjectsTable({ rows, nowIso }: { rows: ProjectSummaryRow[]; now
             value={f.q}
             onChange={(e) => set("q", e.target.value)}
             placeholder="e.g. Umbra or $CARS"
-            className="rounded-md border border-border bg-bg px-2 py-1.5 text-text"
+            className="field"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-muted">Launchpad</span>
-          <select value={f.launchpad} onChange={(e) => set("launchpad", e.target.value)} className="rounded-md border border-border bg-bg px-2 py-1.5 text-text">
+          <select value={f.launchpad} onChange={(e) => set("launchpad", e.target.value)} className="field">
             <option value="">All launchpads</option>
             {launchpads.map((l) => (
               <option key={l}>{l}</option>
@@ -62,7 +62,7 @@ export function ProjectsTable({ rows, nowIso }: { rows: ProjectSummaryRow[]; now
         </label>
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-muted">Category</span>
-          <select value={f.category} onChange={(e) => set("category", e.target.value)} className="rounded-md border border-border bg-bg px-2 py-1.5 text-text">
+          <select value={f.category} onChange={(e) => set("category", e.target.value)} className="field">
             <option value="">All categories</option>
             <option value="utility">Utility</option>
             <option value="other">Other</option>
@@ -93,7 +93,7 @@ export function ProjectsTable({ rows, nowIso }: { rows: ProjectSummaryRow[]; now
       {/* Phones: cards */}
       <ul className="space-y-3 md:hidden">
         {shown.map((r) => (
-          <li key={r.slug} className="rounded-xl border border-border bg-surface p-3">
+          <li key={r.slug} className="panel">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <Link href={`/p/${r.slug}`} className="font-medium text-text no-underline">

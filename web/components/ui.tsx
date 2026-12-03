@@ -163,9 +163,9 @@ export function FlagCounts({ red, green, unknown }: { red: number; green: number
 
 export function Card({ title, id, children, aside }: { title: string; id?: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={id ? `${id}-h` : undefined} className="rounded-xl border border-border bg-surface p-4">
+    <section id={id} aria-labelledby={id ? `${id}-h` : undefined} className="panel">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 id={id ? `${id}-h` : undefined} className="text-base font-semibold">
+        <h2 id={id ? `${id}-h` : undefined} className="panel-title">
           {title}
         </h2>
         {aside}

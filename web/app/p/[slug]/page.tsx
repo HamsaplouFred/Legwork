@@ -108,7 +108,7 @@ function Header({ p, now }: { p: ProjectDetail; now: Date }) {
         <Link href="/">Discover</Link> / {p.launchpad.name}
       </p>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold sm:text-3xl">
+        <h1 className="page-title">
           {p.name} {p.ticker && <span className="text-muted">${p.ticker}</span>}
         </h1>
         <WatchButton slug={p.slug} name={p.name} withLabel />
