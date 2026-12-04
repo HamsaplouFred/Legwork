@@ -18,6 +18,7 @@ from collectors.models import Lead, Post, Project
 
 LEAD_WINDOW = timedelta(days=14)
 MIN_ACCOUNTS = 2
+ROUNDUP = 3  # a news post naming more projects than this is a roundup: it can't make a lead alone
 # Names that are the launchpads, chains or the market itself, not a project to research.
 IGNORE = {
     "metadao", "meta", "star", "star.fun", "solana", "sol", "btc", "bitcoin", "eth", "ethereum",
@@ -69,7 +70,7 @@ def build_leads(session: Session, now: datetime | None = None) -> int:
     for key, g in groups.items():
         ps: list[Post] = g["posts"]
         accounts = {p.author_handle.lower() for p in ps}
-        signals = [p for p in ps if p.signal]
+        signals = [p for p in ps if p.signal and len(_keys(p)) <= ROUNDUP]
         if len(accounts) < MIN_ACCOUNTS and not signals:
             continue
         topics: dict[str, int] = {}

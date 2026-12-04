@@ -31,7 +31,7 @@ API = "https://xquik.com/api/v1/x"
 PER_SEARCH = 100  # most posts one search returns (and bills)
 TIMEOUT_S = 60  # per HTTP call; Xquik can be slow to answer
 EXTRACTIONS = "https://xquik.com/api/v1/extractions"
-JOBS_AT_ONCE = 10  # search jobs running in parallel
+JOBS_AT_ONCE = 20  # search jobs running in parallel
 JOB_WAIT_S = 600  # a job still running after this is reported as failed
 POLL_GAP_S = 3.0
 WINDOW = timedelta(days=7)
@@ -144,33 +144,33 @@ def _poll(http: Http, key: str, job: str) -> tuple[str, list[dict[str, Any]]]:
 def search_many(
     http: Http, key: str, searches: list[tuple[str, str | None]]
 ) -> tuple[dict[int, list[dict[str, Any]]], dict[int, str]]:
-    """Run (query, newer-than id) searches as background jobs, JOBS_AT_ONCE at a time. Returns
+    """Run (query, newer-than id) searches as background jobs, up to JOBS_AT_ONCE at once. Returns
     (posts by search index, error by search index): one failed search never stops the others."""
     found: dict[int, list[dict[str, Any]]] = {}
     failed: dict[int, str] = {}
-    for first in range(0, len(searches), JOBS_AT_ONCE):
-        running: dict[int, str] = {}
-        for i in range(first, min(first + JOBS_AT_ONCE, len(searches))):
+    waiting = list(range(len(searches)))
+    running: dict[int, tuple[str, float]] = {}  # search index -> (job id, started)
+    while waiting or running:
+        while waiting and len(running) < JOBS_AT_ONCE:  # rolling: start one as soon as one ends
+            i = waiting.pop(0)
             try:
-                running[i] = _start(http, key, *searches[i])
+                running[i] = (_start(http, key, *searches[i]), time.monotonic())
             except HttpError as exc:
                 failed[i] = f"start: {exc.response.status} {exc.response.text[:160]}"
-        deadline = time.monotonic() + JOB_WAIT_S
-        while running:
-            for i, job in list(running.items()):
-                state, tweets = _poll(http, key, job)
-                if state == "running":
-                    continue
-                del running[i]
-                if state == "done":
-                    found[i] = tweets
-                else:
-                    failed[i] = state
-            if running and time.monotonic() > deadline:
-                failed.update({i: "still running after 10 minutes" for i in running})
-                break
-            if running:
-                time.sleep(POLL_GAP_S)
+        for i, (job, started) in list(running.items()):
+            state, tweets = _poll(http, key, job)
+            if state == "running":
+                if time.monotonic() - started > JOB_WAIT_S:
+                    failed[i] = "still running after 10 minutes"
+                    del running[i]
+                continue
+            del running[i]
+            if state == "done":
+                found[i] = tweets
+            else:
+                failed[i] = state
+        if running:
+            time.sleep(POLL_GAP_S)
     return found, failed
 
 

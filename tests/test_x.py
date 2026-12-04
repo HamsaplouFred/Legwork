@@ -374,3 +374,13 @@ def test_no_database_transaction_is_held_while_xquik_jobs_run(seeded, monkeypatc
 
     monkeypatch.setattr(x, "search_many", check)
     assert ops.social(seeded, http=http) == []
+
+
+def test_a_roundup_post_alone_makes_no_leads(seeded):
+    names = ["Morpho", "Injective", "Aerodrome", "Feel", "Kor"]
+    _post(seeded, 1, "ecosystem roundup", "a", {"tickers": [], "projects": names}, signal=True)
+    _post(seeded, 2, "Orbit raise opens Tuesday", "b", {"tickers": [], "projects": ["Orbit"]},
+          signal=True)  # fmt: skip
+    seeded.commit()
+    build_leads(seeded)
+    assert [lead.label for lead in seeded.scalars(select(Lead))] == ["Orbit"]
