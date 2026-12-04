@@ -296,7 +296,10 @@ def scan_feeds(session: Session, http: Http, key: str) -> tuple[int, list[str]]:
     queries = [(q, f"feed:{q}"[:128]) for q in FEED_QUERIES]
     queries += _from_queries(alpha_accounts(session, datetime.now(UTC)), "feed:alpha-accounts")
     queries += _from_queries(founder_handles(session), "feed:founders")
-    found, failed = search_many(http, key, [(q, newest_id(session, how=how)) for q, how in queries])
+    searches = [(q, newest_id(session, how=how)) for q, how in queries]
+    # end the read transaction before waiting minutes on Xquik: Neon kills idle transactions
+    session.commit()
+    found, failed = search_many(http, key, searches)
     if failed and not found:
         raise XquikError(f"every feed search failed, e.g. {next(iter(failed.values()))}")
     new = 0
@@ -370,6 +373,7 @@ class XCollector(Collector):
                 (project_query(p), newest_id(ctx.session, project_id=p.id, how="project"))
                 for p in todo
             ]
+            ctx.session.commit()  # no transaction held while jobs run (see scan_feeds)
             found, failed = search_many(ctx.http, key, searches)
             self.found = {todo[i].id: tweets for i, tweets in found.items()}
             self.failed = {todo[i].id: err for i, err in failed.items()}

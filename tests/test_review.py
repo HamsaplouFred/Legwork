@@ -119,3 +119,10 @@ def test_runs_are_recorded_and_explained_in_plain_words(seeded, engine, monkeypa
     at = datetime(2026, 12, 4, 20, 40, tzinfo=UTC)
     assert next_social_run(at) == datetime(2026, 12, 4, 21, 37, tzinfo=UTC)
     assert next_social_run(datetime(2026, 12, 4, 23, 50, tzinfo=UTC)).day == 5
+
+
+def test_a_crash_is_never_explained_as_an_xquik_timeout():
+    from collectors.runlog import plain
+
+    msg = "crashed: InternalError: (psycopg.errors.IdleInTransactionSessionTimeout) terminating"
+    assert "crashed before finishing" in plain(msg)

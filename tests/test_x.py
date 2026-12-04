@@ -360,3 +360,17 @@ def test_founders_posts_are_followed_and_their_account_recorded(seeded):
     assert (
         ev.kind == "claim" and ev.person_id == founder.id and ev.value_json["bio"] == "ex-Phantom"
     )
+
+
+def test_no_database_transaction_is_held_while_xquik_jobs_run(seeded, monkeypatch):
+    import collectors.sources.x as x
+
+    http, _ = xquik([], [])
+    real = x.search_many
+
+    def check(*args):
+        assert not seeded.in_transaction(), "Neon kills transactions left idle during the wait"
+        return real(*args)
+
+    monkeypatch.setattr(x, "search_many", check)
+    assert ops.social(seeded, http=http) == []

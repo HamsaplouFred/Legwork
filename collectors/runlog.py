@@ -20,6 +20,7 @@ SOCIAL_EVERY = timedelta(hours=3)
 SOCIAL_MINUTE = 37  # .github/workflows/social.yml: "37 */3 * * *"
 # (words in the raw message, what it means) - first match wins
 PLAIN = (
+    ("crashed", "The job crashed before finishing. Tell Claude and share this message."),
     ("insufficient_credits", "Xquik is out of credits. Top up at xquik.com; nothing was "
      "collected."),
     ("api_key_paused", "Xquik has paused the API key. Check your account at xquik.com."),
@@ -30,7 +31,6 @@ PLAIN = (
     ("Timeout", "Xquik took too long to answer, so the search gave up. The next run tries again."),
     ("rate_limit_exceeded", "Asked Xquik too fast; it said slow down. Next run tries again."),
     ("triage", "Sorting posts with Claude failed, so new posts wait unsorted for the next run."),
-    ("crashed", "The job crashed before finishing. Tell Claude and share this message."),
 )  # fmt: skip
 
 
