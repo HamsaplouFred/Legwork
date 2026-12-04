@@ -1,3 +1,5 @@
+# is_anonymous: true marks founders listed only under a handle (no real name published anywhere
+# we read): the site says they are staying anonymous and we never try to identify them.
 # seeds/projects.yaml
 # Hand-curated starting list for Receipts: 26 tokens (24 projects) launched on Star
 # (star.fun). Pullfun's developer wallet launched 3 tokens, and all three are listed.
@@ -117,8 +119,8 @@
   deployer_wallet: 2SVsKbgVGMhh1uJgCMRvobmiZiqPrWpVqi3WLVHsV3qT
   repos: []
   team:
-    - {display_name: Pawlos, role: founder, source_url: https://star.fun/projects/auriela-glm4nrju}
-    - {display_name: Jammel, role: core, x_handle: jammely985, source_url: https://star.fun/projects/auriela-glm4nrju}
+    - {display_name: Pawlos, role: founder, source_url: https://star.fun/projects/auriela-glm4nrju, prior_experience: "Listed on Star as 'Auriela | Ex-Silverlake'."}
+    - {display_name: Jammel, role: core, x_handle: jammely985, source_url: https://star.fun/projects/auriela-glm4nrju, prior_experience: "Listed on Star as 'Auriela | Ex-Goog' (Google)."}
   notes: Team member's title on Star claims "Ex-Google". Record this as a claim; there's no evidence for it in the seed data.
 
 - slug: cripto-dlj1kczu
@@ -136,7 +138,7 @@
   github_owner: cmdt-us
   repos: []
   team:
-    - {display_name: Wolfhodl, role: founder, x_handle: wolfhodl, source_url: https://star.fun/projects/cripto-dlj1kczu}
+    - {display_name: Wolfhodl, role: founder, x_handle: wolfhodl, source_url: https://star.fun/projects/cripto-dlj1kczu, is_anonymous: true}
   notes: Linked GitHub account cmdt-us was created 2026-08-08 and had 0 public repos on 2 Dec 2026 (checked via the GitHub API).
 
 - slug: vlo-7bfspc7h
@@ -153,7 +155,7 @@
   deployer_wallet: 2Pce1TdRcz9Za9fYCAhnLMcgoHfQfcpVoJfAS1e8DyAq
   repos: []
   team:
-    - {display_name: "Along Rocket", role: "founder", x_handle: alongrocket, source_url: https://star.fun/projects/vlo-7bfspc7h}
+    - {display_name: "Along Rocket", role: "founder", x_handle: alongrocket, source_url: https://star.fun/projects/vlo-7bfspc7h, is_anonymous: true}
   notes: Pitch is vague ("The global attention economy of Solana").
 
 - slug: nahla-7nu18kic
@@ -206,8 +208,8 @@
   repos:
     - {owner: tetrac-official, name: tetrac-login-sdk, is_primary: true}
   team:
-    - {display_name: Tetrac, role: founder, source_url: https://star.fun/projects/ttcs-3agcyx63}
-    - {display_name: Hedgebitcoin, role: core, x_handle: RealTradingTool, source_url: https://star.fun/projects/ttcs-3agcyx63}
+    - {display_name: Tetrac, role: founder, source_url: https://star.fun/projects/ttcs-3agcyx63, is_anonymous: true}
+    - {display_name: Hedgebitcoin, role: core, x_handle: RealTradingTool, source_url: https://star.fun/projects/ttcs-3agcyx63, is_anonymous: true}
   notes: tetrac-login-sdk was the most recently pushed public repo on tetrac-official (not a fork) on 2 Dec 2026. Confirm it's the main product repo.
 
 - slug: ega-d1xjfcv9
@@ -241,7 +243,7 @@
   repos: []
   team:
     # x_handle: the project's listed website is the founder's own page, which links this account
-    - {display_name: Alexander Wondwossen, role: founder, x_handle: thealxlabs, source_url: https://star.fun/projects/spine-7ccb6ueg, prior_experience: "Describes himself on his own site (the project's listed website) as an independent AI researcher who pressure-tests AI systems."}
+    - {display_name: Alexander Wondwossen, role: founder, x_handle: thealxlabs, source_url: https://star.fun/projects/spine-7ccb6ueg, prior_experience: "Describes themself on their own site (the project's listed website) as an independent AI researcher who pressure-tests AI systems."}
   notes: Website is on a site-builder subdomain (poke.site), not its own domain.
 
 - slug: ultraner-c9wu1psm
@@ -342,7 +344,7 @@
   deployer_wallet: AWxAHCCsV6w7Vi7xcTcw3dTqQ8eBGwJ1RTRztHphnMSa
   repos: []
   team:
-    - {display_name: Clever Prophet, role: founder, source_url: https://star.fun/projects/compute-ekqix4ur}
+    - {display_name: Clever Prophet, role: founder, source_url: https://star.fun/projects/compute-ekqix4ur, is_anonymous: true}
   notes: Same ticker (COMPUTE) and a similar name to Decentralized Compute Company but a different deployer wallet. Pitch text on Star is "99999999999". Good test case for a lookalike-token check.
 
 - slug: haga-86hmzbe4
@@ -376,7 +378,7 @@
   deployer_wallet: 2YzRfzjBCtpvsLczAz5aUqQMUGR1gqZptwaZTK4nFkiV
   repos: []
   team:
-    - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/pullfun-6sbz2bs8}
+    - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/pullfun-6sbz2bs8, is_anonymous: true}
   notes: The same developer wallet launched 3 tokens on Star in 4 days (PULLFUN on 9 and 11 Aug, FULL on 12 Aug). Good test case for deployer_dead_tokens.
 
 - slug: pullfun-adnohmyi
@@ -392,7 +394,7 @@
   deployer_wallet: 2YzRfzjBCtpvsLczAz5aUqQMUGR1gqZptwaZTK4nFkiV
   repos: []
   team:
-    - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/pullfun-adnohmyi}
+    - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/pullfun-adnohmyi, is_anonymous: true}
   notes: Earlier launch by the same wallet as pullfun-6sbz2bs8.
 
 - slug: full-5nzappfx
@@ -408,7 +410,7 @@
   deployer_wallet: 2YzRfzjBCtpvsLczAz5aUqQMUGR1gqZptwaZTK4nFkiV
   repos: []
   team:
-    - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/full-5nzappfx}
+    - {display_name: PullFun, role: founder, source_url: https://star.fun/projects/full-5nzappfx, is_anonymous: true}
   notes: Third launch by the same wallet. Website full.com is unrelated to pull.fun. Pitch is "fullpunn live".
 
 - slug: weez-3q2o9h2w
@@ -459,7 +461,7 @@
   deployer_wallet: FaAUjEn3yidPWJuQiCmJnYeKfrM3pFGEih6KuVGNDCVb
   repos: []
   team:
-    - {display_name: "Lexxus", role: "founder", x_handle: Lexxus, source_url: https://star.fun/projects/think-fghty8vr}
+    - {display_name: "Lexxus", role: "founder", x_handle: Lexxus, source_url: https://star.fun/projects/think-fghty8vr, is_anonymous: true}
   notes: Basketball IQ training mobile app.
 
 - slug: trace-trchfhqr

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CommitChart, RunwayChart } from "@/components/LazyCharts";
 import { Card, CoverageBars, FlagCounts, FlagList, Source, Unknown } from "@/components/ui";
+import { NameStatus } from "@/components/NameStatus";
 import { TrackRecord } from "@/components/TrackRecord";
 import { WatchButton } from "@/components/WatchButton";
 import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail, type SummarySentence } from "@/lib/data";
@@ -280,6 +281,7 @@ function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<num
                   <span className="font-medium">{m.name}</span>
                 )}{" "}
                 <span className="text-muted">({m.role})</span>
+                <NameStatus name={m.name} anonymous={m.anonymous} />
                 <Source url={m.sourceUrl} />
                 {personLinks(m).map((l) => (
                   <a key={l.label} href={l.href} className="ml-3 text-xs" target="_blank" rel="noopener noreferrer nofollow" title={l.title}>
@@ -300,6 +302,17 @@ function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<num
                     <Source url={p.latest.get(`team.prior_experience:${m.id}`)!.sourceUrl} />
                   </p>
                 )}
+                {(() => {
+                  const checks = [...p.latest.values()].filter((i) => i.key.startsWith(`team.claim_check:${m.id}:`));
+                  if (checks.length === 0) return null;
+                  const ok = checks.filter((c) => c.value.verdict === "confirmed").length;
+                  return (
+                    <p className="text-xs text-muted">
+                      We checked {checks.length} of their claims: {ok} confirmed by an independent record.{" "}
+                      {record ? <Link href={`/people/${record.key}#background`}>See the checks</Link> : null}
+                    </p>
+                  );
+                })()}
                 {xAcct && (
                   <p className="text-xs text-muted">
                     X @{String(xAcct.value.handle)} since {date(String(xAcct.value.created_at ?? ""))}, {count(Number(xAcct.value.followers))} followers
@@ -317,7 +330,7 @@ function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<num
           })}
         </ul>
       )}
-      <p className="mt-4 text-xs text-muted">Only links the project or launchpad published. We never try to identify pseudonymous founders.</p>
+      <p className="mt-4 text-xs text-muted">Founders marked as a pseudonym go by a handle and are staying anonymous: we show the name they use and never try to identify them.</p>
     </Card>
   );
 }

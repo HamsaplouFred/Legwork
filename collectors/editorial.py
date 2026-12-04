@@ -74,6 +74,20 @@ class FundingEntry(_Entry):
     investors: list[str] = Field(default_factory=list)
 
 
+class FounderCheck(_Entry):
+    """An editor's check of something a project filed about a team member.
+    confirmed: an independent record says it (press, registry, the code itself).
+    repeated: another public page says it, but it traces back to the person (interview, own page).
+    not_found: we searched and found no independent record. contradicted: a record says otherwise.
+    source_url is the record that decided it; for not_found, the filing the claim came from."""
+
+    person: str
+    claim: str
+    verdict: Literal["confirmed", "repeated", "not_found", "contradicted"]
+    note: str
+    checked_on: date
+
+
 class Editorial(BaseModel):
     model_config = ConfigDict(extra="forbid")
     known_accounts: list[KnownAccountEntry] = Field(default_factory=list)
@@ -82,6 +96,7 @@ class Editorial(BaseModel):
     proposals: list[ProposalEntry] = Field(default_factory=list)
     incidents: list[IncidentEntry] = Field(default_factory=list)
     funding: list[FundingEntry] = Field(default_factory=list)
+    founder_checks: list[FounderCheck] = Field(default_factory=list)
 
     def for_project(self, section: str, slug: str) -> list:
         return [e for e in getattr(self, section) if e.project == slug]

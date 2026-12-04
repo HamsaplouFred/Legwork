@@ -8,6 +8,7 @@ launchpad_verified, docs_url). Repos and team are merged. Re-running is idempote
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -282,6 +283,36 @@ def load_known_accounts(session: Session, ed: Editorial) -> int:
     return len(ed.known_accounts)
 
 
+def load_founder_checks(session: Session, ed: Editorial) -> int:
+    """Editor checks of filed founder backgrounds -> `team.claim_check:...` evidence."""
+    for c in ed.founder_checks:
+        project = session.scalar(select(Project).where(Project.slug == c.project))
+        if project is None:
+            raise ValueError(f"founder check: unknown project {c.project!r}")
+        person = session.scalar(
+            select(Person)
+            .join(ProjectPerson, ProjectPerson.person_id == Person.id)
+            .where(ProjectPerson.project_id == project.id, Person.display_name == c.person)
+        )
+        if person is None:
+            raise ValueError(f"founder check: {c.person!r} is not on {c.project!r}")
+        claim_id = hashlib.sha1(c.claim.encode()).hexdigest()[:10]
+        record_evidence(
+            session,
+            project_id=project.id,
+            kind="check",
+            category="team",
+            key=f"team.claim_check:{person.id}:{claim_id}",
+            value={"person": c.person, "claim": c.claim, "verdict": c.verdict, "note": c.note},
+            source_url=str(c.source_url),
+            fetched_at=datetime.combine(c.checked_on, datetime.min.time(), UTC),
+            collector="editor",
+            person_id=person.id,
+        )
+    session.flush()
+    return len(ed.founder_checks)
+
+
 def load_seeds(
     session: Session,
     projects_path: Path,
@@ -295,6 +326,8 @@ def load_seeds(
     for sp in merged:
         upsert_project(session, sp, launchpads)
         log(logger, "seeded project", project=sp.slug, launchpad=sp.launchpad)
-    n_accounts = load_known_accounts(session, read_editorial(editorial_path))
+    ed = read_editorial(editorial_path)
+    n_accounts = load_known_accounts(session, ed)
     log(logger, "seeded known accounts", count=n_accounts)
+    log(logger, "seeded founder checks", count=load_founder_checks(session, ed))
     return len(merged)

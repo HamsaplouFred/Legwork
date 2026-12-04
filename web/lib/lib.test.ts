@@ -103,7 +103,7 @@ describe("groupChanges", () => {
 
 describe("people across projects", () => {
   const row = (id: number, slug: string, links: { github?: string; xHandle?: string; linkedin?: string }) => ({
-    id, name: `P${id}`, github: links.github ?? null, xHandle: links.xHandle ?? null, linkedin: links.linkedin ?? null, anonymous: null,
+    id, name: `P${id}`, github: links.github ?? null, xHandle: links.xHandle ?? null, linkedin: links.linkedin ?? null, anonymous: null, deployers: [] as string[],
     role: "Founder", sourceUrl: "https://src", projectId: id * 10, slug, projectName: slug, status: "active", launchDate: null,
   });
   test("rows sharing any published link join into one person", () => {
@@ -117,6 +117,12 @@ describe("people across projects", () => {
     const ada = groups.find((g) => g.key === "gh-ada")!;
     expect(ada.projects.map((p) => p.slug).sort()).toEqual(["a", "b", "c"]);
     expect(ada.ids).toEqual([1, 2, 3]);
+  });
+  test("same name joins only across listings from the same deployer wallet", () => {
+    const pull = (id: number, slug: string, deployers: string[]) => ({ ...row(id, slug, {}), name: "PullFun", deployers });
+    const groups = groupPeople([pull(7, "p1", ["W1"]), pull(8, "p2", ["W1"]), pull(9, "p3", ["W2"])]);
+    expect(groups.map((g) => g.projects.length).sort()).toEqual([1, 2]);
+    expect(groups.find((g) => g.projects.length === 2)!.sharedDeployers).toEqual(["W1"]);
   });
   test("a person with no links is never joined to anyone", () => {
     expect(groupPeople([row(5, "e", {}), row(6, "f", {})]).length).toBe(2);

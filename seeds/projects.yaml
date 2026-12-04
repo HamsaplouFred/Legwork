@@ -87,7 +87,7 @@
   github_owner: omnipair
   repos: []
   team:
-    - {display_name: "Rakka", role: founder, source_url: https://metadao.fi/}
+    - {display_name: "Rakka", role: founder, source_url: https://metadao.fi/, is_anonymous: true}
   notes: "Valuation ($1.5M) is close to the amount raised ($1.1M)."
 
 - slug: credible
@@ -289,7 +289,7 @@
   launch_date: 2026-11-09
   repos: []
   team:
-    - {display_name: "altalikh", role: founder, x_handle: altalikh, source_url: https://metadao.fi/companies/1609sat}
+    - {display_name: "altalikh", role: founder, x_handle: altalikh, source_url: https://metadao.fi/companies/1609sat, is_anonymous: true}
   notes: "Only 5 months of runway. Liquidity just $33K."
 
 - slug: the-syndicate
@@ -328,9 +328,11 @@
   repos: []
   team:
     - {display_name: "Vinaya Prasad R", role: "co-founder, CEO", x_handle: Vinayapr23, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "4+ years professional experience, 2 on Solana; writes sBPF assembly; contributor to Blueshift and Agave; Arcium fellow; top of class in the Solana Foundation x Rektoff Rust Security program."}
-    - {display_name: "Avhi Mazumder", role: "co-founder, CTO", x_handle: avhidotsol, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "2+ years on Solana; contributor to Agave, Blueshift, Anchor and MagicBlock; built a transaction scheduler and a C implementation of Turbine shredding; winner of the Solana Privacy Hack."}
+    # github: AvhiMaz is linked from their resume (avhimaz.github.io) alongside the avhidotsol handle;
+    # aarjn is the renamed 4rjunc account their X profile links to (checked 2026-12-04)
+    - {display_name: "Avhi Mazumder", role: "co-founder, CTO", x_handle: avhidotsol, github_username: AvhiMaz, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "2+ years on Solana; contributor to Agave, Blueshift, Anchor and MagicBlock; built a transaction scheduler and a C implementation of Turbine shredding; winner of the Solana Privacy Hack."}
     - {display_name: "Manoj Dasari", role: "co-founder, CIO", x_handle: boomheadvt, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "Shipped a Solana client extension merged into Surfpool; won the Chainlink Block Magic and Push BRB hackathons; top auditor in the Rektoff x Solana Foundation Rust Security program."}
-    - {display_name: "Arjun Cheviri", role: "co-founder, COO", x_handle: 4rjunc, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "4 years in software, 2+ on Solana; contributor to Agave, MagicBlock, Blueshift and TapeDrive; built lotry.fun; won 11+ hackathons; Solana Summer Fellowship 2024; Arcium Fellowship 2025; Master's in CS."}
+    - {display_name: "Arjun Cheviri", role: "co-founder, COO", x_handle: 4rjunc, github_username: aarjn, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "4 years in software, 2+ on Solana; contributor to Agave, MagicBlock, Blueshift and TapeDrive; built lotry.fun; won 11+ hackathons; Solana Summer Fellowship 2024; Arcium Fellowship 2025; Master's in CS."}
   notes: "4 months of runway. Valuation below amount raised."
 
 - slug: mori-finance

@@ -79,8 +79,13 @@ def test_people_never_merged_on_name_alone(session):
                 .where(ProjectPerson.person_id == person.id)
             )
             assert n == 1
-        # never inferred: set only where the project itself files the person as pseudonymous
-        filed = {"Sheldon", "Bytes", "Gitchad", "Donkey"}  # P2P's Blockworks disclosure
+        # set only where the seed says so: a filing says it, or only a handle was ever published
+        filed = {
+            m.display_name
+            for sp in read_seed_file(PROJECTS) + read_seed_file(STAR)
+            for m in sp.team
+            if m.is_anonymous
+        }
         assert person.is_anonymous is (True if person.display_name in filed else None)
 
 
@@ -113,7 +118,11 @@ def test_filed_prior_experience_is_a_sourced_claim(session):
     load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
     load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")  # idempotent
     hunter = session.scalar(select(Person).where(Person.display_name == "Hunter Monk"))
-    rows = session.scalars(select(Evidence).where(Evidence.person_id == hunter.id)).all()
+    rows = session.scalars(
+        select(Evidence).where(
+            Evidence.person_id == hunter.id, Evidence.key.like("team.prior_experience:%")
+        )
+    ).all()
     assert len(rows) == 1
     ev = rows[0]
     assert (ev.kind, ev.category) == ("claim", "team")
@@ -123,3 +132,21 @@ def test_filed_prior_experience_is_a_sourced_claim(session):
     gitchad = session.scalar(select(Person).where(Person.display_name == "Gitchad"))
     assert gitchad.is_anonymous is True
     assert hunter.is_anonymous is None
+
+
+def test_founder_checks_become_sourced_checks_and_reject_strangers(session, tmp_path):
+    from collectors.models import Evidence
+
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    rows = session.scalars(select(Evidence).where(Evidence.key.like("team.claim_check:%"))).all()
+    assert rows and all(r.kind == "check" and r.collector == "editor" for r in rows)
+    kiwi = next(r for r in rows if "Kiwimoney" in r.value_json["claim"])
+    assert kiwi.value_json["verdict"] == "confirmed" and kiwi.source_url.startswith("https://inc42")
+
+    bad = tmp_path / "editorial.yaml"
+    bad.write_text(
+        "founder_checks:\n  - {project: credible, person: Nobody, claim: x, verdict: confirmed,"
+        " note: x, source_url: https://x.org, checked_on: 2026-12-04}\n"
+    )
+    with pytest.raises(ValueError, match="not on"):
+        load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml", bad)

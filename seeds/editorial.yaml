@@ -63,3 +63,189 @@ funding:
     amount_usd: 1500000
     investors: [DBA, Colosseum]
     source_url: https://01resolved.com/research/metadao-reallocates-1-9m-from-ownership-capital-to-an-ecosystem-fund-and-rip-cars-closes-its-1-5m-round/
+
+# Editor checks of what projects filed about their team (Blockworks disclosures, own sites).
+# Searched 2026-12-04 across news, registries, GitHub, event pages and podcasts. Rules:
+#   - only claims a project published about a named team member, never anyone's private life
+#   - pseudonymous people are never searched for: their claims are marked not checkable
+#   - verdicts: confirmed (independent record) | repeated (traces back to the person)
+#               | not_found (searched, nothing independent) | contradicted
+founder_checks:
+  # --- confirmed ---
+  - project: credible
+    person: "Shrikant Bhalerao"
+    claim: "Built healthcare fintech Kiwimoney, which exited to Anq"
+    verdict: confirmed
+    note: "Anq announced it acquired Kiwimoney (healthcare lending, founded Jan 2023) on 13 Dec 2023; reported by Inc42, CXOToday and others."
+    source_url: https://inc42.com/buzz/kunal-shah-backed-anq-acquires-kiwimoney-to-foray-into-healthcare-focussed-lending-space
+    checked_on: 2026-12-04
+  - project: avici
+    person: "Sitaram Kakarlamudi"
+    claim: "Previously built Higin (later Librty), a blockchain gaming infrastructure company"
+    verdict: confirmed
+    note: "Inc42's list of the first PolygonLEAP cohort (2021) names Higin, a Bengaluru web3 gaming platform founded by Sitaram Kakarlamudi."
+    source_url: https://inc42.com/buzz/meet-the-31-web3-startups-that-are-part-of-first-cohort-of-polygonleap-2021/
+    checked_on: 2026-12-04
+  - project: solomon
+    person: "Hamza Choudhry"
+    claim: "Founded XiWATT in 2017 to bring renewable energy yield onchain"
+    verdict: confirmed
+    note: "XiWATT's 2018 announcement lists them as co-founder and team lead. XiWATT planned an XIW token pre-sale in March 2018; we found no record of how much it raised or whether the platform launched."
+    source_url: https://bitcointalk.org/index.php?topic=2934544
+    checked_on: 2026-12-04
+  - project: solomon
+    person: "Joshua Richardson"
+    claim: "Founder of Bamboo Relay, a 0x relayer"
+    verdict: confirmed
+    note: "Bamboo Relay's own blog and 0x relayer reports; it launched in 2018 and shut down on 31 Mar 2021, which the shutdown announcement put down to the rise of AMMs."
+    source_url: https://medium.com/bamboo-relay/announcing-bamboo-relay-553cad820016
+    checked_on: 2026-12-04
+  - project: umbra
+    person: "Calisto Abel"
+    claim: "Google Summer of Code contributor to Haiku OS"
+    verdict: confirmed
+    note: "Haiku's GSoC 2024 announcement lists Calisto Abel Mathias (NITK student) working on the Tracker query window; the final report is on haiku-os.org."
+    source_url: https://www.haiku-os.org/news/2024-05-02_haiku_mentors_5_students_in_gsoc
+    checked_on: 2026-12-04
+  - project: ordr
+    person: "Arjun Cheviri"
+    claim: "Created Chio (60+ stars) and solana-program-list (90+ stars); contributor to Agave and MagicBlock"
+    verdict: confirmed
+    note: "GitHub account aarjn (renamed from 4rjunc, the handle in their X profile): solana-chio has 60 stars, solana-programs-list 97; 1 merged PR each in anza-xyz/agave and magicblock-validator."
+    source_url: https://github.com/aarjn
+    checked_on: 2026-12-04
+  - project: ordr
+    person: "Avhi Mazumder"
+    claim: "Contributor to Agave, Anchor and MagicBlock"
+    verdict: confirmed
+    note: "GitHub account AvhiMaz (linked from their resume with the avhidotsol handle): 10 merged PRs in anza-xyz/agave and 1 in magicblock-validator. Anchor not checked."
+    source_url: https://github.com/anza-xyz/agave/pulls?q=is%3Apr+is%3Amerged+author%3AAvhiMaz
+    checked_on: 2026-12-04
+  - project: loyal
+    person: "Chris Cherniakov"
+    claim: "Co-founded Telemetree (Telegram data platform)"
+    verdict: confirmed
+    note: "A DevNTell event listing introduces them as founder of Telemetree, the Telegram Mini App analytics service."
+    source_url: https://lu.ma/6q1oosuc
+    checked_on: 2026-12-04
+  # --- repeated: another page says it, but from the person ---
+  - project: laso-finance
+    person: "Hunter Monk"
+    claim: "Developed and exited LiberEX"
+    verdict: repeated
+    note: "A KuCoin news item (marked unverified by KuCoin) says they built and sold the 'LiberaX' instant off-ramp in 2024. The spelling differs from the filing and no buyer is named. Meta Reality Labs work and Tavern.fm/Compose.art not found."
+    source_url: https://www.kucoin.com/news/insight/PAYAI/6a4e6630ba1db50007c10d3d
+    checked_on: 2026-12-04
+  - project: the-syndicate
+    person: "Tim Williams"
+    claim: "Vector/Tensor and Backpack"
+    verdict: repeated
+    note: "On Solana's Ownership podcast (S2 E01) they describe going from primary school teacher to Tensor, Vector, Kamino and Backpack. No employer record found."
+    source_url: https://solana.com/podcasts/ownership/episodes/ownership-podcast-s2-e01-tim-the-syndicate-e3purr9
+    checked_on: 2026-12-04
+  - project: mori-finance
+    person: "Pavan Katepalli"
+    claim: "Options market maker who supplied most of LedgerX's liquidity"
+    verdict: repeated
+    note: "Said on Solana's Ownership podcast; no LedgerX or other record found."
+    source_url: https://solana.com/podcasts/ownership/episodes/ownership-podcast-s2-e05-pavan-mori-finance-e3s9044
+    checked_on: 2026-12-04
+  # --- not found: searched news, registries, GitHub and event pages, nothing independent ---
+  - project: solomon
+    person: "Stephen Ptucha"
+    claim: "Led PayPal's U.S. consumer crypto platform and PYUSD"
+    verdict: not_found
+    note: "No PayPal announcement, press item or event page names them."
+    source_url: https://app.blockworks.com/projects/solomon-labs/disclosures
+    checked_on: 2026-12-04
+  - project: solomon
+    person: "Joshua Richardson"
+    claim: "Ran an FTX market-making operation with roughly $400M monthly volume"
+    verdict: not_found
+    note: "Bamboo Relay is confirmed; nothing found on the FTX operation."
+    source_url: https://app.blockworks.com/projects/solomon-labs/disclosures
+    checked_on: 2026-12-04
+  - project: avici
+    person: "Sitaram Kakarlamudi"
+    claim: "Higin was backed by NFX and Polygon Ventures"
+    verdict: not_found
+    note: "Higin was in Polygon's PolygonLEAP accelerator; no NFX or Polygon Ventures investment record found."
+    source_url: https://app.blockworks.com/projects/avici-money/disclosures
+    checked_on: 2026-12-04
+  - project: jurassic-finance
+    person: "Vukan Ljubojevic"
+    claim: "Founder of Blockformer and Ownership Media"
+    verdict: not_found
+    note: "No page names Blockformer or Ownership Media with them."
+    source_url: https://app.blockworks.com/projects/jurassic-finance/disclosures
+    checked_on: 2026-12-04
+  - project: jurassic-finance
+    person: "Aleksandar Pavlovic"
+    claim: "3 years marketing at LandX"
+    verdict: not_found
+    note: "LandX exists (farmland tokenization, LNDX); no page names them on its team."
+    source_url: https://app.blockworks.com/projects/jurassic-finance/disclosures
+    checked_on: 2026-12-04
+  - project: umbra
+    person: "Krutarth Shah"
+    claim: "Former Lead Designer at Goatfish and Pulse; Superteam India member"
+    verdict: not_found
+    note: "No independent page found."
+    source_url: https://app.blockworks.com/projects/umbra/disclosures
+    checked_on: 2026-12-04
+  - project: umbra
+    person: "Abbas Shaikh"
+    claim: "MetaDAO onboarding/scout and Superteam bounty lead"
+    verdict: not_found
+    note: "No MetaDAO or Superteam page names them."
+    source_url: https://app.blockworks.com/projects/umbra/disclosures
+    checked_on: 2026-12-04
+  - project: laso-finance
+    person: "Daniel Kelly"
+    claim: "Managed EMEA customer experience for Exodus Wallet"
+    verdict: not_found
+    note: "Exodus has hired EMEA support staff; nothing names them."
+    source_url: https://app.blockworks.com/projects/laso-finance/disclosures
+    checked_on: 2026-12-04
+  - project: loyal
+    person: "Rodion Aleksandrov"
+    claim: "Co-founded Telemetree"
+    verdict: not_found
+    note: "Only Chris Cherniakov is named as Telemetree's founder in public pages; Crunchbase lists no founders."
+    source_url: https://app.blockworks.com/projects/loyal/disclosures
+    checked_on: 2026-12-04
+  - project: loyal
+    person: "Basil Tiselko"
+    claim: "Co-founded Telemetree"
+    verdict: not_found
+    note: "Only Chris Cherniakov is named as Telemetree's founder in public pages; Crunchbase lists no founders."
+    source_url: https://app.blockworks.com/projects/loyal/disclosures
+    checked_on: 2026-12-04
+  - project: loyal
+    person: "Vasiliy Kondyrev"
+    claim: "Co-founded Telemetree"
+    verdict: not_found
+    note: "Only Chris Cherniakov is named as Telemetree's founder in public pages; Crunchbase lists no founders."
+    source_url: https://app.blockworks.com/projects/loyal/disclosures
+    checked_on: 2026-12-04
+  - project: ordr
+    person: "Avhi Mazumder"
+    claim: "Winner of the global Solana Privacy Hack"
+    verdict: not_found
+    note: "Published winner lists (Range bounty: Turbine Cash, Mixoor, Settlr Pay) do not name them; Inco's list not fully checked."
+    source_url: https://range.org/blog/privacy-meets-compliance-the-winners-of-our-solana-privacy-hack-bounty
+    checked_on: 2026-12-04
+  - project: ordr
+    person: "Vinaya Prasad R"
+    claim: "Arcium fellow; contributor to Blueshift and Agave"
+    verdict: not_found
+    note: "Their own Notion page lists Ordr; no Arcium or Blueshift page names them."
+    source_url: https://app.blockworks.com/projects/ordr/disclosures
+    checked_on: 2026-12-04
+  - project: p2p-protocol
+    person: "Sheldon"
+    claim: "Scaled a food delivery business to about $2M revenue before an exit"
+    verdict: not_found
+    note: "Not checkable: the team files under pseudonyms and we never try to identify them. The same applies to every P2P team claim."
+    source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures
+    checked_on: 2026-12-04

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoreHead } from "@/components/BoreHead";
+import { NameStatus } from "@/components/NameStatus";
 import { TrackRecord } from "@/components/TrackRecord";
 import { listPeople } from "@/lib/people";
 
@@ -15,6 +16,7 @@ export default async function PeoplePage() {
   const people = (await listPeople()).sort((a, b) => b.projects.length - a.projects.length || a.name.localeCompare(b.name));
   const repeat = people.filter((p) => p.projects.length > 1).length;
   const withGithub = people.filter((p) => p.github).length;
+  const anonymous = people.filter((p) => p.anonymous).length;
   return (
     <div>
       <BoreHead
@@ -29,6 +31,7 @@ export default async function PeoplePage() {
           ["People", String(people.length)],
           ["On 2+ raises", `${repeat} of ${people.length}`],
           ["With GitHub", `${withGithub} of ${people.length}`],
+          ["Pseudonymous", `${anonymous} of ${people.length}`],
         ]}
       />
       <section className="stratum" aria-labelledby="people">
@@ -44,6 +47,7 @@ export default async function PeoplePage() {
               <Link href={`/people/${p.key}`} className="font-semibold">
                 {p.name}
               </Link>
+              <NameStatus name={p.name} anonymous={p.anonymous} />
               <span className="text-muted text-sm"> · {p.projects.length === 1 ? "1 raise" : `${p.projects.length} raises`}</span>
               <TrackRecord projects={p.projects} />
             </li>

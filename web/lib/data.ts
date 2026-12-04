@@ -282,7 +282,7 @@ export async function listRaises(): Promise<RaiseRow[]> {
 
 // ------------------------------------------------------------------ project page
 
-export type Person = { id: number; name: string; role: string; sourceUrl: string; xHandle: string | null; github: string | null; linkedin: string | null };
+export type Person = { id: number; name: string; anonymous: boolean | null; role: string; sourceUrl: string; xHandle: string | null; github: string | null; linkedin: string | null };
 export type Repo = { owner: string; name: string; url: string; isPrimary: boolean };
 export type WeekActivity = { weekStart: string; commits: number; repo: string };
 export type Snapshot = Record<string, unknown> & { ts: string | null };
@@ -339,7 +339,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
   const [people, repos, evidence, flags, coverageRows, summaries, activity, tokenSnaps, treasurySnaps, proposals, known, raises] =
     await Promise.all([
       query<Record<string, unknown>>(
-        `SELECT pe.id, pe.display_name, pe.x_handle, pe.github_username, pe.linkedin_url, pp.role, pp.source_url
+        `SELECT pe.id, pe.display_name, pe.is_anonymous, pe.x_handle, pe.github_username, pe.linkedin_url, pp.role, pp.source_url
          FROM project_people pp JOIN people pe ON pe.id = pp.person_id WHERE pp.project_id = ? ORDER BY pe.id`,
         [id],
       ),
@@ -393,6 +393,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
     people: people.map((x) => ({
       id: Number(x.id),
       name: String(x.display_name),
+      anonymous: bool(x.is_anonymous),
       role: String(x.role),
       sourceUrl: String(x.source_url),
       xHandle: (x.x_handle as string) ?? null,
