@@ -51,6 +51,7 @@ class SeedTeamMember(BaseModel):
     source_url: HttpUrl
     x_handle: str | None = None
     github_username: str | None = None
+    linkedin_url: HttpUrl | None = None
 
 
 class SeedRepo(BaseModel):
@@ -165,6 +166,8 @@ def _find_or_create_person(session: Session, project: Project, m: SeedTeamMember
         session.add(person)
     if m.x_handle and not person.x_handle:
         person.x_handle = m.x_handle.lstrip("@")
+    if m.linkedin_url and not person.linkedin_url:
+        person.linkedin_url = str(m.linkedin_url)
     if m.github_username and not person.github_username:
         person.github_username = m.github_username.lstrip("@")
     session.flush()

@@ -135,6 +135,7 @@ class Person(Base):
     is_anonymous: Mapped[bool | None] = mapped_column(Boolean)
     github_username: Mapped[str | None] = mapped_column(String(128), index=True)
     x_handle: Mapped[str | None] = mapped_column(String(64), index=True)
+    linkedin_url: Mapped[str | None] = mapped_column(String(512))
     website_url: Mapped[str | None] = mapped_column(String(512))
 
 
