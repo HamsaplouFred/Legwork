@@ -73,10 +73,10 @@ class ResearchProject(BaseModel):
     traction_src: list[str]
     team: str
     flags: list[str]
-    scores: Scores
-    score: int
+    scores: Scores | None = None  # None: later passes leave scoring to v2
+    score: int | None = None
     sources: Sources
-    safety_note: str
+    safety_note: str | None = None  # None: not checked, so no note is written
     checked: date
     code_detail: str | None = None
 
@@ -179,7 +179,7 @@ def _at(d: date) -> datetime:
 def read_research_file(path: Path) -> ResearchFile:
     data = ResearchFile.model_validate(json.loads(path.read_text()))
     for p in data.projects:
-        if sum(p.scores.model_dump().values()) != p.score:
+        if p.scores is not None and sum(p.scores.model_dump().values()) != p.score:
             raise ValueError(f"{p.slug}: score {p.score} != sum of category scores")
     return data
 
@@ -279,7 +279,7 @@ def backfill_project(
             {
                 "text": rp.traction,
                 "sources": rp.traction_src,
-                "research_strength": rp.scores.traction,
+                "research_strength": rp.scores.traction if rp.scores else None,
             },
             rp.traction_src[0],
         )
@@ -313,20 +313,22 @@ def backfill_project(
                 repo_url,
             )
 
-    ev(
-        "check",
-        "token",
-        "token.authorities_note",
-        parse_safety_note(rp.safety_note, freeze_null_for_all),
-        f"https://explorer.solana.com/address/{rp.mint}",
-    )
-
-    scores = rp.scores.model_dump() | {"version": "v1-research-pass"}
-    session.merge(
-        CoverageScore(
-            project_id=project.id, computed_at=checked, scores_json=scores, total=rp.score
+    if rp.safety_note is not None:
+        ev(
+            "check",
+            "token",
+            "token.authorities_note",
+            parse_safety_note(rp.safety_note, freeze_null_for_all),
+            f"https://explorer.solana.com/address/{rp.mint}",
         )
-    )
+
+    if rp.scores is not None:
+        scores = rp.scores.model_dump() | {"version": "v1-research-pass"}
+        session.merge(
+            CoverageScore(
+                project_id=project.id, computed_at=checked, scores_json=scores, total=rp.score or 0
+            )
+        )
     session.flush()
     return created
 

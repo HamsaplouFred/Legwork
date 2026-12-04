@@ -289,7 +289,14 @@ def test_no_automation_hosts_are_refused():
 
 def test_editorial_file_validates_and_requires_sources():
     ed = read_editorial()
-    assert {e.project for e in ed.defillama} == {"solomon", "loyal"}
+    assert {e.project for e in ed.defillama} == {
+        "solomon",
+        "loyal",
+        "omnipair",
+        "credible",
+        "umbra",
+        "p2p-protocol",
+    }
     with pytest.raises(ValidationError):
         Editorial.model_validate(
             {

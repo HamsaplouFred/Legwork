@@ -271,8 +271,8 @@
   launch_date: 2026-04-27
   repos: []
   team:
-    - {display_name: "Arhaan Keshwani", role: "founder", x_handle: akeshwan1, source_url: https://star.fun/projects/trace-trchfhqr}
-    - {display_name: "Joey Zhang", role: "co-founder", x_handle: joeysixfive, source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: "Arhaan Keshwani", role: "founder", x_handle: akeshwan1, linkedin_url: "https://www.linkedin.com/in/arhaan-keshwani/", source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: "Joey Zhang", role: "co-founder", x_handle: joeysixfive, linkedin_url: "https://www.linkedin.com/in/joeyzhangdev/", source_url: https://star.fun/projects/trace-trchfhqr}
   notes: "No market data found on DexScreener or Phantom."
 
 - slug: 1609sat
@@ -327,10 +327,10 @@
   github_owner: CHA0S-LABS
   repos: []
   team:
-    - {display_name: "Vinaya Prasad R", role: "co-founder, CEO", source_url: https://app.blockworks.com/projects/ordr/disclosures}
-    - {display_name: "Avhi Mazumder", role: "co-founder, CTO", source_url: https://app.blockworks.com/projects/ordr/disclosures}
-    - {display_name: "Manoj Dasari", role: "co-founder, CIO", source_url: https://app.blockworks.com/projects/ordr/disclosures}
-    - {display_name: "Arjun Cheviri", role: "co-founder, COO", source_url: https://app.blockworks.com/projects/ordr/disclosures}
+    - {display_name: "Vinaya Prasad R", role: "co-founder, CEO", x_handle: Vinayapr23, source_url: https://app.blockworks.com/projects/ordr/disclosures}
+    - {display_name: "Avhi Mazumder", role: "co-founder, CTO", x_handle: avhidotsol, source_url: https://app.blockworks.com/projects/ordr/disclosures}
+    - {display_name: "Manoj Dasari", role: "co-founder, CIO", x_handle: boomheadvt, source_url: https://app.blockworks.com/projects/ordr/disclosures}
+    - {display_name: "Arjun Cheviri", role: "co-founder, COO", x_handle: 4rjunc, source_url: https://app.blockworks.com/projects/ordr/disclosures}
   notes: "4 months of runway. Valuation below amount raised."
 
 - slug: mori-finance
@@ -346,5 +346,6 @@
   category: utility
   launch_date: 2026-11-13
   repos: []
-  team: []
+  team:
+    - {display_name: "Pavan Katepalli", role: "founder", source_url: https://solana.com/podcasts/ownership/episodes/ownership-podcast-s2-e05-pavan-mori-finance-e3s9044}
   notes: "Launched 3 weeks ago; runway not yet reported."

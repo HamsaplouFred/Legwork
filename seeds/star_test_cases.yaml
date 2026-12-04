@@ -257,7 +257,7 @@
   deployer_wallet: Fx8Db3PUp2R1Y6rQ2GusLwbPyPa46ihVTpFyb9NxieGT
   repos: []
   team:
-    - {display_name: Grack Harxat, role: founder, source_url: https://star.fun/projects/ultraner-c9wu1psm}
+    - {display_name: Grack Harxat, role: founder, x_handle: itsjustGrack, linkedin_url: "https://www.linkedin.com/in/grackharxat/", source_url: https://star.fun/projects/ultraner-c9wu1psm}
   notes: Pan-African mobile payments API.
 
 - slug: seed-3n5qxgyf
@@ -475,6 +475,6 @@
   deployer_wallet: AyaTEo8wKXSspMFYe5WTpEuVyYEMXAhzC1yQGJ1ei8za
   repos: []
   team:
-    - {display_name: "Arhaan Keshwani", role: "founder", x_handle: akeshwan1, source_url: https://star.fun/projects/trace-trchfhqr}
-    - {display_name: "Joey Zhang", role: "co-founder", x_handle: joeysixfive, source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: "Arhaan Keshwani", role: "founder", x_handle: akeshwan1, linkedin_url: "https://www.linkedin.com/in/arhaan-keshwani/", source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: "Joey Zhang", role: "co-founder", x_handle: joeysixfive, linkedin_url: "https://www.linkedin.com/in/joeyzhangdev/", source_url: https://star.fun/projects/trace-trchfhqr}
   notes: Voice-first reminder app. The Star homepage showed $15,000 raised. Star listed the website without https:// (as "remindmetrace.com"); added here.
