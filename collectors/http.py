@@ -62,10 +62,17 @@ class Response:
 
 class Http(Protocol):
     def get(
-        self, url: str, headers: dict[str, str] | None = None, *, raise_errors: bool = True
+        self,
+        url: str,
+        headers: dict[str, str] | None = None,
+        *,
+        raise_errors: bool = True,
+        cache: bool = True,
     ) -> Response: ...
 
-    def post_json(self, url: str, body: Any) -> Any: ...
+    def post_json(
+        self, url: str, body: Any, headers: dict[str, str] | None = None, *, cache: bool = True
+    ) -> Any: ...
 
 
 class RetryableHTTPError(Exception):
@@ -136,10 +143,15 @@ class HttpClient:
         return resp
 
     def get(
-        self, url: str, headers: dict[str, str] | None = None, *, raise_errors: bool = True
+        self,
+        url: str,
+        headers: dict[str, str] | None = None,
+        *,
+        raise_errors: bool = True,
+        cache: bool = True,  # False for status checks whose answer changes (job polling)
     ) -> Response:
         key = "GET " + url + json.dumps(headers or {}, sort_keys=True)
-        cached = self._cache_get(key)
+        cached = self._cache_get(key) if cache else None
         if cached is None:
             try:
                 r = self._send("GET", url, headers=headers)
@@ -156,19 +168,21 @@ class HttpClient:
             except httpx.HTTPError as exc:
                 cached = Response(url=url, status=0, text="", error=f"{type(exc).__name__}: {exc}")
             # Don't cache 202 ("still computing") or 5xx: those must be retried.
-            if cached.status == 200 or 400 <= cached.status < 500:
+            if cache and (cached.status == 200 or 400 <= cached.status < 500):
                 self._cache_put(key, cached)
         if raise_errors and not cached.ok:
             raise HttpError(cached)
         return cached
 
-    def post_json(self, url: str, body: Any) -> Any:
+    def post_json(
+        self, url: str, body: Any, headers: dict[str, str] | None = None, *, cache: bool = True
+    ) -> Any:
         key = "POST " + url + json.dumps(body, sort_keys=True)
-        cached = self._cache_get(key)
+        cached = self._cache_get(key) if cache else None
         if cached is None:
-            r = self._send("POST", url, json=body)
+            r = self._send("POST", url, json=body, headers=headers)
             cached = Response(url=url, status=r.status_code, text=r.text)
-            if cached.ok:
+            if cache and cached.ok:
                 self._cache_put(key, cached)
         if not cached.ok:
             raise HttpError(cached)

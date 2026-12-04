@@ -76,7 +76,14 @@ class FakeHttp:
                 )
         return None
 
-    def get(self, url: str, headers: dict | None = None, *, raise_errors: bool = True) -> Response:
+    def get(
+        self,
+        url: str,
+        headers: dict | None = None,
+        *,
+        raise_errors: bool = True,
+        cache: bool = True,
+    ) -> Response:
         resp = self._lookup("GET", url)
         if resp is None:
             if self.unknown_get_status is None:
@@ -86,7 +93,9 @@ class FakeHttp:
             raise HttpError(resp)
         return resp
 
-    def post_json(self, url: str, body: Any) -> Any:
+    def post_json(
+        self, url: str, body: Any, headers: dict | None = None, *, cache: bool = True
+    ) -> Any:
         resp = self._lookup("POST", url, body)
         if resp is None:
             raise AssertionError(f"unexpected POST {url} {body.get('method')}")

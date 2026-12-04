@@ -91,7 +91,9 @@ def social(session: Session, http: Http | None = None, classify=None) -> list[st
     http = http or HttpClient(timeout=XQUIK_TIMEOUT_S)
     failures: list[str] = []
     try:
-        new = scan_feeds(session, http, settings.xquik_api_key)
+        new, missed = scan_feeds(session, http, settings.xquik_api_key)
+        if missed:
+            failures.append(f"x feeds: {len(missed)} searches failed, e.g. {missed[0]}"[:500])
     except XquikError as exc:
         session.rollback()
         failures.append(f"x feeds: {exc}")

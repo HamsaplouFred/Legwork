@@ -47,3 +47,14 @@ def session(engine) -> Session:
 @pytest.fixture(autouse=True)
 def _no_gdelt_wait(monkeypatch):
     monkeypatch.setattr("collectors.sources.mentions.GDELT_GAP_S", 0.0)
+
+
+@pytest.fixture(autouse=True)
+def _no_dotenv(monkeypatch):
+    """Tests never read the developer's .env (real API keys); they set what they need."""
+    from collectors.config import Settings, get_settings
+
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()

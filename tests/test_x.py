@@ -1,7 +1,7 @@
 """X via Xquik, offline: feed scan, mentions, stats, AI triage, leads and cost guards."""
 
 from datetime import UTC, datetime, timedelta
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import urlparse
 
 import pytest
 from sqlalchemy import select
@@ -70,30 +70,49 @@ def seeded(session, monkeypatch):
     get_settings.cache_clear()
 
 
-def xquik(project_tweets, feed_tweets):
+def as_row(t):
+    """A search-shaped tweet as an Xquik extraction result row."""
+    a = t["author"]
+    return {
+        "tweetId": t["id"], "tweetText": t["text"], "tweetCreatedAt": t["createdAt"],
+        "xUsername": a["username"], "xDisplayName": a["name"], "xFollowersCount": a["followers"],
+        "xVerified": False,
+        "enrichmentData": {
+            "user": {"accountCreatedAt": a["createdAt"]},
+            "tweet": {k: t[k] for k in ("likeCount", "retweetCount", "replyCount", "quoteCount",
+                                        "viewCount")},
+        },
+    }  # fmt: skip
+
+
+def xquik(project_tweets, feed_tweets, job_status="completed"):
+    """Fake Xquik: profiles, and search jobs that finish on the first poll. `seen` lists each
+    search as {"q": query, "sinceId": ...}."""
     http = FakeHttp(unknown_get_status=404)
     seen: list[dict] = []
+    jobs: dict[str, list] = {}
 
-    def handler(url, _):
-        params = {k: v[0] for k, v in parse_qs(urlparse(url).query).items()}
-        seen.append(params)
-        if "/users/batch" in url:
-            return {
-                "users": [
-                    {"username": "UmbraPrivacy", "followers": 12345, "createdAt": "2024-01-01"}
-                ]
-            }
-        if "UmbraPrivacy" in params["q"]:
-            return {
-                "tweets": [
-                    t for t in project_tweets if int(t["id"]) > int(params.get("sinceId", 0))
-                ]
-            }
+    def profiles(url, _):
         return {
-            "tweets": feed_tweets if params["q"] == "metadao" and "sinceId" not in params else []
+            "users": [{"username": "UmbraPrivacy", "followers": 12345, "createdAt": "2024-01-01"}]
         }
 
-    http.route("https://xquik.com/api/v1/x/", handler)
+    def extractions(url, body):
+        if body is not None:  # POST: start a job
+            q, since = body["searchQuery"], body.get("sinceId")
+            seen.append({"q": q, **({"sinceId": since} if since else {})})
+            if "UmbraPrivacy" in q:
+                hits = [t for t in project_tweets if int(t["id"]) > int(since or 0)]
+            else:
+                hits = feed_tweets if q == "metadao" and not since else []
+            jobs[str(len(jobs))] = hits
+            return {"id": str(len(jobs) - 1), "status": "running"}
+        job = urlparse(url).path.rsplit("/", 1)[-1]
+        return {"job": {"status": job_status, "completionReason": "test"},
+                "results": [as_row(t) for t in jobs[job]], "hasMore": False}  # fmt: skip
+
+    http.route("https://xquik.com/api/v1/x/users/batch", profiles)
+    http.route("https://xquik.com/api/v1/extractions", extractions)
     return http, seen
 
 
@@ -176,19 +195,27 @@ def test_social_run_stores_posts_stats_and_only_pays_for_new_posts(seeded):
     assert latest["topics"] == {"product": 1, "scam_claim": 1, "upcoming_raise": 1}
 
 
-def test_a_failing_search_stops_the_run_instead_of_retrying_every_project(seeded):
-    http = FakeHttp(unknown_get_status=0)  # every search times out
-    http.route("https://xquik.com/api/v1/x/users/batch", lambda *_: {"users": []})
+def test_failed_searches_are_reported_and_a_dead_feed_skips_project_searches(seeded):
+    http, seen = xquik([], [], job_status="failed")
     failures = ops.social(seeded, http=http)
-    assert failures and failures[0].startswith("x feeds:")
-    assert not [c for c in http.calls if "/tweets/search" in c][1:]  # only the first feed search
-    assert all("mode=standard" in c for c in http.calls if "/tweets/search" in c)
+    assert failures == [failures[0]] and "every feed search failed" in failures[0]
+    assert not any("UmbraPrivacy" in s["q"] for s in seen)  # project searches skipped
 
-    http.calls.clear()
     results = run(seeded, ["x"], None, http=http)
-    statuses = list(results["x"].values())
-    assert sum(s.startswith("error") for s in statuses) == 1  # the rest skip
-    assert len([c for c in http.calls if "/tweets/search" in c]) == 1
+    assert results["x"]["umbra"].startswith("error:XquikError: search: failed: job failed")
+
+
+def test_one_failed_feed_search_is_reported_and_the_rest_are_kept(seeded, monkeypatch):
+    http, _ = xquik([], [tweet(201, "metadao is wild")])
+    real_poll = __import__("collectors.sources.x", fromlist=["_poll"])._poll
+
+    def poll(http_, key, job):
+        return ("failed: job failed (busy)", []) if job == "1" else real_poll(http_, key, job)
+
+    monkeypatch.setattr("collectors.sources.x._poll", poll)
+    failures = ops.social(seeded, http=http)
+    assert len(failures) == 1 and "x feeds: 1 searches failed" in failures[0]
+    assert seeded.scalar(select(Post).where(Post.external_id == "201")) is not None
 
 
 def test_no_key_means_no_calls(session, monkeypatch):

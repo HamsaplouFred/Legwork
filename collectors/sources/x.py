@@ -6,11 +6,15 @@ Posts land in the `posts` table; per project the collector also writes two evide
   social.x_chatter   the last 7 days of posts about it: how many, from how many accounts, how much
                      engagement, how many from new or automated accounts, sentiment, top posts
 Xquik bills per post returned, so every search asks only for posts newer than the last one stored.
+
+Searches run as Xquik background jobs ("extractions"), JOBS_AT_ONCE at a time: its live search
+endpoint answered "busy" to 8 of 9 test requests on 2026-12-04, while jobs finished every time.
 """
 
 from __future__ import annotations
 
 import re
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import quote, urlparse
@@ -18,14 +22,18 @@ from urllib.parse import quote, urlparse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from collectors.http import Http
+from collectors.http import Http, HttpError
 from collectors.models import Person, Post, Project, ProjectPerson
 from collectors.sources.base import Collector, Context, Skip, round_sig
 
 NAME = "x"
 API = "https://xquik.com/api/v1/x"
 PER_SEARCH = 100  # most posts one search returns (and bills)
-TIMEOUT_S = 60  # Xquik searches X live; 20s was too short in the first production run
+TIMEOUT_S = 60  # per HTTP call; Xquik can be slow to answer
+EXTRACTIONS = "https://xquik.com/api/v1/extractions"
+JOBS_AT_ONCE = 10  # search jobs running in parallel
+JOB_WAIT_S = 600  # a job still running after this is reported as failed
+POLL_GAP_S = 3.0
 WINDOW = timedelta(days=7)
 NEW_ACCOUNT = timedelta(days=90)
 CONTEXT = "(solana OR metadao OR futarchy OR star.fun OR ICO OR raise)"
@@ -73,14 +81,97 @@ def _ts(value: str | None) -> datetime | None:
         return datetime.strptime(value, "%a %b %d %H:%M:%S %z %Y")  # X's legacy format
 
 
-def search(http: Http, key: str, query: str, since_id: str | None) -> list[dict[str, Any]]:
-    # mode=standard: one plain page; the default "fullest results" mode timed out on every search
-    params = f"q={quote(query)}&queryType=Latest&mode=standard&limit={PER_SEARCH}"
+def _as_tweet(row: dict[str, Any]) -> dict[str, Any]:
+    """An extraction result row in the shape of a search result, which store() reads."""
+    extra = row.get("enrichmentData") or {}
+    user, tweet = extra.get("user") or {}, extra.get("tweet") or {}
+    return {
+        "id": row.get("tweetId"),
+        "text": row.get("tweetText") or "",
+        "createdAt": row.get("tweetCreatedAt"),
+        "author": {
+            "username": row.get("xUsername"),
+            "name": row.get("xDisplayName"),
+            "followers": row.get("xFollowersCount"),
+            "createdAt": user.get("accountCreatedAt"),
+            "isBlueVerified": row.get("xVerified"),
+        },
+        "likeCount": tweet.get("likeCount"),
+        "retweetCount": tweet.get("retweetCount"),
+        "replyCount": tweet.get("replyCount"),
+        "quoteCount": tweet.get("quoteCount"),
+        "viewCount": tweet.get("viewCount"),
+    }
+
+
+def _start(http: Http, key: str, query: str, since_id: str | None) -> str:
+    body: dict[str, Any] = {
+        "toolType": "tweet_search_extractor",
+        "searchQuery": query,
+        "queryType": "Latest",
+        "resultsLimit": PER_SEARCH,
+    }
     if since_id:
-        params += f"&sinceId={since_id}"
+        body["sinceId"] = since_id
     else:
-        params += f"&sinceTime={(datetime.now(UTC) - WINDOW).strftime('%Y-%m-%dT%H:%M:%SZ')}"
-    return _get(http, key, f"/tweets/search?{params}").get("tweets") or []
+        body["withinTime"] = f"{WINDOW.days}d"
+    return http.post_json(EXTRACTIONS, body, {"x-api-key": key}, cache=False)["id"]
+
+
+def _poll(http: Http, key: str, job: str) -> tuple[str, list[dict[str, Any]]]:
+    """("running", []), ("done", tweets) or ("failed: why", [])."""
+    rows: list[dict[str, Any]] = []
+    after = ""
+    while True:
+        url = f"{EXTRACTIONS}/{job}?limit=1000&outputMode=full" + (
+            f"&after={quote(after)}" if after else ""
+        )
+        resp = http.get(url, headers={"x-api-key": key}, raise_errors=False, cache=False)
+        if not resp.ok:
+            return f"failed: {resp.status} {resp.error or resp.text[:160]}", []
+        data = resp.json()
+        info = data.get("job") or {}
+        if info.get("status") == "running":
+            return "running", []
+        if info.get("status") not in ("completed", "partial_failure"):
+            return f"failed: job {info.get('status')} ({info.get('completionReason')})", []
+        rows += data.get("results") or []
+        after = data.get("nextCursor") or ""
+        if not (data.get("hasMore") and after):
+            return "done", [_as_tweet(r) for r in rows if r.get("tweetId") and r.get("xUsername")]
+
+
+def search_many(
+    http: Http, key: str, searches: list[tuple[str, str | None]]
+) -> tuple[dict[int, list[dict[str, Any]]], dict[int, str]]:
+    """Run (query, newer-than id) searches as background jobs, JOBS_AT_ONCE at a time. Returns
+    (posts by search index, error by search index): one failed search never stops the others."""
+    found: dict[int, list[dict[str, Any]]] = {}
+    failed: dict[int, str] = {}
+    for first in range(0, len(searches), JOBS_AT_ONCE):
+        running: dict[int, str] = {}
+        for i in range(first, min(first + JOBS_AT_ONCE, len(searches))):
+            try:
+                running[i] = _start(http, key, *searches[i])
+            except HttpError as exc:
+                failed[i] = f"start: {exc.response.status} {exc.response.text[:160]}"
+        deadline = time.monotonic() + JOB_WAIT_S
+        while running:
+            for i, job in list(running.items()):
+                state, tweets = _poll(http, key, job)
+                if state == "running":
+                    continue
+                del running[i]
+                if state == "done":
+                    found[i] = tweets
+                else:
+                    failed[i] = state
+            if running and time.monotonic() > deadline:
+                failed.update({i: "still running after 10 minutes" for i in running})
+                break
+            if running:
+                time.sleep(POLL_GAP_S)
+    return found, failed
 
 
 def project_query(project: Project) -> str:
@@ -197,19 +288,24 @@ def _from_queries(handles: list[str], how: str) -> list[tuple[str, str]]:
     ]
 
 
-def scan_feeds(session: Session, http: Http, key: str) -> int:
+def scan_feeds(session: Session, http: Http, key: str) -> tuple[int, list[str]]:
+    """Run every feed search. Returns (new posts, failed searches); raises XquikError when every
+    search failed, so the caller can skip the per-project searches too."""
     projects = list(session.scalars(select(Project)).all())
     # stored cut to 128 chars, so the "newer than" lookup must use the same cut key
     queries = [(q, f"feed:{q}"[:128]) for q in FEED_QUERIES]
     queries += _from_queries(alpha_accounts(session, datetime.now(UTC)), "feed:alpha-accounts")
     queries += _from_queries(founder_handles(session), "feed:founders")
+    found, failed = search_many(http, key, [(q, newest_id(session, how=how)) for q, how in queries])
+    if failed and not found:
+        raise XquikError(f"every feed search failed, e.g. {next(iter(failed.values()))}")
     new = 0
-    for q, how in queries:
-        since = newest_id(session, how=how)
-        for t in search(http, key, q, since):
+    for i, tweets in found.items():
+        how = queries[i][1]
+        for t in tweets:
             new += store(session, [t], match_project(t.get("text") or "", projects), how)
     session.commit()
-    return new
+    return new, [f"{queries[i][0][:60]}: {e}" for i, e in sorted(failed.items())]
 
 
 def chatter(session: Session, project_id: int, now: datetime) -> dict[str, Any]:
@@ -262,11 +358,21 @@ class XCollector(Collector):
 
     def __init__(self) -> None:
         self.profiles: dict[str, dict[str, Any]] = {}
-        self.down: str | None = None  # first search failure this run: later projects skip
+        self.found: dict[int, list[dict[str, Any]]] = {}  # posts by project id
+        self.failed: dict[int, str] = {}  # search error by project id
 
     def prepare(self, ctx: Context, projects: list[Project]) -> None:
-        self.profiles, self.down = {}, None
+        self.profiles, self.found, self.failed = {}, {}, {}
         key = ctx.settings.xquik_api_key
+        if key:  # every project's search runs here, in parallel; collect() only stores
+            todo = [p for p in projects if project_query(p)]
+            searches = [
+                (project_query(p), newest_id(ctx.session, project_id=p.id, how="project"))
+                for p in todo
+            ]
+            found, failed = search_many(ctx.http, key, searches)
+            self.found = {todo[i].id: tweets for i, tweets in found.items()}
+            self.failed = {todo[i].id: err for i, err in failed.items()}
         handles = sorted(
             {p.x_handle for p in projects if p.x_handle} | set(founder_handles(ctx.session))
         )
@@ -302,15 +408,9 @@ class XCollector(Collector):
                 source_url=f"https://x.com/{user['username']}", collector=NAME,
             )  # fmt: skip
         self._record_founders(ctx, project)
-        if self.down:
-            raise Skip(f"X search failed earlier this run ({self.down[:80]})")
-        since = newest_id(ctx.session, project_id=project.id, how="project")
-        try:
-            found = search(ctx.http, key, query, since)
-        except XquikError as exc:
-            self.down = str(exc)
-            raise
-        store(ctx.session, found, project.id, "project")
+        if project.id in self.failed:
+            raise XquikError(f"search: {self.failed[project.id]}")
+        store(ctx.session, self.found.get(project.id, []), project.id, "project")
         ctx.record(
             project, kind="claim", category="social", key="social.x_chatter",
             value=chatter(ctx.session, project.id, ctx.hour),
