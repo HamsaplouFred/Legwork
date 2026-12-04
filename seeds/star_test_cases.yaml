@@ -48,8 +48,8 @@
   deployer_wallet: 3jvjfHrmPD7pNkxJib84utDwqoP7TxDduoKgQHwTsmuT
   repos: []
   team:
-    - {display_name: Darryn, role: founder, source_url: https://star.fun/projects/star-stargwr5}
-    - {display_name: Adam Bergeman, role: founder, x_handle: adamcreates_, source_url: https://solana.com/request-for-startups}
+    - {display_name: "Darryn", role: "founder", github_username: algopapi, source_url: https://star.fun/projects/star-stargwr5}
+    - {display_name: "Adam Bergeman", role: "founder", x_handle: adamcreates_, source_url: https://solana.com/request-for-startups}
   notes: Launchpad's own token. An older STAR token (2dPkLQ...bstar) is now marked "Star (Deprecated)" on Solana Compass; don't confuse the two.
 
 - slug: compute-4wtwlfkm
@@ -66,7 +66,7 @@
   deployer_wallet: AmP7LzuR7nx7gkmi3Po9WQkomByLoQNzb6ojeTYQbxcB
   repos: []
   team:
-    - {display_name: Anil Yagiz, role: founder, source_url: https://star.fun/projects/compute-4wtwlfkm}
+    - {display_name: "Anil Yagiz", role: "founder", linkedin_url: https://www.linkedin.com/in/anilyagiz/, source_url: https://star.fun/projects/compute-4wtwlfkm}
   notes: Star page showed the top 2 holders with 20% of supply each on 2 Dec 2026; check whether these are pool or vesting accounts. Website is http, not https.
 
 - slug: play-playu3pk
@@ -100,7 +100,7 @@
   deployer_wallet: 2g3o3rRZYe5ASYUHrryypQKKp86UECHRHxoE26Pwa8oj
   repos: []
   team:
-    - {display_name: Sandy Corsillo, role: founder, source_url: https://star.fun/projects/skillspk-g9uu9p3r}
+    - {display_name: "Sandy Corsillo", role: "founder", x_handle: infinitedusky, source_url: https://star.fun/projects/skillspk-g9uu9p3r}
   notes: Pitch is "Poker, rebuilt for the age of AI agents" (gambling-adjacent, so categorised as other).
 
 - slug: auriela-glm4nrju
@@ -153,7 +153,7 @@
   deployer_wallet: 2Pce1TdRcz9Za9fYCAhnLMcgoHfQfcpVoJfAS1e8DyAq
   repos: []
   team:
-    - {display_name: Along Rocket, role: founder, source_url: https://star.fun/projects/vlo-7bfspc7h}
+    - {display_name: "Along Rocket", role: "founder", x_handle: alongrocket, source_url: https://star.fun/projects/vlo-7bfspc7h}
   notes: Pitch is vague ("The global attention economy of Solana").
 
 - slug: nahla-7nu18kic
@@ -170,7 +170,7 @@
   deployer_wallet: DniuHBMyeNECsqYgCvcKGyGXzwQB61vgUhqLd6pa74Tw
   repos: []
   team:
-    - {display_name: ian, role: founder, source_url: https://star.fun/projects/nahla-7nu18kic}
+    - {display_name: "ian", role: "founder", x_handle: KkonMcC, source_url: https://star.fun/projects/nahla-7nu18kic}
   notes: AI "twin" chat product for creators.
 
 - slug: xa-mwibtvvm
@@ -257,7 +257,7 @@
   deployer_wallet: Fx8Db3PUp2R1Y6rQ2GusLwbPyPa46ihVTpFyb9NxieGT
   repos: []
   team:
-    - {display_name: Grack Harxat, role: founder, source_url: https://star.fun/projects/ultraner-c9wu1psm}
+    - {display_name: Grack Harxat, role: founder, x_handle: itsjustGrack, linkedin_url: "https://www.linkedin.com/in/grackharxat/", source_url: https://star.fun/projects/ultraner-c9wu1psm}
   notes: Pan-African mobile payments API.
 
 - slug: seed-3n5qxgyf
@@ -274,7 +274,7 @@
   deployer_wallet: 5XCTjwnd1xwKJZczzcWng4b7F5tmNZDBJUrXf4S93F87
   repos: []
   team:
-    - {display_name: Emmanuel Bankole, role: founder, source_url: https://star.fun/projects/seed-3n5qxgyf}
+    - {display_name: "Emmanuel Bankole", role: "founder", x_handle: thecodeguyy, github_username: codewithdripzy, source_url: https://star.fun/projects/seed-3n5qxgyf}
   notes: Founder-funding tool.
 
 - slug: agroflow-7xqhfb5z
@@ -307,9 +307,9 @@
   deployer_wallet: BUJW96ntygG17FW2T5STi5J3wZ3Rwros5gKRBh9onnqb
   repos: []
   team:
-    - {display_name: Ilia Macuka, role: founder, source_url: https://star.fun/projects/qyp-973rvpko}
-    - {display_name: Dusan Radenovic, role: founder, source_url: https://star.fun/projects/qyp-973rvpko}
-    - {display_name: Vakaris Pupkus, role: founder, source_url: https://star.fun/projects/qyp-973rvpko}
+    - {display_name: "Ilia Macuka", role: "co-founder", source_url: https://star.fun/projects/qyp-973rvpko}
+    - {display_name: "Dusan Radenovic", role: "co-founder", source_url: https://star.fun/projects/qyp-973rvpko}
+    - {display_name: "Vakaris Pupkus", role: "co-founder", source_url: https://star.fun/projects/qyp-973rvpko}
   notes: Pitch ("a personal AI that runs on your computer, glasses, and ring") doesn't obviously match the website domain (quantumyieldpartners.com). Check what the site actually shows.
 
 - slug: skiller-8dmtw3tu
@@ -359,7 +359,7 @@
   github_owner: haga-labs
   repos: []
   team:
-    - {display_name: Mushood Hanif, role: founder, source_url: https://star.fun/projects/haga-86hmzbe4}
+    - {display_name: "Mushood Hanif", role: "founder", github_username: DivineDemon, source_url: https://star.fun/projects/haga-86hmzbe4}
   notes: Linked GitHub (haga-labs) had 0 public repos on 2 Dec 2026. Website is a subdomain of the founder's personal domain.
 
 - slug: pullfun-6sbz2bs8
@@ -441,7 +441,7 @@
   deployer_wallet: 4D8phRXeExEErTG8LmjccjjTeiJL7po5FrTLxyJMG5ao
   repos: []
   team:
-    - {display_name: Sinan Faizal Bayan, role: founder, source_url: https://star.fun/projects/adcode-4rhjfshj}
+    - {display_name: "Sinan Faizal Bayan", role: "founder", github_username: bluethenics, source_url: https://star.fun/projects/adcode-4rhjfshj}
   notes: Pitch is "a free IDE that pays you to build with AI". An IDE with no linked repo is worth flagging.
 
 - slug: think-fghty8vr
@@ -458,7 +458,7 @@
   deployer_wallet: FaAUjEn3yidPWJuQiCmJnYeKfrM3pFGEih6KuVGNDCVb
   repos: []
   team:
-    - {display_name: Lexxus, role: founder, source_url: https://star.fun/projects/think-fghty8vr}
+    - {display_name: "Lexxus", role: "founder", x_handle: Lexxus, source_url: https://star.fun/projects/think-fghty8vr}
   notes: Basketball IQ training mobile app.
 
 - slug: trace-trchfhqr
@@ -475,6 +475,6 @@
   deployer_wallet: AyaTEo8wKXSspMFYe5WTpEuVyYEMXAhzC1yQGJ1ei8za
   repos: []
   team:
-    - {display_name: Arhaan Keshwani, role: founder, source_url: https://star.fun/projects/trace-trchfhqr}
-    - {display_name: Joey Zhang, role: founder, x_handle: joeysixfive, source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: "Arhaan Keshwani", role: "founder", x_handle: akeshwan1, linkedin_url: "https://www.linkedin.com/in/arhaan-keshwani/", source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: "Joey Zhang", role: "co-founder", x_handle: joeysixfive, linkedin_url: "https://www.linkedin.com/in/joeyzhangdev/", source_url: https://star.fun/projects/trace-trchfhqr}
   notes: Voice-first reminder app. The Star homepage showed $15,000 raised. Star listed the website without https:// (as "remindmetrace.com"); added here.

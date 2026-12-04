@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About",
   description: "UpNComing is an independent evidence layer for onchain startup raises. Projects and launchpads cannot pay for coverage or rankings.",
 };
 
 export default function AboutPage() {
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="read-page">
       <h1 className="page-title">About UpNComing</h1>
       <p>
         Investors commit millions to onchain startup raises with little more than a social feed to go on. UpNComing collects the
@@ -16,7 +17,7 @@ export default function AboutPage() {
         for every fact, before you buy and after.
       </p>
 
-      <section aria-labelledby="independence" className="space-y-2 panel">
+      <section aria-labelledby="independence" className="space-y-2">
         <h2 id="independence" className="section-title">
           Independence
         </h2>
@@ -48,14 +49,6 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="section-title">Launchpad data</h2>
-        <p>
-          MetaDAO&apos;s and Star&apos;s terms of service don&apos;t allow automated access to their sites, so we don&apos;t scrape
-          them. Live and upcoming raises will appear once a launchpad gives us permission or an official feed. Until then we
-          rely on onchain data, DexScreener and other public sources.
-        </p>
-      </section>
 
       <p>
         <Link href="/methodology">How we collect and score evidence</Link> · <Link href="/corrections">Request a correction</Link>

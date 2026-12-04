@@ -42,3 +42,8 @@ def session(engine) -> Session:
     s = sessionmaker(bind=engine, expire_on_commit=False)()
     yield s
     s.close()
+
+
+@pytest.fixture(autouse=True)
+def _no_gdelt_wait(monkeypatch):
+    monkeypatch.setattr("collectors.sources.mentions.GDELT_GAP_S", 0.0)

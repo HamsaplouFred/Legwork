@@ -32,6 +32,15 @@ class FakeHttp:
         self.routes: list[tuple[str, Callable[[str, Any], Any]]] = []
         self.calls: list[str] = []
         self.unknown_get_status = unknown_get_status
+        # web-mention searches find nothing unless a test routes them
+        self.route("https://api.gdeltproject.org/", lambda url, body: {})
+        self.route("https://hn.algolia.com/", lambda url, body: {"hits": []})
+        # discovery finds nothing new unless a test routes it
+        self.route("https://api.geckoterminal.com/", lambda url, body: {"data": []})
+        self.route("https://api.mainnet-beta.solana.com", lambda url, body: {"result": []})
+        # domain age lookups know nothing unless a test routes them
+        self.route("https://rdap.org/", lambda url, body: {})
+        self.route("https://web.archive.org/cdx/", lambda url, body: [])
         for path in FIXTURES.glob("*/*.json"):
             data = json.loads(path.read_text())
             req, resp = data["request"], data["response"]
@@ -52,8 +61,8 @@ class FakeHttp:
         )
 
     def route(self, prefix: str, handler: Callable[[str, Any], Any]) -> None:
-        """handler(url, body) -> JSON payload, for URLs starting with prefix."""
-        self.routes.append((prefix, handler))
+        """handler(url, body) -> JSON payload, for URLs starting with prefix. Later routes win."""
+        self.routes.insert(0, (prefix, handler))
 
     def _lookup(self, method: str, url: str, body: Any = None) -> Response | None:
         self.calls.append(f"{method} {url}")

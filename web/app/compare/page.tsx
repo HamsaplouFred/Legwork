@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BoreHead } from "@/components/BoreHead";
 import { CoverageBars, FlagCounts, Source, Unknown } from "@/components/ui";
-import { getProject, liquidityOf, projectOptions, runwayOf, type ProjectDetail } from "@/lib/data";
+import { getProject, listProjects, liquidityOf, projectOptions, rank, runwayOf, type ProjectDetail } from "@/lib/data";
 import { count, date, usd } from "@/lib/format";
 import { RULES } from "@/lib/rules";
 
 export const metadata: Metadata = {
   title: "Compare projects",
   description: "Compare the evidence behind up to three onchain startup raises side by side.",
+  alternates: { canonical: "/compare" },
 };
 
 const MAX = 3;
@@ -24,9 +26,9 @@ function Column({ p, now }: { p: ProjectDetail; now: Date }) {
   const green = triggered.filter((f) => f.color === "green").length;
   const unknown = p.flags.filter((f) => f.color !== "info" && f.triggered === null).length;
   return (
-    <section aria-labelledby={`c-${p.slug}`} className="min-w-0 panel">
+    <section aria-labelledby={`c-${p.slug}`} className="compare-col min-w-0">
       <h2 id={`c-${p.slug}`} className="section-title">
-        <Link href={`/p/${p.slug}`} className="text-text hover:text-accent">
+        <Link href={`/p/${p.slug}`} className="project-link">
           {p.name}
         </Link>{" "}
         {p.ticker && <span className="text-sm text-muted">${p.ticker}</span>}
@@ -91,16 +93,25 @@ function Column({ p, now }: { p: ProjectDetail; now: Date }) {
 export default async function ComparePage(props: PageProps<"/compare">) {
   const sp = await props.searchParams;
   const raw = Array.isArray(sp.p) ? sp.p.join(",") : (sp.p ?? "");
-  const slugs = [...new Set(raw.split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX);
+  const picked = [...new Set(raw.split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX);
+  // Nothing picked: show the three newest raises, so the page is never empty.
+  const sample = picked.length === 0;
+  const slugs = sample ? rank(await listProjects()).slice(0, MAX).map((p) => p.slug) : picked;
   const [options, ...projects] = await Promise.all([projectOptions(), ...slugs.map((s) => getProject(s))]);
   const found = projects.filter((p): p is ProjectDetail => p !== null);
   const now = new Date();
 
   return (
-    <div className="space-y-5">
-      <h1 className="page-title">Compare</h1>
-      <p className="text-muted">Pick up to three projects to see their evidence side by side.</p>
-      <form action="/compare" method="get" className="grid gap-2 panel sm:grid-cols-4">
+    <div>
+      <BoreHead
+        title="Compare"
+        lede={sample ? "Showing the three newest raises. Pick any three to put their evidence side by side." : "Up to three projects, their evidence side by side."}
+        readings={[
+          ["Showing", `${found.length} of ${MAX}`],
+          ["Choices", String(options.length)],
+        ]}
+      />
+      <form action="/compare" method="get" className="compare-form">
         {[0, 1, 2].map((i) => (
           <label key={i} className="flex flex-col gap-1 text-sm">
             <span className="text-muted">Project {i + 1}</span>
@@ -114,14 +125,14 @@ export default async function ComparePage(props: PageProps<"/compare">) {
             </select>
           </label>
         ))}
-        <button type="submit" className="self-end rounded-md bg-accent px-3 py-2 text-sm font-medium text-bg">
+        <button type="submit" className="btn self-end">
           Compare
         </button>
       </form>
       {found.length === 0 ? (
         <p className="text-sm text-muted">Choose projects above to compare them.</p>
       ) : (
-        <div className={`grid gap-4 ${found.length === 2 ? "md:grid-cols-2" : found.length === 3 ? "md:grid-cols-3" : ""}`}>
+        <div className={`compare-grid grid gap-x-10 gap-y-12 ${found.length === 2 ? "md:grid-cols-2" : found.length === 3 ? "md:grid-cols-3" : ""}`}>
           {found.map((p) => (
             <Column key={p.slug} p={p} now={now} />
           ))}

@@ -80,3 +80,22 @@ describe("wallet check", () => {
     await expect(tokenBalances(CARS, fake)).rejects.toThrow("rate limited");
   });
 });
+
+describe("groupChanges", () => {
+  test("one layer per day, one group per project, rows kept in order", async () => {
+    const { groupChanges } = await import("./changes");
+    const row = (id: number, slug: string, at: string | null, changed = false) => ({
+      id, slug, name: slug.toUpperCase(), key: "k", category: "code", kind: "check", sourceUrl: "https://x", at, changed,
+    });
+    const days = groupChanges([
+      row(3, "a", "2026-12-03T10:00:00Z", true),
+      row(2, "b", "2026-12-03T09:00:00Z"),
+      row(1, "a", "2026-12-03T08:00:00Z"),
+      row(0, "c", null),
+    ]);
+    expect(days.map((d) => d.day)).toEqual(["2026-12-03", "unknown"]);
+    expect(days[0]?.count).toBe(3);
+    expect(days[0]?.groups.map((g) => g.slug)).toEqual(["a", "b"]);
+    expect(days[0]?.groups[0]?.rows.map((r) => r.id)).toEqual([3, 1]);
+  });
+});

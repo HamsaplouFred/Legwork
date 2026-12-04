@@ -1,0 +1,320 @@
+"""X via Xquik, offline: feed scan, mentions, stats, AI triage, leads and cost guards."""
+
+from datetime import UTC, datetime, timedelta
+from urllib.parse import parse_qs, urlparse
+
+import pytest
+from sqlalchemy import select
+
+from collectors import ops
+from collectors.ai.triage import triage_posts
+from collectors.config import Settings, get_settings
+from collectors.leads import build_leads
+from collectors.models import Evidence, Lead, Post, Project
+from collectors.run import run
+from collectors.seed import load_seeds
+from collectors.sources.x import match_project, project_query
+from tests.conftest import SEEDS
+from tests.fakes import FakeHttp
+
+NOW = datetime.now(UTC)
+LABELS = {  # word in post -> (topic, sentiment, tickers, signal)
+    "shipping": ("product", "positive", [], True),
+    "rug": ("scam_claim", "negative", [], True),
+    "raise": ("upcoming_raise", "neutral", ["UMBRA"], True),
+    "wild": ("other", "neutral", [], False),
+}
+
+
+def label(text):
+    topic, sentiment, tickers, signal = next(v for k, v in LABELS.items() if k in text)
+    return {
+        "topic": topic,
+        "sentiment": sentiment,
+        "projects": [],
+        "tickers": tickers,
+        "signal": signal,
+        "note": text[:40],
+    }
+
+
+def tweet(tid, text, handle="fan", followers=500, age_days=900, likes=10):
+    return {
+        "id": str(tid),
+        "text": text,
+        "createdAt": (NOW - timedelta(hours=1)).isoformat(),
+        "likeCount": likes,
+        "retweetCount": 1,
+        "replyCount": 0,
+        "quoteCount": 0,
+        "viewCount": 1000,
+        "author": {
+            "username": handle,
+            "name": handle.title(),
+            "followers": followers,
+            "createdAt": (NOW - timedelta(days=age_days)).isoformat(),
+            "isAutomated": False,
+        },
+    }
+
+
+@pytest.fixture
+def seeded(session, monkeypatch):
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    umbra = session.scalar(select(Project).where(Project.slug == "umbra"))
+    umbra.x_handle, umbra.ticker = "UmbraPrivacy", "UMBRA"
+    session.commit()
+    monkeypatch.setenv("XQUIK_API_KEY", "xq_test")
+    get_settings.cache_clear()
+    yield session
+    get_settings.cache_clear()
+
+
+def xquik(project_tweets, feed_tweets):
+    http = FakeHttp(unknown_get_status=404)
+    seen: list[dict] = []
+
+    def handler(url, _):
+        params = {k: v[0] for k, v in parse_qs(urlparse(url).query).items()}
+        seen.append(params)
+        if "/users/batch" in url:
+            return {
+                "users": [
+                    {"username": "UmbraPrivacy", "followers": 12345, "createdAt": "2024-01-01"}
+                ]
+            }
+        if "UmbraPrivacy" in params["q"]:
+            return {
+                "tweets": [
+                    t for t in project_tweets if int(t["id"]) > int(params.get("sinceId", 0))
+                ]
+            }
+        return {
+            "tweets": feed_tweets if params["q"] == "metadao" and "sinceId" not in params else []
+        }
+
+    http.route("https://xquik.com/api/v1/x/", handler)
+    return http, seen
+
+
+def test_query_needs_context_for_common_words():
+    p = Project(
+        name="Volume", ticker="VOL", x_handle="volumeapp", website_url="https://volumelaw.app"
+    )
+    q = project_query(p)
+    assert q.startswith('(@volumeapp OR "volumelaw.app" OR ') and q.endswith(" -from:volumeapp")
+    assert '("Volume" (solana OR' in q
+
+
+def test_feed_posts_link_to_projects():
+    p = Project(id=7, name="Umbra", ticker="UMBRA", x_handle="UmbraPrivacy", mint_address="Mint111")
+    assert match_project("gm @umbraprivacy", [p]) == 7
+    assert match_project("aping $UMBRA", [p]) == 7
+    assert match_project("umbra is a word", [p]) is None
+
+
+def test_social_run_stores_posts_stats_and_only_pays_for_new_posts(seeded):
+    project_tweets = [
+        tweet(101, "@UmbraPrivacy shipping fast", likes=50),
+        tweet(102, "umbra looks like a rug @UmbraPrivacy", handle="newbie", age_days=10),
+    ]
+    feed = [tweet(201, "metadao raise for $UMBRA tomorrow"), tweet(202, "metadao is wild")]
+    http, seen = xquik(project_tweets, feed)
+
+    def classify(items):
+        return {i["id"]: label(i["post"]) for i in items}
+
+    assert ops.social(seeded, http=http, classify=classify) == []
+    umbra = seeded.scalar(select(Project).where(Project.slug == "umbra"))
+    posts = seeded.scalars(select(Post).order_by(Post.external_id)).all()
+    assert [(p.external_id, p.project_id) for p in posts] == [
+        ("101", umbra.id),
+        ("102", umbra.id),
+        ("201", umbra.id),
+        ("202", None),
+    ]
+    # feed posts are triaged before the project search runs; project posts on the next run
+    assert {p.external_id: p.topic for p in posts} == {
+        "101": None,
+        "102": None,
+        "201": "upcoming_raise",
+        "202": "other",
+    }
+    rows = seeded.scalars(
+        select(Evidence).where(Evidence.collector == "x", Evidence.project_id == umbra.id)
+    )
+    ev = {e.key: e.value_json for e in rows}
+    assert ev["social.x_profile"]["followers"] == 12300
+    chatter = ev["social.x_chatter"]
+    assert (chatter["posts"], chatter["accounts"], chatter["from_new_accounts"]) == (3, 2, 1)
+    assert chatter["top_posts"][0]["url"] == "https://x.com/fan/status/101"
+
+    seen.clear()
+    ops.social(seeded, http=http, classify=classify)
+    searches = [s for s in seen if "q" in s]
+    assert all("sinceId" in s for s in searches if "UmbraPrivacy" in s["q"])
+    assert next(s for s in searches if "UmbraPrivacy" in s["q"])["sinceId"] == "102"
+    assert seeded.scalar(select(Post).where(Post.external_id == "101")) is not None
+    assert len(seeded.scalars(select(Post)).all()) == 4  # nothing new, nothing duplicated
+    assert {p.external_id: p.sentiment for p in seeded.scalars(select(Post))} == {
+        "101": "positive",
+        "102": "negative",
+        "201": "neutral",
+        "202": "neutral",
+    }
+    rows = seeded.scalars(
+        select(Evidence)
+        .where(Evidence.key == "social.x_chatter", Evidence.project_id == umbra.id)
+        .order_by(Evidence.id.desc())
+    )
+    latest = next(iter(rows)).value_json
+    assert sorted(s["topic"] for s in latest["signals"]) == [
+        "product",
+        "scam_claim",
+        "upcoming_raise",
+    ]
+    assert latest["topics"] == {"product": 1, "scam_claim": 1, "upcoming_raise": 1}
+
+
+def test_no_key_means_no_calls(session, monkeypatch):
+    monkeypatch.delenv("XQUIK_API_KEY", raising=False)
+    get_settings.cache_clear()
+    http = FakeHttp()
+    assert ops.social(session, http=http) == []
+    assert http.calls == []
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    status = run(session, ["x"], ["umbra"], http=http, settings=Settings(xquik_api_key=None))
+    assert status["x"]["umbra"].startswith("skipped:no XQUIK_API_KEY")
+
+
+def test_triage_ignores_unknown_labels(seeded):
+    umbra = seeded.scalar(select(Project).where(Project.slug == "umbra"))
+    seeded.add(
+        Post(
+            source="x",
+            external_id="1",
+            project_id=umbra.id,
+            matched_by="project",
+            url="u",
+            text="hm",
+            posted_at=NOW,
+            author_handle="a",
+        )
+    )
+    seeded.commit()
+    bad = {
+        "topic": "moon",
+        "sentiment": "bullish",
+        "projects": [],
+        "tickers": [],
+        "signal": True,
+        "note": "",
+    }
+    assert triage_posts(seeded, lambda items: {items[0]["id"]: bad}, "m", 10) == 0
+
+
+def _post(session, pid, text, handle, mentions, signal=False, project_id=None, followers=1000):
+    session.add(
+        Post(
+            source="x",
+            external_id=str(pid),
+            project_id=project_id,
+            matched_by="feed:q",
+            url=f"https://x.com/{handle}/status/{pid}",
+            text=text,
+            posted_at=NOW - timedelta(hours=pid),
+            author_handle=handle,
+            author_followers=followers,
+            topic="upcoming_raise",
+            sentiment="neutral",
+            mentions=mentions,
+            signal=signal,
+        )
+    )
+
+
+def test_leads_need_two_accounts_or_a_signal_and_skip_tracked(seeded):
+    _post(seeded, 1, "$NEWCO raise next week", "a", {"projects": ["NewCo"], "tickers": ["NEWCO"]})
+    _post(seeded, 2, "$NEWCO looks good", "b", {"projects": [], "tickers": ["NEWCO"]})
+    _post(seeded, 3, "lonely mention", "c", {"projects": ["Solo"], "tickers": []})
+    _post(
+        seeded,
+        4,
+        "Quiet Labs raising on Star",
+        "d",
+        {"projects": ["Quiet Labs"], "tickers": []},
+        signal=True,
+    )
+    _post(seeded, 5, "$UMBRA again", "e", {"projects": [], "tickers": ["UMBRA"]})  # tracked
+    _post(seeded, 6, "$SOL pump", "f", {"projects": [], "tickers": ["SOL"]})
+    _post(seeded, 7, "$SOL pump", "g", {"projects": [], "tickers": ["SOL"]})
+    seeded.commit()
+    assert build_leads(seeded, NOW) == 2
+    leads = {lead.key: lead for lead in seeded.scalars(select(Lead))}
+    assert set(leads) == {"$NEWCO", "name:quiet labs"}
+    assert (leads["$NEWCO"].posts, leads["$NEWCO"].accounts, leads["$NEWCO"].names) == (
+        2,
+        2,
+        ["NewCo"],
+    )
+    assert leads["name:quiet labs"].signals == 1
+
+
+def test_alpha_accounts_are_followed_and_long_queries_keep_their_since_id(seeded):
+    from collectors.sources.x import alpha_accounts, scan_feeds
+
+    umbra = seeded.scalar(select(Project).where(Project.slug == "umbra"))
+    for i in (1, 2):
+        _post(seeded, i, "umbra", "kol", {}, project_id=umbra.id, followers=90000)
+    _post(seeded, 3, "umbra", "UmbraPrivacy", {}, project_id=umbra.id)  # the project itself
+    _post(seeded, 4, "umbra", "UmbraPrivacy", {}, project_id=umbra.id)
+    seeded.commit()
+    assert alpha_accounts(seeded, NOW) == ["kol"]
+    http, seen = xquik([], [tweet(301, "metadao is wild")])
+    scan_feeds(seeded, http, "k")
+    assert any(s["q"] == "from:kol" for s in seen)
+    seen.clear()
+    scan_feeds(seeded, http, "k")
+    assert all("sinceId" in s for s in seen if s["q"] == "metadao")
+
+
+def test_founders_posts_are_followed_and_their_account_recorded(seeded):
+    from collectors.models import Person, ProjectPerson
+    from collectors.sources.x import founder_handles, scan_feeds
+
+    umbra = seeded.scalar(select(Project).where(Project.slug == "umbra"))
+    founder = Person(display_name="Ada", x_handle="ada_builds")
+    seeded.add(founder)
+    seeded.flush()
+    seeded.add(
+        ProjectPerson(
+            project_id=umbra.id, person_id=founder.id, role="Founder", source_url="https://x"
+        )
+    )
+    seeded.commit()
+    assert "ada_builds" in founder_handles(seeded)
+
+    http, seen = xquik([], [])
+    scan_feeds(seeded, http, "k")
+    assert any("from:ada_builds" in s.get("q", "") for s in seen)
+
+    def handler(url, _):
+        if "/users/batch" in url:
+            return {
+                "users": [
+                    {
+                        "username": "ada_builds",
+                        "followers": 4321,
+                        "createdAt": "2019-05-01",
+                        "description": "ex-Phantom",
+                    }
+                ]
+            }
+        return {"tweets": []}
+
+    http.route("https://xquik.com/api/v1/x/", handler)
+    ops.social(seeded, http=http, classify=lambda items: {})
+    ev = seeded.scalar(select(Evidence).where(Evidence.key == "team.x_account:ada_builds"))
+    assert (
+        ev.kind == "claim" and ev.person_id == founder.id and ev.value_json["bio"] == "ex-Phantom"
+    )

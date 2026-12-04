@@ -45,7 +45,11 @@
   launch_date: 2025-10-10
   github_owner: umbra-defi
   repos: []
-  team: []
+  team:
+    - {display_name: "Krutarth Shah", role: "co-founder, CEO", x_handle: kru_tweets, source_url: https://app.blockworks.com/projects/umbra/disclosures}
+    - {display_name: "Calisto Abel", role: "co-founder, CTO", x_handle: typi_cal_, source_url: https://app.blockworks.com/projects/umbra/disclosures}
+    - {display_name: "Pranay Milind Bagde", role: "co-founder, CPO", source_url: https://app.blockworks.com/projects/umbra/disclosures}
+    - {display_name: "Abbas Shaikh", role: "COO", source_url: https://app.blockworks.com/projects/umbra/disclosures}
   notes: "Monthly budget raised from $100K to $150K in Oct 2026, which shortens the 17.6-month runway figure."
 
 - slug: avici
@@ -63,7 +67,9 @@
   github_owner: Avici-Labs
   repos: []
   team:
-    - {display_name: "Ram", role: founder, source_url: https://metadao.fi/}
+    - {display_name: "Sitaram Kakarlamudi", role: "co-founder, CEO", source_url: https://app.blockworks.com/projects/avici-money/disclosures}
+    - {display_name: "Abhishek Tiwari", role: "co-founder, COO", source_url: https://app.blockworks.com/projects/avici-money/disclosures}
+    - {display_name: "Varun Lohade", role: "co-founder, engineer", source_url: https://app.blockworks.com/projects/avici-money/disclosures}
   notes: "Exploit on 28 Aug 2026: 1,685 users lost $500,859 through a third-party (Rain) card contract; Avici said it would reimburse in full. Trading below the amount raised ($3.1M valuation vs $3.5M raised). Public GitHub quiet since July."
 
 - slug: omnipair
@@ -98,7 +104,8 @@
   launch_date: 2026-07-17
   repos: []
   team:
-    - {display_name: "Shrikant Bhalerao", role: founder, source_url: https://blockworks.com/token-transparency/filing/credible-finance}
+    - {display_name: "Shrikant Bhalerao", role: "founder, CEO", source_url: https://app.blockworks.com/projects/credible-finance/disclosures}
+    - {display_name: "Akshay Soam", role: "founder, CTO", source_url: https://app.blockworks.com/projects/credible-finance/disclosures}
   notes: "No public GitHub (closed-source B2B payments business)."
 
 - slug: p2p-protocol
@@ -114,7 +121,11 @@
   category: utility
   launch_date: 2026-04-01
   repos: []
-  team: []
+  team:
+    - {display_name: "Sheldon", role: "co-founder, CEO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures}
+    - {display_name: "Bytes", role: "co-founder, CTO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures}
+    - {display_name: "Gitchad", role: "co-CEO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures}
+    - {display_name: "Donkey", role: "COO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures}
   notes: "Only 564 holders despite a $6M raise. Product runs on Base; Solana deployment described as coming next (Pine Analytics). No public GitHub linked."
 
 - slug: solomon
@@ -130,7 +141,10 @@
   category: utility
   launch_date: 2025-11-18
   repos: []
-  team: []
+  team:
+    - {display_name: "Hamza Choudhry", role: "founder", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures}
+    - {display_name: "Joshua Richardson", role: "CTO", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures}
+    - {display_name: "Stephen Ptucha", role: "head of growth", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures}
   notes: "TVL is real but reported revenue is near zero. No public GitHub."
 
 - slug: loyal
@@ -148,7 +162,10 @@
   github_owner: loyal-labs
   repos: []
   team:
-    - {display_name: "Chris", role: founder, source_url: https://solana.com/fi/podcasts/lightspeed/episodes/agentic-finance-for-everyday-users-chris-2026-05-12}
+    - {display_name: "Chris Cherniakov", role: "co-founder", x_handle: candyflipline, source_url: https://app.blockworks.com/projects/loyal/disclosures}
+    - {display_name: "Rodion Aleksandrov", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures}
+    - {display_name: "Basil Tiselko", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures}
+    - {display_name: "Vasiliy Kondyrev", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures}
   notes: "Valuation ($1.4M) is below the $2.5M raised. Almost no trading: 24h volume ~$0 (Phantom); DexScreener lists no pool. TVL falling."
 
 - slug: jurassic-finance
@@ -164,7 +181,9 @@
   category: other
   launch_date: 2026-05-15
   repos: []
-  team: []
+  team:
+    - {display_name: "Aleksandar Pavlovic", role: "CEO", source_url: https://app.blockworks.com/projects/jurassic-finance/disclosures}
+    - {display_name: "Vukan Ljubojevic", role: "COO", source_url: https://app.blockworks.com/projects/jurassic-finance/disclosures}
   notes: "Real-world-asset business (dinosaur fossils), not a software product."
 
 - slug: play-playu3pk
@@ -197,7 +216,9 @@
   category: utility
   launch_date: 2026-07-04
   repos: []
-  team: []
+  team:
+    - {display_name: "Hunter Monk", role: "founder", source_url: https://app.blockworks.com/projects/laso-finance/disclosures}
+    - {display_name: "Daniel Kelly", role: "marketing and UX", source_url: https://app.blockworks.com/projects/laso-finance/disclosures}
   notes: "24h trading volume $78. Top 10 holders 93%."
 
 - slug: compute-4wtwlfkm
@@ -215,7 +236,7 @@
   repos:
     - {owner: anilyagiz, name: tdcc-exact-core, is_primary: true}
   team:
-    - {display_name: "Anil Yagiz", role: founder, source_url: https://star.fun/projects/compute-4wtwlfkm}
+    - {display_name: "Anil Yagiz", role: "founder", linkedin_url: https://www.linkedin.com/in/anilyagiz/, source_url: https://star.fun/projects/compute-4wtwlfkm}
   notes: "24h volume ($82K) exceeds liquidity ($74K): heavy speculative trading. Two wallets each held 20% of supply on Star's page (unlabelled). Repo appears to build on an existing open-source project; no pushes since mid-October."
 
 - slug: star-stargwr5
@@ -232,8 +253,8 @@
   launch_date: 2025-06-23
   repos: []
   team:
-    - {display_name: "Darryn", role: founder, source_url: https://star.fun/projects/star-stargwr5}
-    - {display_name: "Adam Bergeman", role: founder, x_handle: adamcreates_, source_url: https://solana.com/request-for-startups}
+    - {display_name: "Darryn", role: "founder", github_username: algopapi, source_url: https://star.fun/projects/star-stargwr5}
+    - {display_name: "Adam Bergeman", role: "founder", x_handle: adamcreates_, source_url: https://solana.com/request-for-startups}
   notes: "Platform token; valuation below the $451K raised."
 
 - slug: trace-trchfhqr
@@ -250,8 +271,8 @@
   launch_date: 2026-04-27
   repos: []
   team:
-    - {display_name: "Arhaan Keshwani", role: founder, source_url: https://star.fun/projects/trace-trchfhqr}
-    - {display_name: "Joey Zhang", role: founder, x_handle: joeysixfive, source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: "Arhaan Keshwani", role: "founder", x_handle: akeshwan1, linkedin_url: "https://www.linkedin.com/in/arhaan-keshwani/", source_url: https://star.fun/projects/trace-trchfhqr}
+    - {display_name: "Joey Zhang", role: "co-founder", x_handle: joeysixfive, linkedin_url: "https://www.linkedin.com/in/joeyzhangdev/", source_url: https://star.fun/projects/trace-trchfhqr}
   notes: "No market data found on DexScreener or Phantom."
 
 - slug: 1609sat
@@ -284,7 +305,11 @@
   category: other
   launch_date: 2026-10-11
   repos: []
-  team: []
+  team:
+    - {display_name: "Tim Williams", role: "CEO", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures}
+    - {display_name: "Jonathan Williams", role: "CFO", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures}
+    - {display_name: "Joseph Williams", role: "COO", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures}
+    - {display_name: "Jason Heron", role: "head of marketing", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures}
   notes: "24h trading volume $30. 233 holders."
 
 - slug: ordr
@@ -301,7 +326,11 @@
   launch_date: 2026-07-31
   github_owner: CHA0S-LABS
   repos: []
-  team: []
+  team:
+    - {display_name: "Vinaya Prasad R", role: "co-founder, CEO", x_handle: Vinayapr23, source_url: https://app.blockworks.com/projects/ordr/disclosures}
+    - {display_name: "Avhi Mazumder", role: "co-founder, CTO", x_handle: avhidotsol, source_url: https://app.blockworks.com/projects/ordr/disclosures}
+    - {display_name: "Manoj Dasari", role: "co-founder, CIO", x_handle: boomheadvt, source_url: https://app.blockworks.com/projects/ordr/disclosures}
+    - {display_name: "Arjun Cheviri", role: "co-founder, COO", x_handle: 4rjunc, source_url: https://app.blockworks.com/projects/ordr/disclosures}
   notes: "4 months of runway. Valuation below amount raised."
 
 - slug: mori-finance
@@ -317,5 +346,6 @@
   category: utility
   launch_date: 2026-11-13
   repos: []
-  team: []
+  team:
+    - {display_name: "Pavan Katepalli", role: "founder", source_url: https://solana.com/podcasts/ownership/episodes/ownership-podcast-s2-e05-pavan-mori-finance-e3s9044}
   notes: "Launched 3 weeks ago; runway not yet reported."

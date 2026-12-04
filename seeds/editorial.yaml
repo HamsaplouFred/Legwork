@@ -23,6 +23,22 @@ defillama:
   - project: loyal
     slug: loyal-earn
     source_url: https://defillama.com/protocol/loyal-earn
+  # Matched 2026-12-04 by DefiLlama's listed X handle and website, both equal to the seed's.
+  - project: omnipair
+    slug: omnipair
+    source_url: https://defillama.com/protocol/omnipair
+  - project: credible
+    slug: credible-finance
+    source_url: https://defillama.com/protocol/credible-finance
+  - project: umbra
+    slug: umbra-privacy-v2
+    source_url: https://defillama.com/protocol/umbra-privacy-v2
+  - project: umbra
+    slug: umbra-privacy-v1
+    source_url: https://defillama.com/protocol/umbra-privacy-v1
+  - project: p2p-protocol
+    slug: p2p.me
+    source_url: https://defillama.com/protocol/p2p.me
 
 # Company-reported treasury/budget figures (stored as CLAIMS).
 treasury_claims: []

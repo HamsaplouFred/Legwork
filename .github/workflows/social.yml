@@ -1,0 +1,31 @@
+name: social (X, every 3 hours)
+
+on:
+  schedule:
+    - cron: "37 */3 * * *" # every 3 hours, off the hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Every job that writes to the database shares this group, so runs never overlap.
+concurrency:
+  group: receipts-db
+  cancel-in-progress: false
+
+jobs:
+  social:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      XQUIK_API_KEY: ${{ secrets.XQUIK_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      HTTP_CACHE_TTL: "0"
+    steps:
+      - uses: actions/checkout@v4
+        if: env.DATABASE_URL != '' && env.XQUIK_API_KEY != ''  # skip quietly until the DATABASE_URL and XQUIK_API_KEY secrets are set
+      - uses: ./.github/actions/setup-collectors
+        if: env.DATABASE_URL != '' && env.XQUIK_API_KEY != ''  # skip quietly until the DATABASE_URL and XQUIK_API_KEY secrets are set
+      - run: python -m collectors.cli social
+        if: env.DATABASE_URL != '' && env.XQUIK_API_KEY != ''  # skip quietly until the DATABASE_URL and XQUIK_API_KEY secrets are set

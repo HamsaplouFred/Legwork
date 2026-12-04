@@ -47,6 +47,8 @@ EVIDENCE_CATEGORIES = (
     "treasury",
     "traction",
     "incident",
+    "press",
+    "social",
 )
 ACCOUNT_LABELS = ("pool", "treasury", "vesting", "multisig", "exchange")
 ALERT_TARGETS = ("project", "wallet", "launchpad")
@@ -135,6 +137,7 @@ class Person(Base):
     is_anonymous: Mapped[bool | None] = mapped_column(Boolean)
     github_username: Mapped[str | None] = mapped_column(String(128), index=True)
     x_handle: Mapped[str | None] = mapped_column(String(64), index=True)
+    linkedin_url: Mapped[str | None] = mapped_column(String(512))
     website_url: Mapped[str | None] = mapped_column(String(512))
 
 
@@ -253,6 +256,65 @@ class Summary(Base):
     model: Mapped[str] = mapped_column(String(128))
     evidence_hash: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(TS, default=utcnow)
+
+
+class Post(Base):
+    """A public social post (X today) that names a project, or that a feed search found.
+    project_id is None for feed posts that match no tracked project."""
+
+    __tablename__ = "posts"
+    __table_args__ = (UniqueConstraint("source", "external_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(16))
+    external_id: Mapped[str] = mapped_column(String(64))
+    project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id"), index=True)
+    matched_by: Mapped[str] = mapped_column(String(128))  # "project" or "feed:<query>"
+    url: Mapped[str] = mapped_column(String(512))
+    text: Mapped[str] = mapped_column(Text)
+    posted_at: Mapped[datetime] = mapped_column(TS, index=True)
+    author_handle: Mapped[str] = mapped_column(String(64))
+    author_name: Mapped[str | None] = mapped_column(String(256))
+    author_followers: Mapped[int | None] = mapped_column(Integer)
+    author_created_at: Mapped[datetime | None] = mapped_column(TS)
+    author_verified: Mapped[bool | None] = mapped_column(Boolean)
+    author_automated: Mapped[bool | None] = mapped_column(Boolean)
+    likes: Mapped[int | None] = mapped_column(Integer)
+    reposts: Mapped[int | None] = mapped_column(Integer)
+    replies: Mapped[int | None] = mapped_column(Integer)
+    quotes: Mapped[int | None] = mapped_column(Integer)
+    views: Mapped[int | None] = mapped_column(Integer)
+    sentiment: Mapped[str | None] = mapped_column(String(16))  # positive|negative|neutral|mixed
+    sentiment_model: Mapped[str | None] = mapped_column(String(64))
+    # AI triage (collectors/ai/triage.py): what the post is about, which projects it names, and
+    # whether it carries news an investor would want (a "signal"), with a one-line note
+    topic: Mapped[str | None] = mapped_column(String(24))
+    mentions: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    signal: Mapped[bool | None] = mapped_column(Boolean)
+    note: Mapped[str | None] = mapped_column(String(280))
+    # editor's check (collectors/review.py): {"verdict": "right"|"fixed", "was": {...}, "at": iso}
+    review: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    fetched_at: Mapped[datetime] = mapped_column(TS, default=utcnow)
+
+
+class Lead(Base):
+    """A project or ticker people keep posting about that we don't track yet (collectors/leads.py).
+    Rebuilt every social run from the last LEAD_WINDOW of triaged posts."""
+
+    __tablename__ = "leads"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(96), unique=True)
+    label: Mapped[str] = mapped_column(String(128))
+    names: Mapped[list[str]] = mapped_column(JSON)
+    tickers: Mapped[list[str]] = mapped_column(JSON)
+    posts: Mapped[int] = mapped_column(Integer)
+    accounts: Mapped[int] = mapped_column(Integer)
+    signals: Mapped[int] = mapped_column(Integer)
+    max_followers: Mapped[int | None] = mapped_column(Integer)
+    topics: Mapped[dict[str, int]] = mapped_column(JSON)
+    examples: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    first_seen: Mapped[datetime] = mapped_column(TS)
+    last_seen: Mapped[datetime] = mapped_column(TS)
+    updated_at: Mapped[datetime] = mapped_column(TS, default=utcnow)
 
 
 # --- users and B2B (minimal personal data) ---

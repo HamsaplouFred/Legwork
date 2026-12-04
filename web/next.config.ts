@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   // sql.js is bundled (Turbopack's externals don't resolve under the Bun runtime); its WebAssembly
   // file is loaded by absolute path from node_modules (lib/db.ts).
   poweredByHeader: false,
+  devIndicators: false,
   agentRules: false,
   experimental: { agentUpgrade: false },
   async headers() {

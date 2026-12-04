@@ -108,3 +108,25 @@ def test_unseeded_project_fails_alone(session, tmp_path):
     session.commit()
     assert results["not-seeded"] == -1
     assert sum(1 for v in results.values() if v > 0) == 17
+
+
+def test_star_pass_writes_no_placeholder_scores_or_safety_notes(seeded):
+    """A later pass without scores or a safety note must not hide the first pass's findings."""
+    run_backfill(seeded, EVIDENCE)
+    before = count(seeded, CoverageScore)
+    run_backfill(seeded, SEEDS / "evidence_2026-12-04_star.json")
+    seeded.commit()
+    assert count(seeded, CoverageScore) == before
+    notes = seeded.scalars(
+        select(Evidence).where(
+            Evidence.key == "token.authorities_note",
+            Evidence.collector.like("%2026-12-04%"),
+        )
+    ).all()
+    assert notes == []
+    holders = seeded.scalars(
+        select(Evidence).where(
+            Evidence.key == "market.holder_count", Evidence.collector.like("%2026-12-04%")
+        )
+    ).all()
+    assert len(holders) == 26

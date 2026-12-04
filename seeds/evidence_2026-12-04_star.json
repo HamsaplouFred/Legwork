@@ -1,0 +1,775 @@
+{
+ "generated": "2026-12-04",
+ "method": "Star launch pages (star.fun/projects/<slug>) read in a browser on 4 Dec 2026: RAISED, HOLDERS, FDV, TARGET and 24h Volume exactly as Star displays them. Traction is not inferred from money raised.",
+ "onchain_source": "none (launchpad display only)",
+ "not_completed": [
+  "Treasury balances and runway: Star shows a monthly allowance but no treasury balance.",
+  "Token authorities: left to the onchain collector."
+ ],
+ "screened_out": {},
+ "projects": [
+  {
+   "slug": "think-fghty8vr",
+   "name": "THINK.",
+   "ticker": "THINK",
+   "platform": "star",
+   "mint": "FGhtY8VRnPPkCnaRWJdnXWj5oe96NA3UpHDMJBNFstar",
+   "site": "https://think.basketball/",
+   "x": "think_bball",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/think-fghty8vr",
+    "holders": "https://star.fun/projects/think-fghty8vr",
+    "platform": "https://star.fun/projects/think-fghty8vr"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "adcode-4rhjfshj",
+   "name": "ADCode",
+   "ticker": "ADCODE",
+   "platform": "star",
+   "mint": "4rHJfSHjatjZP97dAugArhZgSxg4yxVkTBC2DMyw6QAk",
+   "site": "https://adcode.bluethenics.com",
+   "x": "Bluethenics",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/adcode-4rhjfshj",
+    "holders": "https://star.fun/projects/adcode-4rhjfshj",
+    "platform": "https://star.fun/projects/adcode-4rhjfshj"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "agroflow-7xqhfb5z",
+   "name": "Agroflow",
+   "ticker": "AGROFLOW",
+   "platform": "star",
+   "mint": "7xQhfb5zJ9dzEKgBdcUgsT9hHiWaAJenLqC7p2HKstar",
+   "site": "http://agroflow.es",
+   "x": "AgroFlow_es",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/agroflow-7xqhfb5z",
+    "holders": "https://star.fun/projects/agroflow-7xqhfb5z",
+    "platform": "https://star.fun/projects/agroflow-7xqhfb5z"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "auriela-glm4nrju",
+   "name": "Auriela",
+   "ticker": "AURIELA",
+   "platform": "star",
+   "mint": "GLM4nRjuC1WRdtAysUrB1bfownX2MCHAb49hanpcStar",
+   "site": "https://auriela.io",
+   "x": "aurielalabs",
+   "github": null,
+   "raised": 195.16,
+   "valuation": 83000.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 10,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026)."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/auriela-glm4nrju",
+    "holders": "https://star.fun/projects/auriela-glm4nrju",
+    "platform": "https://star.fun/projects/auriela-glm4nrju"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "compute-4wtwlfkm",
+   "name": "Decentralized Compute Company",
+   "ticker": "COMPUTE",
+   "platform": "star",
+   "mint": "4WtWLfKMMexVN5RkDAh88bs5rUx89GXuoDGnb7QVStar",
+   "site": "https://decentralizedcompute.company/",
+   "x": "computecompany",
+   "github": null,
+   "raised": null,
+   "valuation": 208400.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 17720.0,
+   "holders": 317,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [],
+   "sources": {
+    "market": "https://star.fun/projects/compute-4wtwlfkm",
+    "holders": "https://star.fun/projects/compute-4wtwlfkm",
+    "platform": "https://star.fun/projects/compute-4wtwlfkm"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "compute-ekqix4ur",
+   "name": "The Compute Company",
+   "ticker": "COMPUTE",
+   "platform": "star",
+   "mint": "Ekqix4Urf9AqBfT2taPzVkKACcDsbQurKBC9PDP9star",
+   "site": "https://compute.company",
+   "x": "",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/compute-ekqix4ur",
+    "holders": "https://star.fun/projects/compute-ekqix4ur",
+    "platform": "https://star.fun/projects/compute-ekqix4ur"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "cripto-dlj1kczu",
+   "name": "Criptomonedas.do",
+   "ticker": "CRIPTO",
+   "platform": "star",
+   "mint": "DLJ1KCZU7VwL3pfgPb15pZypJjhS2necfvK3ihoQStar",
+   "site": "https://criptomonedas.do",
+   "x": "CriptomonedasDO",
+   "github": null,
+   "raised": 161.84,
+   "valuation": 82900.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 4,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $161.84 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/cripto-dlj1kczu",
+    "holders": "https://star.fun/projects/cripto-dlj1kczu",
+    "platform": "https://star.fun/projects/cripto-dlj1kczu"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "ega-d1xjfcv9",
+   "name": "EGA (Elite Gold Academy)",
+   "ticker": "EGA",
+   "platform": "star",
+   "mint": "D1XjFcV9wVFA4oBd6HbNm7aYgsVD5ZCSJSP4s67kX22U",
+   "site": "https://www.elitegoldacademy.com/",
+   "x": "",
+   "github": null,
+   "raised": 0.11,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 3,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0.11 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/ega-d1xjfcv9",
+    "holders": "https://star.fun/projects/ega-d1xjfcv9",
+    "platform": "https://star.fun/projects/ega-d1xjfcv9"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "full-5nzappfx",
+   "name": "Pullfun (FULL)",
+   "ticker": "FULL",
+   "platform": "star",
+   "mint": "5NzaPPFX6WEAz5TTc5dTzdTZmTggRZyR7W7dufgZStar",
+   "site": "https://full.com",
+   "x": "",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 25000.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026)."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/full-5nzappfx",
+    "holders": "https://star.fun/projects/full-5nzappfx",
+    "platform": "https://star.fun/projects/full-5nzappfx"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "haga-86hmzbe4",
+   "name": "Haga",
+   "ticker": "HAGA",
+   "platform": "star",
+   "mint": "86hmZBe43vU249U3mxVtxTtAoHvDVdv7KCx1dprVstar",
+   "site": "https://haga.mushoodhanif.com",
+   "x": "mohdmushood",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/haga-86hmzbe4",
+    "holders": "https://star.fun/projects/haga-86hmzbe4",
+    "platform": "https://star.fun/projects/haga-86hmzbe4"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "nahla-7nu18kic",
+   "name": "Nahla.chat",
+   "ticker": "NAHLA",
+   "platform": "star",
+   "mint": "7nu18KicDnB5ujiqX4dqCprNSrzF5eyBkRsSTJjrtbMA",
+   "site": "https://nahla.chat",
+   "x": "nahla_chat",
+   "github": null,
+   "raised": 12.15,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 2,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026)."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/nahla-7nu18kic",
+    "holders": "https://star.fun/projects/nahla-7nu18kic",
+    "platform": "https://star.fun/projects/nahla-7nu18kic"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "play-playu3pk",
+   "name": "DualMint",
+   "ticker": "PLAY",
+   "platform": "star",
+   "mint": "PLaYu3PKhGqtmvuwp7GuyTY1PG6JkwgE7R45Zqystar",
+   "site": "https://www.dualmint.com/",
+   "x": "DualMintRWA",
+   "github": null,
+   "raised": 227500.0,
+   "valuation": 197700.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 298,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [],
+   "sources": {
+    "market": "https://star.fun/projects/play-playu3pk",
+    "holders": "https://star.fun/projects/play-playu3pk",
+    "platform": "https://star.fun/projects/play-playu3pk"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "pullfun-6sbz2bs8",
+   "name": "Pullfun",
+   "ticker": "PULLFUN",
+   "platform": "star",
+   "mint": "6sbz2Bs8d89k9v8gZn4KCjs38vb4mrZzAVcHs8TWstar",
+   "site": "https://pull.fun/en",
+   "x": "",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 25000.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $35K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/pullfun-6sbz2bs8",
+    "holders": "https://star.fun/projects/pullfun-6sbz2bs8",
+    "platform": "https://star.fun/projects/pullfun-6sbz2bs8"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "pullfun-adnohmyi",
+   "name": "Pullfun (first launch)",
+   "ticker": "PULLFUN",
+   "platform": "star",
+   "mint": "AdNohMYiWUYciSDfU4AUMfW76pEDCmn3WUXLdUsAstar",
+   "site": "https://pull.fun/en",
+   "x": "",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/pullfun-adnohmyi",
+    "holders": "https://star.fun/projects/pullfun-adnohmyi",
+    "platform": "https://star.fun/projects/pullfun-adnohmyi"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "qyp-973rvpko",
+   "name": "QYP",
+   "ticker": "QYP",
+   "platform": "star",
+   "mint": "973rvpKoc7jcun7HHGejiu69k7zNus4m1QVkcLTkf55s",
+   "site": "https://quantumyieldpartners.com/",
+   "x": "",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 2,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/qyp-973rvpko",
+    "holders": "https://star.fun/projects/qyp-973rvpko",
+    "platform": "https://star.fun/projects/qyp-973rvpko"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "seed-3n5qxgyf",
+   "name": "OpenSeed",
+   "ticker": "SEED",
+   "platform": "star",
+   "mint": "3n5qxGyfAyAECVgGxhBA1Me5Q7hfp7CCttpRUtUzStar",
+   "site": "https://getopenseed.app",
+   "x": "getopenseed",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 2,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/seed-3n5qxgyf",
+    "holders": "https://star.fun/projects/seed-3n5qxgyf",
+    "platform": "https://star.fun/projects/seed-3n5qxgyf"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "skiller-8dmtw3tu",
+   "name": "Skiller AI",
+   "ticker": "SKILLER",
+   "platform": "star",
+   "mint": "8dmtW3TuYTfRyfvdGvA2rakLs2Vdf4ofxhRBCPu5Star",
+   "site": "https://www.tiktok.com/@yrshfooty",
+   "x": "",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/skiller-8dmtw3tu",
+    "holders": "https://star.fun/projects/skiller-8dmtw3tu",
+    "platform": "https://star.fun/projects/skiller-8dmtw3tu"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "skillspk-g9uu9p3r",
+   "name": "Skills.Poker",
+   "ticker": "SKILLSPK",
+   "platform": "star",
+   "mint": "G9uu9P3rfEFWAz9P4S8EcK5Y82n91BDDi9Zc7smQKSXY",
+   "site": "https://skillspoker.com",
+   "x": "skillspoker",
+   "github": null,
+   "raised": 232.96,
+   "valuation": 83100.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 25,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026)."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/skillspk-g9uu9p3r",
+    "holders": "https://star.fun/projects/skillspk-g9uu9p3r",
+    "platform": "https://star.fun/projects/skillspk-g9uu9p3r"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "spine-7ccb6ueg",
+   "name": "Spine",
+   "ticker": "SPINE",
+   "platform": "star",
+   "mint": "7cCB6UeGhskpKGSyiUkKZ2Hm3ibEjhcKo27iRcdtstar",
+   "site": "https://thealxlabs.poke.site",
+   "x": "thealxlabs",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/spine-7ccb6ueg",
+    "holders": "https://star.fun/projects/spine-7ccb6ueg",
+    "platform": "https://star.fun/projects/spine-7ccb6ueg"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "star-stargwr5",
+   "name": "Star",
+   "ticker": "STAR",
+   "platform": "star",
+   "mint": "StargWr5r6r8gZSjmEKGZ1dmvKWkj79r2z1xqjFstar",
+   "site": "https://star.fun",
+   "x": "stardotfun",
+   "github": null,
+   "raised": 451000.0,
+   "valuation": 373100.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 1160.0,
+   "holders": 847,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [],
+   "sources": {
+    "market": "https://star.fun/projects/star-stargwr5",
+    "holders": "https://star.fun/projects/star-stargwr5",
+    "platform": "https://star.fun/projects/star-stargwr5"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "trace-trchfhqr",
+   "name": "trace",
+   "ticker": "TRACE",
+   "platform": "star",
+   "mint": "TrcHfHQrfCczwT1qJGXNwuh9DYQGpB23zB8XBQ5Star",
+   "site": "https://remindmetrace.com/",
+   "x": "remindmetrace",
+   "github": null,
+   "raised": 15000.0,
+   "valuation": 4000.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 76,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [],
+   "sources": {
+    "market": "https://star.fun/projects/trace-trchfhqr",
+    "holders": "https://star.fun/projects/trace-trchfhqr",
+    "platform": "https://star.fun/projects/trace-trchfhqr"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "ttcs-3agcyx63",
+   "name": "Tetrac.xyz",
+   "ticker": "TTCS",
+   "platform": "star",
+   "mint": "3AgCYX63KY3u7VeTbQpDk7poxKb1KAPvXRbLMxRhz5HU",
+   "site": "https://tetrac.xyz",
+   "x": "tetrac_xyz",
+   "github": null,
+   "raised": 0.44,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 3,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026)."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/ttcs-3agcyx63",
+    "holders": "https://star.fun/projects/ttcs-3agcyx63",
+    "platform": "https://star.fun/projects/ttcs-3agcyx63"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "ultraner-c9wu1psm",
+   "name": "Ultraner",
+   "ticker": "ULTRANER",
+   "platform": "star",
+   "mint": "C9WU1psmnFyxUufhSxpSP3Sz7SCY2Pop1s4WRt6iStar",
+   "site": "https://ultraner.com",
+   "x": "Ultranerpayment",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 2,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/ultraner-c9wu1psm",
+    "holders": "https://star.fun/projects/ultraner-c9wu1psm",
+    "platform": "https://star.fun/projects/ultraner-c9wu1psm"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "vlo-7bfspc7h",
+   "name": "Vello Agents",
+   "ticker": "VLO",
+   "platform": "star",
+   "mint": "7bFSPC7HXV9wxikGRphE55kHTiGnX8bmMiZDeYUnuwN3",
+   "site": "https://velloagents.com",
+   "x": "velloagents",
+   "github": null,
+   "raised": 75.6,
+   "valuation": 82700.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 85,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $75.6 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/vlo-7bfspc7h",
+    "holders": "https://star.fun/projects/vlo-7bfspc7h",
+    "platform": "https://star.fun/projects/vlo-7bfspc7h"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "weez-3q2o9h2w",
+   "name": "Wee Labs",
+   "ticker": "WEEZ",
+   "platform": "star",
+   "mint": "3Q2o9h2wMpgAG21VSoDBWeveTyrh9oncfh78jW3astar",
+   "site": "https://weelabs.io",
+   "x": "WeeLabsHQ",
+   "github": null,
+   "raised": 0.0,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 1,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $0 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/weez-3q2o9h2w",
+    "holders": "https://star.fun/projects/weez-3q2o9h2w",
+    "platform": "https://star.fun/projects/weez-3q2o9h2w"
+   },
+   "checked": "2026-12-04"
+  },
+  {
+   "slug": "xa-mwibtvvm",
+   "name": "Xcursions",
+   "ticker": "XA",
+   "platform": "star",
+   "mint": "MWibtVvMXrY5HCaM5a6LPuHQHtDCGEPtiLYpcULstar",
+   "site": "http://www.xcursions.ng",
+   "x": "xcursionsdotng",
+   "github": null,
+   "raised": 9.9,
+   "valuation": 82500.0,
+   "runway_mo": null,
+   "liq": null,
+   "vol24": 0.0,
+   "holders": 2,
+   "holders_asof": "2026-12-04",
+   "traction": "",
+   "traction_src": [],
+   "team": "See seed team.",
+   "flags": [
+    "Trading is switched off on Star for this launch (4 Dec 2026).",
+    "Raised $9.9 of a $115K target."
+   ],
+   "sources": {
+    "market": "https://star.fun/projects/xa-mwibtvvm",
+    "holders": "https://star.fun/projects/xa-mwibtvvm",
+    "platform": "https://star.fun/projects/xa-mwibtvvm"
+   },
+   "checked": "2026-12-04"
+  }
+ ]
+}

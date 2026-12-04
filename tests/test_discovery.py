@@ -1,0 +1,94 @@
+"""Discovery: new MetaDAO and Star tokens become hidden 'discovered' projects, offline."""
+
+import base64
+
+from sqlalchemy import select
+
+from collectors.discovery import STAR_LAUNCHER, discover, metadata_address, parse_metadata
+from collectors.models import Evidence, Project
+from collectors.seed import load_seeds
+from tests.conftest import SEEDS
+from tests.fakes import FakeHttp
+
+NEW_META = "NewMetaMint1111111111111111111111111111meta"
+NEW_STAR = "7zHBz4BEUyZ3PYkCdS44j6kZ9fShbZxf3wzpX1tuRkKp"
+URI = "https://gateway.example.com/light.json"
+
+
+def _metadata_account(name: str, symbol: str, uri: str) -> str:
+    def s(x: str) -> bytes:
+        return len(x).to_bytes(4, "little") + x.encode()
+
+    return base64.b64encode(b"\x04" + b"\x00" * 64 + s(name) + s(symbol) + s(uri)).decode()
+
+
+def test_metadata_address_matches_chain():
+    # checked against mainnet on 4 Dec 2026
+    assert metadata_address(NEW_STAR) == "EJ8xWXMrx64AuhhkNVBimfvC6dDXsn1Uwptgn2UaoDoT"
+    raw = base64.b64decode(_metadata_account("Light Group", "LIGHT", URI))
+    assert parse_metadata(raw) == {"name": "Light Group", "symbol": "LIGHT", "uri": URI}
+
+
+def _http(known_meta_mint: str) -> FakeHttp:
+    http = FakeHttp()
+
+    def pool(mint):
+        return {
+            "attributes": {"address": "Pool" + mint[:4]},
+            "relationships": {"base_token": {"data": {"id": f"solana_{mint}"}}},
+        }
+
+    http.route(
+        "https://api.geckoterminal.com/",
+        lambda url, _: {"data": [pool(known_meta_mint), pool(NEW_META)]},
+    )
+
+    def rpc(url, body):
+        method, params = body["method"], body["params"]
+        if method == "getSignaturesForAddress":
+            assert params[0] == STAR_LAUNCHER
+            return {"result": [{"signature": "sig1", "err": None}]}
+        if method == "getTransaction":
+            ix = {"parsed": {"type": "initializeMint2", "info": {"mint": NEW_STAR}}}
+            return {"result": {"meta": {"innerInstructions": [{"instructions": [ix]}]}}}
+        if params[0] == metadata_address(NEW_STAR):
+            data = _metadata_account("Light Group", "LIGHT", URI)
+            return {"result": {"value": {"data": [data, "base64"]}}}
+        return {"result": {"value": None}}
+
+    http.route("https://api.mainnet-beta.solana.com", rpc)
+    http.add_get(
+        URI,
+        200,
+        {
+            "description": "A studio",
+            "website": "https://light.example.com",
+            "twitter": "https://x.com/lightgroup",
+        },
+    )
+    return http
+
+
+def test_discover_adds_hidden_projects_once(session):
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    session.commit()
+    known = session.scalar(select(Project.mint_address).where(Project.slug == "umbra"))
+    http = _http(known)
+    new, failed = discover(session, http=http)
+    assert failed == []
+    assert sorted(new) == ["light-7zhbz4be", "new-newmetam"]
+    light = session.scalar(select(Project).where(Project.slug == "light-7zhbz4be"))
+    assert (light.status, light.name, light.ticker) == ("discovered", "Light Group", "LIGHT")
+    assert (light.website_url, light.x_handle) == ("https://light.example.com", "lightgroup")
+    row = session.scalar(select(Evidence).where(Evidence.project_id == light.id))
+    assert (row.key, row.source_url) == ("token.discovered", "https://explorer.solana.com/tx/sig1")
+    assert discover(session, http=http) == ([], [])  # nothing new the second time
+
+
+def test_one_source_down_does_not_stop_the_other(session):
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    session.commit()
+    http = _http("x")
+    http.route("https://api.geckoterminal.com/", lambda url, _: "not json {")
+    new, failed = discover(session, http=http)
+    assert new == ["light-7zhbz4be"] and failed[0].startswith("metadao:")

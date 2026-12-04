@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Archivo, Chivo, Chivo_Mono } from "next/font/google";
 import Link from "next/link";
 import { NavLinks } from "@/components/NavLinks";
 import "./globals.css";
 
-const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument-sans", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument-serif", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", display: "swap" });
+const sans = Chivo({ subsets: ["latin"], variable: "--font-chivo", display: "swap" });
+const mono = Chivo_Mono({ subsets: ["latin"], variable: "--font-chivo-mono", display: "swap" });
+const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
 
@@ -15,58 +15,72 @@ export const metadata: Metadata = {
   title: { default: "UpNComing: evidence for onchain startup raises", template: "%s · UpNComing" },
   description:
     "Find onchain startup raises on Solana and check the evidence behind them: team, code, product, token and treasury, with a source for every fact.",
-  openGraph: { siteName: "UpNComing", type: "website" },
-  twitter: { card: "summary" },
+  openGraph: { siteName: "UpNComing", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 750, alt: "A tunnel of 40 Solana startup sites around a gold core" }] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#070a1f",
+  themeColor: "#e6e3dc",
 };
 
+// Five places in the header; the reference pages (coverage, methodology, about) live in the footer.
 const NAV = [
-  { href: "/", label: "Discover" },
+  { href: "/discover", label: "Discover" },
   { href: "/market", label: "Overview" },
   { href: "/changes", label: "What changed" },
-  { href: "/coverage", label: "Coverage" },
+  { href: "/radar", label: "Radar" },
   { href: "/compare", label: "Compare" },
   { href: "/wallet", label: "Check my bag" },
-  { href: "/methodology", label: "Methodology" },
-  { href: "/about", label: "About" },
 ];
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "UpNComing", url: SITE_URL },
+    { "@type": "Organization", name: "UpNComing", url: SITE_URL, logo: `${SITE_URL}/icon.svg` },
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable}`}>
       <body className="min-h-screen">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-surface focus:p-2">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+        <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <header className="border-b border-border">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-10 gap-y-2 px-4 py-4">
-            <Link href="/" className="font-serif text-2xl text-text no-underline">
-              UpNComing
+        <header className="site-header">
+          <div className="site-frame site-header-row">
+            <Link href="/" className="wordmark no-underline" aria-label="UpNComing, back to the tunnel">
+              <span className="wordmark-text">UpNComing</span>
+              <span aria-hidden className="wordmark-star">✦</span>
             </Link>
             <nav aria-label="Main">
               <NavLinks items={NAV} />
             </nav>
           </div>
         </header>
-        <main id="main" className="mx-auto max-w-6xl px-4 py-6">
+        <main id="main" className="site-frame py-10">
           {children}
         </main>
-        <footer className="mt-12 border-t border-border">
-          <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-sm text-muted">
-            <p>
-              <strong className="text-text">Not financial advice.</strong> UpNComing shows what can be verified about a
-              project and where it came from. It never says what to buy or sell. Do your own research.
-            </p>
-            <p>
-              Projects and launchpads cannot pay for coverage, rankings or wording.{" "}
-              <Link href="/about">How we stay independent</Link> · <Link href="/corrections">Request a correction</Link> ·{" "}
-              <Link href="/methodology">Methodology</Link>
-            </p>
+        <footer className="site-footer dark">
+          <div className="site-frame">
+            <div className="footer-grid">
+              <p className="max-w-md">
+                <strong className="font-medium text-text">Not financial advice.</strong> We show what can be checked and where it
+                came from. Nobody can pay for coverage or wording.
+              </p>
+              <ul className="footer-links">
+                <li><Link href="/coverage" className="nav-link">Coverage</Link></li>
+                <li><Link href="/methodology" className="nav-link">Methodology</Link></li>
+                <li><Link href="/about" className="nav-link">About</Link></li>
+                <li><Link href="/corrections" className="nav-link">Corrections</Link></li>
+              </ul>
+            </div>
+            <p aria-hidden className="footer-mark">UpNComing</p>
+            <p className="pb-8 text-xs text-muted">Figure silhouette by Madeleine Price Ball, CC0, via Wikimedia Commons.</p>
           </div>
         </footer>
       </body>

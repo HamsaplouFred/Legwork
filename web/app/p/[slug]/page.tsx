@@ -6,6 +6,12 @@ import { Card, CoverageBars, FlagCounts, FlagList, Source, Unknown } from "@/com
 import { WatchButton } from "@/components/WatchButton";
 import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail, type SummarySentence } from "@/lib/data";
 import { ago, count, date, host, shortAddress, usd } from "@/lib/format";
+import { TOPIC_LABEL } from "@/lib/radar";
+import sites from "@/public/shots/sites.json";
+import shots from "@/public/tiles/manifest.json";
+
+const HAS_SHOT = new Set<string>(shots);
+const HI_RES = new Set<string>(sites.map((s) => s.slug));
 
 export const revalidate = 300;
 
@@ -26,7 +32,12 @@ export async function generateMetadata(props: PageProps<"/p/[slug]">): Promise<M
     title: `${p.name}${ticker} evidence`,
     description,
     alternates: { canonical: `/p/${p.slug}` },
-    openGraph: { title: `${p.name}${ticker} evidence`, description, type: "article" },
+    openGraph: {
+      title: `${p.name}${ticker} evidence`,
+      description,
+      type: "article",
+      images: HAS_SHOT.has(p.slug) ? [{ url: `/tiles/${p.slug}.jpg`, width: 960, height: 600, alt: `${p.name} website` }] : undefined,
+    },
   };
 }
 
@@ -38,7 +49,7 @@ function Cites({ ids }: { ids: number[] }) {
   return (
     <>
       {ids.map((id) => (
-        <a key={id} href={`#ev-${id}`} className="ml-1 rounded bg-surface-2 px-1 text-xs no-underline" aria-label={`${id} (evidence)`}>
+        <a key={id} href={`#ev-${id}`} className="cite" aria-label={`${id} (evidence)`}>
           {id}
         </a>
       ))}
@@ -103,54 +114,96 @@ function Header({ p, now }: { p: ProjectDetail; now: Date }) {
   ].filter(Boolean) as { href: string; label: string }[];
   const lastChecked = p.evidence.map((e) => e.lastCheckedAt ?? "").sort().at(-1);
   return (
-    <header className="space-y-2">
-      <p className="text-sm text-muted">
-        <Link href="/">Discover</Link> / {p.launchpad.name}
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="page-title">
-          {p.name} {p.ticker && <span className="text-muted">${p.ticker}</span>}
-        </h1>
-        <WatchButton slug={p.slug} name={p.name} withLabel />
-        <button type="button" disabled className="min-h-8 rounded-md border border-border px-2 text-sm text-muted" title="Telegram alerts arrive in a later release">
-          Get alerts (soon)
-        </button>
+    <header className="project-hero">
+      <div>
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <Link href="/discover" className="go">
+            <span>Discover</span>
+          </Link>
+          <span aria-hidden>/</span> {p.launchpad.name}
+        </p>
+        <h1 className="page-title project-title mt-5">{p.name}</h1>
+        {p.ticker && <p className="mt-3 font-mono text-lg text-accent">${p.ticker}</p>}
+        <p className="mt-5 text-muted">
+          {p.category === "utility" ? "Utility" : "Other"} · launched {date(p.launchDate)} · checked {ago(lastChecked, now)}
+        </p>
+        <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          {links.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} target="_blank" rel="noopener noreferrer nofollow" className="go">
+                <span>{l.label}</span>
+              </a>
+            </li>
+          ))}
+          {p.mint && (
+            <li>
+              Mint{" "}
+              <a href={`https://explorer.solana.com/address/${p.mint}`} target="_blank" rel="noopener noreferrer nofollow" className="go font-mono" title={p.mint}>
+                <span>{shortAddress(p.mint)}</span>
+              </a>
+            </li>
+          )}
+        </ul>
+        <div className="mt-8">
+          <WatchButton slug={p.slug} name={p.name} withLabel />
+        </div>
       </div>
-      <p className="text-sm text-muted">
-        {p.category === "utility" ? "Utility" : "Other"} · launched {date(p.launchDate)} · evidence checked {ago(lastChecked, now)}
-      </p>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {links.map((l) => (
-          <li key={l.href}>
-            <a href={l.href} target="_blank" rel="noopener noreferrer nofollow">
-              {l.label}
-            </a>
-          </li>
-        ))}
-        {p.mint && (
-          <li>
-            Mint{" "}
-            <a href={`https://explorer.solana.com/address/${p.mint}`} target="_blank" rel="noopener noreferrer nofollow" className="font-mono" title={p.mint}>
-              {shortAddress(p.mint)}
-            </a>
-          </li>
-        )}
-      </ul>
     </header>
   );
 }
 
+/** Four facts first, so the page can be read in five seconds. Unknown stays Unknown, never 0. */
+function Glance({ p, red, green, unknown }: { p: ProjectDetail; red: number; green: number; unknown: number }) {
+  const { liq, noPool } = liquidityOf(p.latest);
+  const runway = runwayOf(p.latest);
+  const facts: { label: string; value: React.ReactNode; sub?: string }[] = [
+    { label: "Raised", value: p.raised !== null ? usd(p.raised, { compact: true }) : <Unknown /> },
+    { label: "Liquidity", value: noPool ? "No pool" : liq.value !== null ? usd(liq.value, { compact: true }) : <Unknown /> },
+    {
+      label: "Runway",
+      value: runway.value !== null ? `${runway.value} mo` : <Unknown />,
+      sub: runway.value !== null && runway.companyReported ? "company-reported" : undefined,
+    },
+    {
+      label: "Flags",
+      value: (
+        <span className="stat-flags">
+          <span className="text-red">✕ {red}</span> <span className="text-green">✓ {green}</span> <span className="text-grey">? {unknown}</span>
+        </span>
+      ),
+      sub: `${red} red, ${green} green, ${unknown} unknown`,
+    },
+  ];
+  return (
+    <dl className="project-glance">
+      {facts.map((f) => (
+        <div key={f.label} className="border-t border-line-strong pt-4">
+          <dt className="text-sm text-muted">{f.label}</dt>
+          <dd className="stat-figure tabular mt-3">{f.value}</dd>
+          {f.sub && <dd className="mt-1 text-sm text-muted">{f.sub}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const SECTIONS = [
+  ["coverage", "Coverage"],
+  ["flags", "Flags"],
+  ["team", "Team"],
+  ["build", "Build"],
+  ["product", "Product"],
+  ["social", "Social"],
+  ["token", "Token"],
+  ["treasury", "Treasury"],
+  ["evidence", "Evidence"],
+] as const;
+
 function SummarySection({ p }: { p: ProjectDetail }) {
-  if (!p.summary) {
-    return (
-      <Card title="AI evidence summary" id="summary">
-        <p className="text-sm text-muted">Not generated yet. Everything below is the underlying evidence.</p>
-      </Card>
-    );
-  }
+  if (!p.summary) return null;
   const b = p.summary.body;
   return (
-    <Card title="AI evidence summary" id="summary" aside={<span className="text-xs text-muted">{p.summary.model} · {date(p.summary.createdAt)}</span>}>
+    <Card title="Summary" id="summary" aside={<span className="text-xs text-muted">{p.summary.model} · {date(p.summary.createdAt)}</span>}>
       <div className="space-y-3">
         <Sentences items={b.overview} />
         <div className="grid gap-4 md:grid-cols-2">
@@ -185,6 +238,14 @@ function SummarySection({ p }: { p: ProjectDetail }) {
   );
 }
 
+function personLinks(m: ProjectDetail["people"][number]): { label: string; href: string; title: string }[] {
+  return [
+    m.xHandle && { label: "X", href: `https://x.com/${m.xHandle}`, title: `@${m.xHandle} on X` },
+    m.linkedin && { label: "LinkedIn", href: m.linkedin, title: `${m.name} on LinkedIn` },
+    m.github && { label: "GitHub", href: `https://github.com/${m.github}`, title: `${m.github} on GitHub` },
+  ].filter((l): l is { label: string; href: string; title: string } => Boolean(l));
+}
+
 function Team({ p, now }: { p: ProjectDetail; now: Date }) {
   const accounts = new Map(
     [...p.latest.values()].filter((i) => i.key.startsWith("team.github_account:")).map((i) => [String(i.value.login ?? "").toLowerCase(), i]),
@@ -202,11 +263,11 @@ function Team({ p, now }: { p: ProjectDetail; now: Date }) {
               <li key={m.name}>
                 <span className="font-medium">{m.name}</span> <span className="text-muted">({m.role})</span>
                 <Source url={m.sourceUrl} />
-                {m.xHandle && (
-                  <a href={`https://x.com/${m.xHandle}`} className="ml-2" target="_blank" rel="noopener noreferrer nofollow">
-                    @{m.xHandle}
+                {personLinks(m).map((l) => (
+                  <a key={l.label} href={l.href} className="ml-3 text-xs" target="_blank" rel="noopener noreferrer nofollow" title={l.title}>
+                    {l.label}
                   </a>
-                )}
+                ))}
                 {acct && (
                   <p className="text-xs text-muted">
                     GitHub {String(acct.value.login)} since {date(String(acct.value.created_at ?? ""))}
@@ -219,7 +280,7 @@ function Team({ p, now }: { p: ProjectDetail; now: Date }) {
           })}
         </ul>
       )}
-      <p className="mt-2 text-xs text-muted">Only public, role-related links that the project or launchpad published. We never try to identify pseudonymous founders.</p>
+      <p className="mt-4 text-xs text-muted">Only links the project or launchpad published. We never try to identify pseudonymous founders.</p>
     </Card>
   );
 }
@@ -286,9 +347,17 @@ function Product({ p, now }: { p: ProjectDetail; now: Date }) {
   const apps = [...p.latest.values()].filter((i) => i.key.startsWith("traction.app_store:"));
   const tvl = [...p.latest.values()].filter((i) => i.key.startsWith("traction.defillama_tvl:"));
   const traction = p.latest.get("traction.summary");
+  const domain = p.latest.get("product.domain");
   return (
-    <Card title="Product and traction" id="product">
+    <Card title="Product" id="product">
       <dl>
+        {domain && (
+          <Fact label="Domain registered">
+            <Ev item={domain} now={now}>
+              {domain.value.rdap_lookup === "failed" ? <Unknown>Lookup failed</Unknown> : `${String(domain.value.domain)}, ${date(String(domain.value.registered ?? "") || null)}`}
+            </Ev>
+          </Fact>
+        )}
         {sites.map((s) => (
           <Fact key={s.key} label={s.key.split(":")[1] === "website" ? "Website" : s.key.split(":")[1] ?? "Site"}>
             <Ev item={s} now={now}>
@@ -324,6 +393,83 @@ function Product({ p, now }: { p: ProjectDetail; now: Date }) {
   );
 }
 
+const SENTIMENT: [string, string][] = [["positive", "+ positive"], ["negative", "− negative"], ["mixed", "± mixed"], ["neutral", "• neutral"]];
+
+function Social({ p, now }: { p: ProjectDetail; now: Date }) {
+  const profile = p.latest.get("social.x_profile");
+  const chatter = p.latest.get("social.x_chatter");
+  const press = [...p.latest.values()].filter((i) => i.key.startsWith("press.mention:"));
+  const c = chatter?.value as
+    | { posts: number; accounts: number; engagement: number; views: number; from_new_accounts: number; from_automated_accounts: number; window_days: number;
+        sentiment: Record<string, number>; sentiment_labelled: number; top_posts: { url: string; author: string; followers: number | null; text: string }[];
+        topics?: Record<string, number>; signals?: { url: string; author: string; followers: number | null; topic: string; note: string; posted_at: string }[] }
+    | undefined;
+  return (
+    <Card title="Social" id="social">
+      <dl>
+        <Fact label="X account">
+          <Ev item={profile} now={now}>
+            {profile && `@${String(profile.value.handle)}: ${count(Number(profile.value.followers))} followers, joined ${date(String(profile.value.created_at ?? ""))}`}
+          </Ev>
+        </Fact>
+        <Fact label={`Posts about it on X, last ${c?.window_days ?? 7} days`}>
+          <Ev item={chatter} now={now}>{c && `${count(c.posts)} posts from ${count(c.accounts)} accounts, ${count(c.engagement)} likes, reposts and replies`}</Ev>
+        </Fact>
+        {c && c.posts > 0 && (
+          <>
+            <Fact label="From accounts under 90 days old">{`${count(c.from_new_accounts)} of ${count(c.posts)} posts`}</Fact>
+            <Fact label="From accounts X marks as automated">{`${count(c.from_automated_accounts)} of ${count(c.posts)} posts`}</Fact>
+            <Fact label="What they say">
+              {c.sentiment_labelled === 0 ? <Unknown>Not labelled yet</Unknown> : `${SENTIMENT.map(([k, l]) => `${c.sentiment[k] ?? 0} ${l}`).join(" · ")} (of ${count(c.sentiment_labelled)} labelled)`}
+            </Fact>
+          </>
+        )}
+      </dl>
+      {c?.signals && c.signals.length > 0 && (
+        <>
+          <h3 className="mt-4 text-sm font-semibold">Signals: news people are posting (sorted by AI, not checked)</h3>
+          <ul className="mt-1 space-y-2 text-sm">
+            {c.signals.map((s) => (
+              <li key={s.url}>
+                <span className="mr-1 rounded border border-border px-1 text-xs text-muted">{TOPIC_LABEL[s.topic] ?? s.topic}</span>
+                {s.note}{" "}
+                <a href={s.url} target="_blank" rel="noopener noreferrer nofollow">@{s.author}</a>
+                <span className="text-muted"> · {ago(s.posted_at, now)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {c && c.top_posts.length > 0 && (
+        <>
+          <h3 className="mt-4 text-sm font-semibold">Most engaged posts (what others say, not checked)</h3>
+          <ul className="mt-1 space-y-2 text-sm">
+            {c.top_posts.map((t) => (
+              <li key={t.url}>
+                <a href={t.url} target="_blank" rel="noopener noreferrer nofollow">@{t.author}</a>
+                <span className="text-muted"> ({t.followers === null ? "followers unknown" : `${count(t.followers)} followers`})</span>: {t.text}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {press.length > 0 && (
+        <>
+          <h3 className="mt-4 text-sm font-semibold">In the news ({press.length})</h3>
+          <ul className="mt-1 space-y-1 text-sm">
+            {press.map((m) => (
+              <li key={m.key}>
+                <a href={m.sourceUrl ?? "#"} target="_blank" rel="noopener noreferrer nofollow">{String(m.value.title ?? m.sourceUrl)}</a>
+                <span className="text-muted"> · {String(m.value.outlet ?? "")} · {date(String(m.value.published ?? "").slice(0, 10) || null)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Card>
+  );
+}
+
 function Token({ p, now }: { p: ProjectDetail; now: Date }) {
   const mint = p.latest.get("token.mint");
   const note = p.latest.get("token.authorities_note");
@@ -341,7 +487,7 @@ function Token({ p, now }: { p: ProjectDetail; now: Date }) {
     return `${shortAddress(a.address)}${a.label ? ` (${a.label})` : a.is_pda ? " (program-controlled, unlabelled)" : " (unlabelled)"}`;
   };
   return (
-    <Card title="Token and market" id="token">
+    <Card title="Token" id="token">
       <dl>
         <Fact label="Mint authority">
           {mint ? <Ev item={mint} now={now}>{authority("mint_authority")}</Ev> : note ? <Ev item={note} now={now}>{note.value.mint_authority === "revoked" ? "Revoked" : note.value.mint_authority === "present" ? "Present" : "Unknown"}{note.value.mint_authority_label ? ` (${String(note.value.mint_authority_label)})` : ""}</Ev> : <Unknown />}
@@ -391,7 +537,7 @@ function Treasury({ p, now }: { p: ProjectDetail; now: Date }) {
     }));
   const proposalEv = [...p.latest.values()].filter((i) => i.key.startsWith("treasury.proposal:"));
   return (
-    <Card title="Treasury and governance" id="treasury">
+    <Card title="Treasury" id="treasury">
       <dl>
         <Fact label="Runway">
           {runway.value !== null ? (
@@ -430,8 +576,10 @@ function Treasury({ p, now }: { p: ProjectDetail; now: Date }) {
 function RawEvidence({ p, now }: { p: ProjectDetail; now: Date }) {
   const rows = [...p.evidence].reverse();
   return (
-    <Card title={`Raw evidence (${rows.length})`} id="evidence">
-      <div className="overflow-x-auto">
+    <Card title="Evidence" id="evidence" aside={<span className="text-muted">{rows.length} items</span>}>
+      <details className="evidence-fold">
+        <summary className="cursor-pointer text-muted hover:text-text">Show every item, newest first</summary>
+      <div className="mt-4 overflow-x-auto">
         <table className="w-full text-left text-xs">
           <caption className="sr-only">Every evidence item, newest first</caption>
           <thead className="text-muted">
@@ -462,6 +610,7 @@ function RawEvidence({ p, now }: { p: ProjectDetail; now: Date }) {
           </tbody>
         </table>
       </div>
+      </details>
     </Card>
   );
 }
@@ -478,26 +627,46 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
   const unknown = p.flags.filter((f) => f.color !== "info" && f.triggered === null).length;
 
   return (
-    <article className="space-y-5">
+    <article>
       <Header p={p} now={now} />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <Card title="Evidence coverage" id="coverage" aside={<Link href="/methodology" className="text-xs">How scoring works</Link>}>
-          <CoverageBars coverage={p.coverage} showReasons />
-          <p className="mt-3 text-xs text-muted">
-            Each bar measures how much verifiable evidence exists (0 to 2), not how good the project is. A dashed bar means not checked yet; it never counts as 0.
-          </p>
-        </Card>
-        <Card title="Flags" id="flags" aside={<FlagCounts red={red} green={green} unknown={unknown} />}>
-          <FlagList flags={p.flags} />
-        </Card>
-      </div>
+      <section className="project-band dark" aria-label="At a glance">
+        <div className="project-band-inner">
+          {HAS_SHOT.has(p.slug) || HI_RES.has(p.slug) ? (
+            <a href={p.websiteUrl ?? `/p/${p.slug}`} target="_blank" rel="noopener noreferrer nofollow" className="wall-screen project-shot no-underline" aria-label={`${p.name} website`}>
+              {HI_RES.has(p.slug) ? (
+                // eslint-disable-next-line @next/next/no-img-element -- static capture with a 2x source; next/image needs a loader on Workers
+                <img src={`/shots/${p.slug}.jpg`} srcSet={`/shots/${p.slug}.jpg 1440w, /shots/${p.slug}@2x.jpg 2880w`} sizes="(max-width: 900px) 100vw, 55vw" alt="" width={1440} height={900} fetchPriority="high" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- static screenshot in a fixed 16:10 frame
+                <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} fetchPriority="high" />
+              )}
+            </a>
+          ) : (
+            <p className="project-noshot">No screenshot of this site yet.</p>
+          )}
+          <Glance p={p} red={red} green={green} unknown={unknown} />
+        </div>
+      </section>
+      <nav aria-label="Sections" className="project-tabs">
+        {SECTIONS.map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="nav-link">
+            {label}
+          </a>
+        ))}
+      </nav>
+      <Card title="Coverage" id="coverage" aside={<Link href="/methodology" className="go"><span>How scoring works</span></Link>}>
+        <CoverageBars coverage={p.coverage} showReasons />
+        <p className="mt-4 text-xs text-muted">Bars measure how much evidence exists, not quality. Dashed means not checked yet, never 0.</p>
+      </Card>
+      <Card title="Flags" id="flags" aside={<FlagCounts red={red} green={green} unknown={unknown} />}>
+        <FlagList flags={p.flags} />
+      </Card>
       <SummarySection p={p} />
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Team p={p} now={now} />
-        <Build p={p} now={now} />
-        <Product p={p} now={now} />
-        <Token p={p} now={now} />
-      </div>
+      <Team p={p} now={now} />
+      <Build p={p} now={now} />
+      <Product p={p} now={now} />
+      <Social p={p} now={now} />
+      <Token p={p} now={now} />
       <Treasury p={p} now={now} />
       <RawEvidence p={p} now={now} />
     </article>

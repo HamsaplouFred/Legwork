@@ -25,6 +25,13 @@ def parse_account(data: dict[str, Any]) -> dict[str, Any]:
         "type": data.get("type"),
         "created_at": data.get("created_at"),
         "public_repos": data.get("public_repos"),
+        # self-described on their GitHub profile: shown as what they say, not as checked history
+        "name": data.get("name"),
+        "company": data.get("company"),
+        "bio": data.get("bio"),
+        "blog": data.get("blog") or None,
+        "location": data.get("location"),
+        "followers": data.get("followers"),
     }
 
 

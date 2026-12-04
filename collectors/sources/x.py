@@ -1,0 +1,332 @@
+"""X (Twitter) through Xquik's API: each project's own account, everything other people post about
+it, and wider feed searches (launchpads, futarchy, raises) where early talk about projects shows up.
+
+Posts land in the `posts` table; per project the collector also writes two evidence rows:
+  social.x_profile   the project's own account (followers, age, activity)
+  social.x_chatter   the last 7 days of posts about it: how many, from how many accounts, how much
+                     engagement, how many from new or automated accounts, sentiment, top posts
+Xquik bills per post returned, so every search asks only for posts newer than the last one stored.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import UTC, datetime, timedelta
+from typing import Any
+from urllib.parse import quote, urlparse
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from collectors.http import Http
+from collectors.models import Person, Post, Project, ProjectPerson
+from collectors.sources.base import Collector, Context, Skip, round_sig
+
+NAME = "x"
+API = "https://xquik.com/api/v1/x"
+PER_SEARCH = 100  # most posts one search returns (and bills)
+WINDOW = timedelta(days=7)
+NEW_ACCOUNT = timedelta(days=90)
+CONTEXT = "(solana OR metadao OR futarchy OR star.fun OR ICO OR raise)"
+# Wider searches for talk about raises before (or without) a project's own account saying anything.
+SOL = "(solana OR $SOL OR #solana)"
+FEED_QUERIES = (
+    # the launchpads and their mechanism
+    "metadao",
+    "futarchy",
+    '"decision market" OR "decision markets"',
+    '"ownership coin" OR "ownership coins"',
+    '"star.fun" OR "on star.fun" OR "starlaunch"',
+    '"metadao raise" OR "metadao ico" OR "metadao launch" OR "launching on metadao"',
+    '"star raise" OR "raising on star" OR "launching on star"',
+    # raises and launches anywhere on Solana: where upcoming projects get talked about first
+    f'(ICO OR "token sale" OR presale OR "public sale") {SOL}',
+    f'(raising OR "raise opens" OR "raise closes" OR oversubscribed OR "commitments") {SOL} token',
+    f'("launching soon" OR "TGE" OR "token launch" OR "airdrop") {SOL}',
+    f'("pre-seed" OR "seed round" OR "backed by" OR "led by") {SOL} startup',
+    f"(whitelist OR allowlist OR waitlist) {SOL} launch",
+    # trouble: exploits, rugs and scam claims around these raises
+    f"(exploit OR hacked OR rug OR rugged OR scam OR drained) (metadao OR star.fun OR {SOL})",
+)
+ALPHA_ACCOUNTS = 40  # most-active outside accounts whose new posts are pulled every run
+ALPHA_PER_QUERY = 12  # handles per from:(...) search, to stay well under the query length limit
+
+
+class XquikError(Exception):
+    pass
+
+
+def _get(http: Http, key: str, path: str) -> dict[str, Any]:
+    resp = http.get(f"{API}{path}", headers={"x-api-key": key}, raise_errors=False)
+    if not resp.ok:
+        raise XquikError(f"{path.split('?')[0]}: {resp.status} {resp.error or resp.text[:120]}")
+    return resp.json()
+
+
+def _ts(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return datetime.strptime(value, "%a %b %d %H:%M:%S %z %Y")  # X's legacy format
+
+
+def search(http: Http, key: str, query: str, since_id: str | None) -> list[dict[str, Any]]:
+    params = f"q={quote(query)}&queryType=Latest&limit={PER_SEARCH}"
+    if since_id:
+        params += f"&sinceId={since_id}"
+    else:
+        params += f"&sinceTime={(datetime.now(UTC) - WINDOW).strftime('%Y-%m-%dT%H:%M:%SZ')}"
+    return _get(http, key, f"/tweets/search?{params}").get("tweets") or []
+
+
+def project_query(project: Project) -> str:
+    """Posts naming the project by @handle, $TICKER, website or name, not from its own account.
+    Tickers and names are common words, so they only count next to a crypto-launch word."""
+    parts = []
+    if project.x_handle:
+        parts.append(f"@{project.x_handle}")
+    site = (urlparse(project.website_url or "").hostname or "").removeprefix("www.")
+    if site:
+        parts.append(f'"{site}"')
+    if project.ticker and len(project.ticker) >= 3:
+        parts.append(f"(${project.ticker} {CONTEXT})")
+    if len(project.name) >= 4:
+        parts.append(f'("{project.name}" {CONTEXT})')
+    if not parts:
+        return ""
+    q = " OR ".join(parts)
+    return f"({q}) -from:{project.x_handle}" if project.x_handle else q
+
+
+def store(session: Session, tweets: list[dict[str, Any]], project_id: int | None, how: str) -> int:
+    """Insert new posts; returns how many were new. A feed post seen again for a project is
+    linked to that project."""
+    new = 0
+    for t in tweets:
+        author = t.get("author") or {}
+        if not t.get("id") or not author.get("username"):
+            continue
+        row = session.scalar(select(Post).where(Post.source == "x", Post.external_id == t["id"]))
+        if row is not None:
+            if row.project_id is None and project_id is not None:
+                row.project_id = project_id
+            continue
+        session.add(
+            Post(
+                source="x",
+                external_id=t["id"],
+                project_id=project_id,
+                matched_by=how[:128],
+                url=f"https://x.com/{author['username']}/status/{t['id']}",
+                text=t.get("text") or "",
+                posted_at=_ts(t.get("createdAt")) or datetime.now(UTC),
+                author_handle=author["username"][:64],
+                author_name=(author.get("name") or "")[:256] or None,
+                author_followers=author.get("followers"),
+                author_created_at=_ts(author.get("createdAt")),
+                author_verified=author.get("isBlueVerified") or author.get("verified"),
+                author_automated=author.get("isAutomated"),
+                likes=t.get("likeCount"),
+                reposts=t.get("retweetCount"),
+                replies=t.get("replyCount"),
+                quotes=t.get("quoteCount"),
+                views=t.get("viewCount"),
+            )
+        )
+        new += 1
+    session.flush()
+    return new
+
+
+def newest_id(session: Session, *, project_id: int | None = None, how: str) -> str | None:
+    q = select(Post.external_id).where(Post.source == "x", Post.matched_by == how)
+    if project_id is not None:
+        q = q.where(Post.project_id == project_id)
+    ids = session.scalars(q).all()
+    return max(ids, key=int) if ids else None  # X ids grow over time
+
+
+def match_project(text: str, projects: list[Project]) -> int | None:
+    """Link a feed post to a tracked project by @handle, $TICKER or mint address."""
+    lowered = text.lower()
+    for p in projects:
+        if p.x_handle and re.search(rf"@{re.escape(p.x_handle.lower())}\b", lowered):
+            return p.id
+        if p.mint_address and p.mint_address in text:
+            return p.id
+        if p.ticker and len(p.ticker) >= 3 and re.search(rf"\${re.escape(p.ticker)}\b", text):
+            return p.id
+    return None
+
+
+def alpha_accounts(session: Session, now: datetime) -> list[str]:
+    """Outside accounts that keep posting about tracked projects or raise news: the people worth
+    following. Ranked by how many such posts they made in 30 days, then by followers."""
+    rows = session.execute(
+        select(Post.author_handle, func.count(), func.max(Post.author_followers))
+        .where(
+            Post.posted_at >= now - timedelta(days=30),
+            (Post.project_id.is_not(None)) | (Post.signal.is_(True)),
+        )
+        .group_by(Post.author_handle)
+        .having(func.count() >= 2)
+        .order_by(func.count().desc(), func.max(Post.author_followers).desc())
+        .limit(ALPHA_ACCOUNTS)
+    ).all()
+    own = {p.lower() for p in session.scalars(select(Project.x_handle)).all() if p}
+    return [h for h, _, _ in rows if h.lower() not in own]
+
+
+def founder_handles(session: Session) -> list[str]:
+    """X handles of people the project or launchpad named as team: their own posts are part of
+    their history (what they shipped, said, and promoted before)."""
+    rows = session.scalars(
+        select(Person.x_handle).join(ProjectPerson, ProjectPerson.person_id == Person.id)
+    ).all()
+    return sorted({h for h in rows if h}, key=str.lower)
+
+
+def _from_queries(handles: list[str], how: str) -> list[tuple[str, str]]:
+    return [
+        (" OR ".join(f"from:{h}" for h in handles[i : i + ALPHA_PER_QUERY]), how)
+        for i in range(0, len(handles), ALPHA_PER_QUERY)
+    ]
+
+
+def scan_feeds(session: Session, http: Http, key: str) -> int:
+    projects = list(session.scalars(select(Project)).all())
+    # stored cut to 128 chars, so the "newer than" lookup must use the same cut key
+    queries = [(q, f"feed:{q}"[:128]) for q in FEED_QUERIES]
+    queries += _from_queries(alpha_accounts(session, datetime.now(UTC)), "feed:alpha-accounts")
+    queries += _from_queries(founder_handles(session), "feed:founders")
+    new = 0
+    for q, how in queries:
+        since = newest_id(session, how=how)
+        for t in search(http, key, q, since):
+            new += store(session, [t], match_project(t.get("text") or "", projects), how)
+    session.commit()
+    return new
+
+
+def chatter(session: Session, project_id: int, now: datetime) -> dict[str, Any]:
+    since = now - WINDOW
+    posts = session.scalars(
+        select(Post).where(Post.project_id == project_id, Post.posted_at >= since)
+    ).all()
+
+    def engagement(p: Post) -> int:
+        return sum(x or 0 for x in (p.likes, p.reposts, p.replies, p.quotes))
+
+    def is_new(p: Post) -> bool:
+        created = p.author_created_at
+        if created is None:
+            return False
+        created = created if created.tzinfo else created.replace(tzinfo=UTC)
+        return now - created < NEW_ACCOUNT
+
+    labelled = [p.sentiment for p in posts if p.sentiment]
+    topics = [p.topic for p in posts if p.topic]
+    signals = sorted((p for p in posts if p.signal), key=lambda p: p.posted_at, reverse=True)
+    top = sorted(posts, key=engagement, reverse=True)[:5]
+    return {
+        "window_days": WINDOW.days,
+        "posts": len(posts),
+        "accounts": len({p.author_handle.lower() for p in posts}),
+        # rounded so a run that only sees likes tick up doesn't add a history row
+        "engagement": round_sig(sum(engagement(p) for p in posts), 2),
+        "views": round_sig(sum(p.views or 0 for p in posts), 2),
+        "from_new_accounts": sum(1 for p in posts if is_new(p)),
+        "from_automated_accounts": sum(1 for p in posts if p.author_automated),
+        "sentiment": {s: labelled.count(s) for s in ("positive", "negative", "neutral", "mixed")},
+        "sentiment_labelled": len(labelled),
+        "topics": {t: topics.count(t) for t in sorted(set(topics))},
+        "signals": [
+            {"url": p.url, "author": p.author_handle, "followers": p.author_followers,
+             "topic": p.topic, "note": p.note or p.text[:200], "posted_at": p.posted_at.isoformat()}
+            for p in signals[:10]
+        ],
+        "top_posts": [
+            {"url": p.url, "author": p.author_handle, "followers": p.author_followers,
+             "engagement": round_sig(engagement(p), 2), "text": p.text[:280]}
+            for p in top
+        ],
+    }  # fmt: skip
+
+
+class XCollector(Collector):
+    name = NAME
+
+    def __init__(self) -> None:
+        self.profiles: dict[str, dict[str, Any]] = {}
+
+    def prepare(self, ctx: Context, projects: list[Project]) -> None:
+        self.profiles = {}
+        key = ctx.settings.xquik_api_key
+        handles = sorted(
+            {p.x_handle for p in projects if p.x_handle} | set(founder_handles(ctx.session))
+        )
+        if not key or not handles:
+            return
+        for i in range(0, len(handles), 100):
+            batch = ",".join(handles[i : i + 100])
+            for u in _get(ctx.http, key, f"/users/batch?usernames={quote(batch)}")["users"]:
+                self.profiles[u["username"].lower()] = u
+
+    def collect(self, ctx: Context, project: Project) -> None:
+        key = ctx.settings.xquik_api_key
+        if not key:
+            raise Skip("no XQUIK_API_KEY configured")
+        query = project_query(project)
+        if not query:
+            raise Skip("no handle, ticker, website or name to search for")
+        user = self.profiles.get((project.x_handle or "").lower())
+        if user:
+            ctx.record(
+                project, kind="check", category="social", key="social.x_profile",
+                value={
+                    "handle": user["username"],
+                    "followers": round_sig(user.get("followers"), 3),
+                    "following": user.get("following"),
+                    "created_at": user.get("createdAt"),
+                    "posts": round_sig(user.get("statusesCount"), 2),
+                    "verified": user.get("isBlueVerified") or user.get("verified"),
+                    "automated": user.get("isAutomated"),
+                    "bio": user.get("description"),
+                    "website": user.get("url"),
+                },
+                source_url=f"https://x.com/{user['username']}", collector=NAME,
+            )  # fmt: skip
+        self._record_founders(ctx, project)
+        since = newest_id(ctx.session, project_id=project.id, how="project")
+        store(ctx.session, search(ctx.http, key, query, since), project.id, "project")
+        ctx.record(
+            project, kind="claim", category="social", key="social.x_chatter",
+            value=chatter(ctx.session, project.id, ctx.hour),
+            source_url=f"https://x.com/search?q={quote(query)}&f=live", collector=NAME,
+        )  # fmt: skip
+
+    def _record_founders(self, ctx: Context, project: Project) -> None:
+        """Each named team member's own X account: age, size, and the bio they wrote (a claim)."""
+        people = ctx.session.scalars(
+            select(Person)
+            .join(ProjectPerson, ProjectPerson.person_id == Person.id)
+            .where(ProjectPerson.project_id == project.id, Person.x_handle.is_not(None))
+        ).all()
+        for person in people:
+            user = self.profiles.get((person.x_handle or "").lower())
+            if not user:
+                continue
+            ctx.record(
+                project, kind="claim", category="team", key=f"team.x_account:{user['username']}",
+                value={
+                    "handle": user["username"],
+                    "followers": round_sig(user.get("followers"), 2),
+                    "created_at": user.get("createdAt"),
+                    "posts": round_sig(user.get("statusesCount"), 2),
+                    "bio": user.get("description"),
+                    "website": user.get("url"),
+                },
+                source_url=f"https://x.com/{user['username']}", collector=NAME, person_id=person.id,
+            )  # fmt: skip

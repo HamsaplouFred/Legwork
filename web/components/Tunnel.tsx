@@ -17,55 +17,54 @@ export type TunnelProject = {
   unknown: number;
 };
 
-const PER_RING = 7;
-const RADIUS = 560; // px
-const SPACING = 380; // px between rings
-const GAP = 16; // px between tiles
-const FLY = 0.72; // share of the scroll spent flying in; the rest turns the camera to reveal the index
+// World units are CSS px. The tunnel is a cylinder along z; its floor (the core) is where the camera lands.
+const PER_RING = 8;
+const RADIUS = 560;
+const GAP = 14;
+const TILE_H = 270;
+const SPACING = TILE_H + GAP;
+const PERSPECTIVE = 560; // must match .tunnel-view
+const FLOOR_GAP = 40; // floor sits just under the last ring
+const EYE = 150; // eye height above the floor once landed
+const STAND = 440; // eye distance from the axis once landed; must stay inside RADIUS
+const PITCH = 86; // final camera pitch in degrees (90 = looking level across the floor)
+const START = 220; // camera starts this far inside the mouth, so the walls fill the frame
+const FLY = 0.58; // scroll share spent flying down the tunnel
+const LAND = 0.82; // scroll share at which the camera has landed
 const HAS_SHOT = new Set<string>(shots);
 
 const PAGES = [
-  { href: "#projects-h", label: "All projects", note: "Sort and filter every raise by evidence, flags and date" },
-  { href: "/market", label: "Overview", note: "The whole market at once: raised, valued, still building" },
-  { href: "/changes", label: "What changed", note: "Every fact that moved since you last looked" },
-  { href: "/coverage", label: "Coverage", note: "How much we could verify, project by project" },
-  { href: "/compare", label: "Compare", note: "Two to four projects side by side" },
-  { href: "/wallet", label: "Check my bag", note: "Paste a wallet, see the evidence behind what it holds" },
-  { href: "/methodology", label: "Methodology", note: "How every check and flag is decided" },
+  { href: "/discover", label: "Discover", note: "Every raise, screen by screen" },
+  { href: "/market", label: "Overview", note: "Raised, valued, still building" },
+  { href: "/changes", label: "What changed", note: "Facts that moved this week" },
+  { href: "/coverage", label: "Coverage", note: "How much we could verify" },
+  { href: "/compare", label: "Compare", note: "Two to four side by side" },
+  { href: "/wallet", label: "Check my bag", note: "Paste a wallet" },
+  { href: "/methodology", label: "Methodology", note: "How each check is decided" },
 ];
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function month(iso: string | null) {
   return iso ? new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }) : "date not recorded";
 }
 
-function Tile({ p }: { p: TunnelProject }) {
+function Tile({ p, deep }: { p: TunnelProject; deep: boolean }) {
   const shot = HAS_SHOT.has(p.slug);
   return (
-    <Link href={`/p/${p.slug}`} tabIndex={-1} className="tunnel-tile no-underline" data-pad={p.launchpadSlug} data-shot={shot || undefined}>
+    <Link href={`/p/${p.slug}`} tabIndex={-1} className="tunnel-tile no-underline" data-pad={p.launchpadSlug}>
       {shot ? (
-        // eslint-disable-next-line @next/next/no-img-element -- 40 small static jpgs on 3D faces; next/image adds wrappers that break the 3D layout
-        <img src={`/tiles/${p.slug}.jpg`} alt="" className="tunnel-shot" decoding="async" draggable={false} />
+        // eslint-disable-next-line @next/next/no-img-element -- static jpgs on 3D faces; next/image adds wrappers that break the 3D layout
+        <img src={`/tiles/s/${p.slug}.jpg`} alt="" width={480} height={300} className="tunnel-shot" decoding="async" fetchPriority={deep ? "low" : "auto"} draggable={false} />
       ) : (
         <span className="tunnel-ticker font-mono">{p.ticker ?? p.name}</span>
       )}
       <span className="tunnel-label">
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="font-serif text-3xl leading-none">{p.name}</span>
-          {p.ticker && <span className="font-mono text-sm font-bold text-[var(--core)]">${p.ticker}</span>}
-        </span>
-        <span className="flex justify-between gap-3 text-xs">
-          <span>
-            {p.launchpad} · {p.category}
-          </span>
-          <span className="flex gap-3 font-mono font-semibold">
-            <span className="text-[var(--red-on-label)]">✕ {p.red} red</span>
-            <span className="text-[var(--green-on-label)]">✓ {p.green} green</span>
-            <span className="text-[var(--grey-on-label)]">? {p.unknown} unknown</span>
-          </span>
-        </span>
+        <span className="truncate">{p.name}</span>
+        {p.ticker && <span className="font-mono text-accent">${p.ticker}</span>}
       </span>
     </Link>
   );
@@ -74,45 +73,58 @@ function Tile({ p }: { p: TunnelProject }) {
 export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const ref = useRef<HTMLElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
-  const captionRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const coreRef = useRef<HTMLDivElement>(null);
+  const padRef = useRef<HTMLDivElement>(null);
+  const figureRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLParagraphElement>(null);
-  const indexRef = useRef<HTMLElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
   const total = projects.length;
   const rings = Math.ceil(total / PER_RING);
-  const travel = Math.max(0, rings - 0.6) * SPACING;
+  const floor = -((rings - 1) * SPACING + TILE_H / 2 + FLOOR_GAP);
+  const travel = (rings - 2.6) * SPACING + PERSPECTIVE; // eye stops two rings short of the core, so the tunnel still frames it
 
   useEffect(() => {
     const el = ref.current;
     const camera = cameraRef.current;
-    const caption = captionRef.current;
+    const intro = introRef.current;
+    const core = coreRef.current;
+    const pad = padRef.current;
+    const figure = figureRef.current;
     const depth = depthRef.current;
-    const index = indexRef.current;
-    if (!el || !camera || !caption || !depth || !index) return;
+    const end = endRef.current;
+    if (!el || !camera || !intro || !core || !pad || !figure || !depth || !end) return;
     let frame = 0;
     let lastRing = -1;
     let open: boolean | null = null;
 
-    // Writes only transform and opacity on four elements, so scrolling never restyles the tiles.
+    // Only transform and opacity change, on a handful of elements, so scrolling never restyles the tiles.
     const update = () => {
       frame = 0;
       const r = el.getBoundingClientRect();
       const p = clamp01(-r.top / (r.height - window.innerHeight));
-      const fly = ease(clamp01(p / FLY));
-      const turn = ease(clamp01((p - FLY) / (1 - FLY)));
+      const fly = clamp01(p / FLY); // linear, so the camera keeps moving into the landing
+      const land = easeInOut(clamp01((p - FLY) / (LAND - FLY)));
+      const after = ease(clamp01((p - LAND + 0.04) / (1 - LAND)));
 
-      // At the core the camera slides left and turns slightly, so the core moves right and leaves the left side empty for the index.
-      const z = fly * travel - turn * SPACING * 0.3;
-      camera.style.transform = `translate3d(${turn * 38}vw, 0, 0) rotateY(${turn * 14}deg) translateZ(${z}px)`;
+      // Camera point P (the eye sits PERSPECTIVE behind it). Fly: straight down the axis.
+      // Land: pitch up to look across the floor while P drops to eye height and backs toward the wall.
+      const py = lerp(0, STAND - PERSPECTIVE, land);
+      const pz = lerp(-lerp(START, travel, fly), floor + EYE, land);
+      camera.style.transform = `rotateX(${land * PITCH}deg) translate3d(0, ${-py}px, ${-pz}px)`;
 
-      caption.style.opacity = String(clamp01(1 - p * 4));
-      caption.style.transform = `translateY(${-Math.max(0, r.top)}px)`; // keep it above the fold until the stage sticks
-      depth.style.opacity = String(clamp01(p * 8) * (1 - turn));
-      index.style.opacity = String(turn);
-      index.style.transform = `translateX(${(1 - turn) * -40}px)`;
-      const nowOpen = turn > 0.6;
-      if (nowOpen !== open) index.toggleAttribute("inert", !(open = nowOpen));
+      intro.style.opacity = String(clamp01(1 - p * 5));
+      intro.style.visibility = p > 0.2 ? "hidden" : "visible";
+      core.style.opacity = String(1 - land);
+      pad.style.opacity = String(land);
+      figure.style.opacity = String(clamp01(land * 1.6 - 0.6));
+      depth.style.opacity = String(clamp01(p * 10) * (1 - land));
+      end.style.opacity = String(after);
+      end.style.transform = `translateY(${(1 - after) * 24}px)`;
+      const nowOpen = after > 0.6;
+      if (nowOpen !== open) end.toggleAttribute("inert", !(open = nowOpen));
 
-      const ring = Math.min(rings - 1, Math.floor((fly * travel) / SPACING + 0.3));
+      const ring = Math.min(rings - 1, Math.max(0, Math.floor((lerp(START, travel, fly) - PERSPECTIVE) / SPACING + 1)));
       const first = projects[ring * PER_RING];
       if (ring !== lastRing && first) {
         lastRing = ring;
@@ -130,7 +142,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [projects, rings, total, travel]);
+  }, [projects, rings, total, travel, floor]);
 
   if (total === 0) return null;
   const tileW = Math.round((2 * Math.PI * RADIUS) / PER_RING) - GAP;
@@ -138,63 +150,80 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   return (
     <section ref={ref} className="tunnel" aria-labelledby="tunnel-h">
       <div className="tunnel-stage">
-        <div className="tunnel-view" aria-hidden>
+        <div className="tunnel-view">
           <div ref={cameraRef} className="tunnel-camera">
-            <div className="tunnel-core" style={{ transform: `translateZ(${-(rings + 0.4) * SPACING}px)` }} />
-            {Array.from({ length: rings }, (_, r) => (
-              <div key={r} className="tunnel-ring" style={{ transform: `translateZ(${-r * SPACING}px)` }}>
-                <div
-                  className={r % 2 ? "tunnel-spin tunnel-spin-rev" : "tunnel-spin"}
-                  style={{ animationDuration: `${70 + r * 12}s`, "--fog": (1 - r * 0.1).toFixed(2) } as React.CSSProperties}
-                >
-                  {projects.slice(r * PER_RING, (r + 1) * PER_RING).map((p, i) => (
-                    <div
-                      key={p.slug}
-                      className="tunnel-slot"
-                      style={{
-                        width: tileW,
-                        height: SPACING - GAP,
-                        transform: `rotateZ(${(360 / PER_RING) * i + (r % 2) * (180 / PER_RING)}deg) translateY(${-RADIUS}px) rotateX(-90deg)`,
-                      }}
-                    >
-                      <Tile p={p} />
-                    </div>
-                  ))}
-                </div>
+            {/* Floor: the cobalt core seen down the tunnel, then a small pool of light under the figure. */}
+            <div ref={coreRef} className="tunnel-core" style={{ transform: `translateZ(${floor}px)` }} />
+            <div ref={padRef} className="tunnel-pad" style={{ transform: `translateZ(${floor + 1}px)` }} />
+            <div ref={figureRef} className="tunnel-figure" style={{ transform: `translate3d(0, 0, ${floor}px) rotateX(-90deg)` }} />
+
+            {/* Captions live in the tunnel, so they fly past with it. Scaled so the first one starts at screen size. */}
+            <div ref={introRef} className="tunnel-plane" style={{ transform: `translateZ(${140 - START}px) scale(${(PERSPECTIVE - 140) / PERSPECTIVE})` }}>
+              <div className="tunnel-intro">
+                <h1 id="tunnel-h" className="text-[clamp(2.75rem,min(7vw,10vh),5rem)] leading-[0.95] tracking-[-0.045em] text-text">
+                  Every screen is a real raise.
+                </h1>
+                <p className="max-w-sm text-muted">
+                  {total} Solana startups, each one its own site. Scroll to fly through them.
+                </p>
               </div>
-            ))}
+            </div>
+            <p className="tunnel-plaque" style={{ transform: `translate3d(250px, -40px, ${-1 * SPACING}px)` }}>
+              Depth is time. The newest raises sit at the mouth, the oldest by the core.
+            </p>
+            <p className="tunnel-plaque" style={{ transform: `translate3d(-470px, 60px, ${-1.9 * SPACING}px)` }}>
+              Hover a screen to stop its ring. Click it to see the evidence.
+            </p>
+
+            <div aria-hidden>
+              {Array.from({ length: rings }, (_, r) => (
+                <div key={r} className="tunnel-ring" style={{ transform: `translateZ(${-r * SPACING}px)` }}>
+                  <div
+                    className={r % 2 ? "tunnel-spin tunnel-spin-rev" : "tunnel-spin"}
+                    style={{ animationDuration: `${90 + r * 15}s`, "--fog": (1 - r * 0.08).toFixed(2) } as React.CSSProperties}
+                  >
+                    {projects.slice(r * PER_RING, (r + 1) * PER_RING).map((p, i) => (
+                      <div
+                        key={p.slug}
+                        className="tunnel-slot"
+                        style={{
+                          width: tileW,
+                          height: TILE_H,
+                          transform: `rotateZ(${(360 / PER_RING) * i + (r % 2) * (180 / PER_RING)}deg) translateY(${-RADIUS}px) rotateX(-90deg)`,
+                        }}
+                      >
+                        <Tile p={p} deep={r > 1} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div ref={captionRef} className="tunnel-caption">
-          <h1 id="tunnel-h" className="font-serif text-[clamp(2.5rem,min(7vw,9vh),4.5rem)] leading-[1.05] text-text">
-            Every tile is a real raise.
-          </h1>
-          <p className="max-w-md text-muted">
-            {total} Solana startup raises, newest at the mouth and older the deeper you go. Scroll to fly through them, or click
-            any tile to see what can be verified about it.
-          </p>
-        </div>
         <p ref={depthRef} className="tunnel-depth font-mono text-sm text-accent tabular" />
 
-        <nav ref={indexRef} className="tunnel-index" aria-label="Explore LegWork" inert>
-          <h2 className="font-serif text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] text-text">
-            That was all {total}. Now check the evidence.
+        <div ref={endRef} className="tunnel-end" inert>
+          <h2 className="text-[clamp(2rem,4.5vw,3.5rem)] leading-[1] tracking-[-0.04em] text-text">
+            That was all {total}.<br />
+            Now check the evidence.
           </h2>
-          <ul className="mt-8 divide-y divide-border border-y border-border">
-            {PAGES.map((pg) => (
-              <li key={pg.href}>
-                <Link href={pg.href} className="tunnel-index-link no-underline">
-                  <span className="text-lg font-semibold text-text">{pg.label}</span>
-                  <span className="text-sm text-muted">{pg.note}</span>
-                  <span aria-hidden className="tunnel-index-arrow">
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <nav aria-label="Explore UpNComing">
+            <ul className="tunnel-dock">
+              {PAGES.map((pg) => (
+                <li key={pg.href}>
+                  <Link href={pg.href} className="tunnel-dock-link no-underline">
+                    <span className="font-semibold text-text">
+                      {pg.label} <span className="tunnel-dock-arrow">→</span>
+                    </span>
+                    <span className="text-sm text-muted">{pg.note}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </div>
     </section>
   );

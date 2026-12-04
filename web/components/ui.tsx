@@ -12,7 +12,7 @@ export function Source({ url, checkedAt, now }: { url: string | null | undefined
       href={url}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className="ml-1 inline-flex items-center align-baseline text-xs text-muted no-underline hover:text-accent"
+      className="source-mark no-underline"
       title={`Source: ${host(url)}${when}`}
       aria-label={`Source: ${host(url)}${when}`}
     >
@@ -111,7 +111,7 @@ export function FlagList({ flags, evidenceAnchor = true }: { flags: FlagRow[]; e
 
 function FlagRows({ flags, evidenceAnchor }: { flags: FlagRow[]; evidenceAnchor: boolean }) {
   return (
-    <ul className="divide-y divide-border rounded-lg border border-border">
+    <ul className="divide-y divide-border border-y border-border">
       {flags.map((f) => {
         const title = RULES[f.ruleId]?.title ?? f.ruleId;
         const st =
@@ -119,7 +119,7 @@ function FlagRows({ flags, evidenceAnchor }: { flags: FlagRow[]; evidenceAnchor:
             ? { icon: "?", label: "Unknown", cls: "text-grey" }
             : STATUS[f.color][f.triggered ? "true" : "false"];
         return (
-          <li key={f.ruleId} className="flex gap-3 px-3 py-2">
+          <li key={f.ruleId} className="log-row flex gap-3 py-3">
             <span aria-hidden="true" className={`w-4 shrink-0 text-center font-mono ${st.cls}`}>
               {st.icon}
             </span>
@@ -133,7 +133,7 @@ function FlagRows({ flags, evidenceAnchor }: { flags: FlagRow[]; evidenceAnchor:
                 {evidenceAnchor && f.evidenceIds.length > 0 && (
                   <span className="ml-1">
                     {f.evidenceIds.slice(0, 4).map((id) => (
-                      <a key={id} href={`#ev-${id}`} className="ml-1 text-xs" aria-label={`[${id}] evidence`}>
+                      <a key={id} href={`#ev-${id}`} className="cite" aria-label={`[${id}] evidence`}>
                         [{id}]
                       </a>
                     ))}
@@ -161,23 +161,24 @@ export function FlagCounts({ red, green, unknown }: { red: number; green: number
   );
 }
 
+/** A ledger row: the section's name on the left, its evidence on the right. */
 export function Card({ title, id, children, aside }: { title: string; id?: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={id ? `${id}-h` : undefined} className="panel">
-      <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 id={id ? `${id}-h` : undefined} className="panel-title">
+    <section id={id} aria-labelledby={id ? `${id}-h` : undefined} className="ledger-row">
+      <div className="ledger-head">
+        <h2 id={id ? `${id}-h` : undefined} className="section-title">
           {title}
         </h2>
-        {aside}
+        {aside && <div className="mt-2 text-sm">{aside}</div>}
       </div>
-      {children}
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }
 
 export function ProjectLink({ slug, name }: { slug: string; name: string }) {
   return (
-    <Link href={`/p/${slug}`} className="font-medium text-text no-underline hover:text-accent">
+    <Link href={`/p/${slug}`} className="project-link no-underline">
       {name}
     </Link>
   );

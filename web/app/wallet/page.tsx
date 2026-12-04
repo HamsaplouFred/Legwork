@@ -1,20 +1,49 @@
 import type { Metadata } from "next";
+import { BoreHead } from "@/components/BoreHead";
 import { WalletForm } from "@/components/WalletForm";
+import { projectsByMint } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Check my bag",
   description: "Paste any Solana wallet address to see the evidence for every tracked startup token it holds. Read-only; nothing is stored.",
+  alternates: { canonical: "/wallet" },
 };
+export const revalidate = 300;
 
-export default function WalletPage() {
+export default async function WalletPage() {
+  const tokens = (await projectsByMint()).size;
   return (
-    <div className="max-w-2xl space-y-4">
-      <h1 className="page-title">Check my bag</h1>
-      <p className="text-muted">
-        Paste any Solana wallet address to see the evidence for every tracked startup token it holds. It&apos;s read-only:
-        there&apos;s nothing to connect or sign, and we don&apos;t store the address.
-      </p>
-      <WalletForm />
+    <div>
+      <BoreHead
+        title="Check my bag"
+        lede="Paste any Solana wallet address. We match what it holds against every startup token we track and show the evidence for each one."
+        readings={[
+          ["Tokens matched against", String(tokens)],
+          ["Connect or sign", "never"],
+          ["Address stored", "no"],
+        ]}
+      />
+      <div className="stratum">
+        <div className="stratum-head">
+          <h2 className="section-title">Address</h2>
+          <p className="stratum-reading">read-only lookup</p>
+        </div>
+        <div className="stratum-body max-w-3xl">
+          <WalletForm />
+        </div>
+      </div>
+      <div className="stratum">
+        <div className="stratum-head">
+          <h2 className="section-title">What you get</h2>
+          <p className="stratum-reading">per token held</p>
+        </div>
+        <ul className="stratum-body max-w-3xl divide-y divide-border">
+          <li className="py-3">The project behind the token, with its raise date and launchpad.</li>
+          <li className="py-3">Its flags counted red, green and unknown, never mixed together.</li>
+          <li className="py-3">How much evidence we found in each area, with a dashed bar where we have not checked.</li>
+          <li className="py-3">A link to the full evidence page, every fact with its source.</li>
+        </ul>
+      </div>
     </div>
   );
 }

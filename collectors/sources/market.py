@@ -17,6 +17,17 @@ from collectors.sources.base import Collector, Context, Skip, round_sig
 NAME = "market"
 URL = "https://api.dexscreener.com/tokens/v1/solana/{mints}"
 BATCH = 30
+SOURCE_URL_MAX = 1024  # evidence.source_url is String(1024)
+
+
+def cite_url(mints: list[str]) -> str:
+    """The lookup URL for as many of `mints` (sorted) as fit in the source_url column."""
+    kept: list[str] = []
+    for mint in sorted(mints):
+        if len(URL.format(mints=",".join([*kept, mint]))) > SOURCE_URL_MAX:
+            break
+        kept = [*kept, mint]
+    return URL.format(mints=",".join(kept))
 
 
 def _f(x: Any) -> float | None:
@@ -156,6 +167,6 @@ class MarketCollector(Collector):
                 category="token",
                 key="token.deployer_mints_market",
                 value={"mints": info},
-                source_url=URL.format(mints=",".join(sorted(others))),
+                source_url=cite_url(others),
                 collector=NAME,
             )

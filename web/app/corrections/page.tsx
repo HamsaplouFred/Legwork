@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { projectOptions } from "@/lib/data";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/corrections" },
   title: "Corrections",
   description: "Ask UpNComing to correct or remove information about a project or a person.",
 };
@@ -14,7 +15,7 @@ export default async function CorrectionsPage(props: PageProps<"/corrections">) 
   const failed = sp.error === "1";
   const options = await projectOptions();
   return (
-    <div className="max-w-2xl space-y-5">
+    <div className="read-page">
       <h1 className="page-title">Corrections and removals</h1>
       <p>
         If something on UpNComing is wrong, out of date, or about you and you want it removed, tell us here. Founders can ask us to
@@ -30,7 +31,7 @@ export default async function CorrectionsPage(props: PageProps<"/corrections">) 
           Please give a way to reach you and a message of at least 10 characters.
         </p>
       )}
-      <form action="/api/corrections" method="post" className="space-y-3 panel">
+      <form action="/api/corrections" method="post" className="space-y-3">
         <label className="flex flex-col gap-1 text-sm">
           <span>Project (optional)</span>
           <select name="project" className="field" defaultValue="">

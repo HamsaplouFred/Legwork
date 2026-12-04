@@ -34,6 +34,7 @@ logger = logging.getLogger("collectors.ops")
 ROOT = Path(__file__).resolve().parent.parent
 DAILY_COLLECTORS = [
     "liveness",
+    "website",
     "github",
     "founders",
     "onchain",
@@ -41,6 +42,7 @@ DAILY_COLLECTORS = [
     "governance",
     "traction",
     "news",
+    "mentions",
 ]
 SYSTEMIC_ERROR_SHARE = 0.5
 
@@ -65,10 +67,60 @@ def score_all(session: Session) -> int:
 
 
 def hourly(session: Session, http: Http | None = None) -> list[str]:
+    """New launchpad tokens first, so they get market data in the same run."""
+    from collectors.discovery import discover
+
+    new, failed_sources = discover(session, http=http)
     results = run(session, ["market"], None, http=http)
     n = score_all(session)
-    log(logger, "hourly done", scored=n)
-    return systemic_failures(results)
+    log(logger, "hourly done", scored=n, discovered=new)
+    return [f"discovery {e}" for e in failed_sources] + systemic_failures(results)
+
+
+def social(session: Session, http: Http | None = None, classify=None) -> list[str]:
+    """X: wide feed searches, then each project's account and mentions, then AI triage of new
+    posts (when an Anthropic key is set). Does nothing without an XQUIK_API_KEY."""
+    from collectors.http import HttpClient
+    from collectors.sources.x import XquikError, scan_feeds
+
+    settings = get_settings()
+    if not settings.xquik_api_key:
+        log(logger, "social skipped", reason="no XQUIK_API_KEY")
+        return []
+    http = http or HttpClient()
+    failures: list[str] = []
+    try:
+        new = scan_feeds(session, http, settings.xquik_api_key)
+    except XquikError as exc:
+        session.rollback()
+        failures.append(f"x feeds: {exc}")
+        new = 0
+    labelled = 0
+    if classify is None and settings.anthropic_api_key:
+        from collectors.ai.triage import anthropic_classifier
+        from collectors.review import training_examples
+
+        classify = anthropic_classifier(
+            settings.triage_model, settings.anthropic_api_key, training_examples(session)
+        )
+    if classify is not None:
+        from collectors.ai.triage import triage_posts
+
+        try:
+            labelled = triage_posts(
+                session, classify, settings.triage_model, settings.triage_max_per_run
+            )
+        except Exception as exc:
+            session.rollback()
+            failures.append(f"triage: {type(exc).__name__}: {exc}"[:300])
+    # after triage, so feed posts it links to a project count in that project's stats now
+    results = run(session, ["x"], None, http=http)
+    from collectors.leads import build_leads
+
+    leads = build_leads(session)
+    score_all(session)
+    log(logger, "social done", feed_posts=new, triaged=labelled, leads=leads)
+    return failures + systemic_failures(results)
 
 
 def active_raise_project_ids(session: Session) -> list[int]:

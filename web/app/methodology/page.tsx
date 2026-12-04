@@ -3,6 +3,7 @@ import Link from "next/link";
 import { RULES, RULE_ORDER, METHODOLOGY_VERSION, METHODOLOGY_DATE } from "@/lib/rules";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/methodology" },
   title: "Methodology",
   description: "How UpNComing collects evidence, separates claims from checks, scores evidence coverage and raises flags.",
 };
@@ -17,7 +18,7 @@ const BARS = [
 
 export default function MethodologyPage() {
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="read-page">
       <h1 className="page-title">Methodology</h1>
       <p className="text-sm text-muted">
         Version {METHODOLOGY_VERSION}, {METHODOLOGY_DATE}. Changes in this version: notes (grey) separated from flags;
@@ -47,11 +48,9 @@ export default function MethodologyPage() {
           <li>Market: DexScreener. &quot;No pool found&quot; is recorded too.</li>
           <li>Usage: DefiLlama TVL and revenue, and Apple App Store listings.</li>
           <li>Treasury and governance: onchain balances of labelled treasury accounts, and editor-entered decisions with a source link.</li>
-          <li>The project&apos;s own website: whether it&apos;s up, and which code and app links it publishes.</li>
+          <li>The project&apos;s own website: whether it&apos;s up, the pages and links it publishes, and how old its domain is.</li>
+          <li>Social: public posts on X about the project, news coverage and Hacker News. Posts are what other people say, never checked facts.</li>
         </ul>
-        <p className="text-sm text-muted">
-          We don&apos;t scrape sites whose terms forbid automated access. Today that includes MetaDAO and Star themselves.
-        </p>
       </section>
 
       <section className="space-y-2">

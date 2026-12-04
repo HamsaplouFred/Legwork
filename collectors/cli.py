@@ -6,7 +6,10 @@ backfill <evidence.json>                    import a research pass as evidence r
 run <collector ...|all> (--project SLUG ... | --all)   run evidence collectors
 score (--project SLUG ... | --all)          compute flags + v2 coverage, print the ranking
 summarize (--project SLUG ... | --all) [--force]   AI evidence summaries (needs an API key)
-hourly                                      market data, then flags and scores
+hourly                                      discover new projects, market data, flags, scores
+discover                                    add launchpad tokens not yet in the database
+social                                      X feeds, mentions, sentiment (needs XQUIK_API_KEY)
+review [--port N] [--no-open]               local page: check and fix how X posts were sorted
 raises                                      only if a raise is live/upcoming: refresh it
 daily [--no-summaries]                      seed, all collectors, scores, summaries
 freshness [--max-age-hours N]               exit 1 if the newest evidence is too old
@@ -72,6 +75,11 @@ def main(argv: list[str] | None = None) -> int:
     target.add_argument("--project", nargs="+", dest="projects")
     target.add_argument("--all", action="store_true")
     sub.add_parser("hourly")
+    sub.add_parser("discover")
+    sub.add_parser("social")
+    p_review = sub.add_parser("review")
+    p_review.add_argument("--port", type=int, default=8765)
+    p_review.add_argument("--no-open", action="store_true")
     sub.add_parser("raises")
     p_daily = sub.add_parser("daily")
     p_daily.add_argument("--no-summaries", action="store_true")
@@ -128,7 +136,21 @@ def main(argv: list[str] | None = None) -> int:
         log(logger, "run complete", collectors=list(results), **counts)
         return 1 if counts.get("error") else 0
 
-    if args.cmd in ("hourly", "raises", "daily", "freshness"):
+    if args.cmd == "review":
+        from collectors.review_server import serve
+
+        serve(engine, args.port, open_browser=not args.no_open)
+        return 0
+
+    if args.cmd == "discover":
+        from collectors.discovery import discover
+
+        with session_scope(engine) as s:
+            new, failed = discover(s)
+        log(logger, "discover complete", new=new, failed_sources=failed)
+        return 1 if failed else 0
+
+    if args.cmd in ("hourly", "raises", "daily", "freshness", "social"):
         from collectors import ops
 
         with session_scope(engine) as s:
@@ -138,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
                 return 0 if fresh else 1
             if args.cmd == "hourly":
                 failures = ops.hourly(s)
+            elif args.cmd == "social":
+                failures = ops.social(s)
             elif args.cmd == "raises":
                 _, failures = ops.raises(s)
             else:

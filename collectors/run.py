@@ -25,12 +25,16 @@ def registry() -> dict[str, Collector]:
     from collectors.sources.governance import GovernanceCollector
     from collectors.sources.liveness import LivenessCollector
     from collectors.sources.market import MarketCollector
+    from collectors.sources.mentions import MentionsCollector
     from collectors.sources.news import NewsCollector
     from collectors.sources.onchain import OnchainCollector
     from collectors.sources.treasury import TreasuryCollector
+    from collectors.sources.website import WebsiteCollector
+    from collectors.sources.x import XCollector
 
     items: list[Collector] = [
         LivenessCollector(),
+        WebsiteCollector(),
         GitHubCollector(),
         FoundersCollector(),
         OnchainCollector(),
@@ -39,6 +43,8 @@ def registry() -> dict[str, Collector]:
         GovernanceCollector(),
         TractionCollector(),
         NewsCollector(),
+        MentionsCollector(),
+        XCollector(),
     ]
     return {c.name: c for c in items}
 
@@ -57,7 +63,7 @@ def run(
     if unknown:
         raise ValueError(f"unknown collectors: {unknown}; choose from {list(reg)}")
 
-    q = select(Project).where(Project.status == "active").order_by(Project.slug)
+    q = select(Project).where(Project.status.in_(("active", "discovered"))).order_by(Project.slug)
     if project_slugs:
         q = q.where(Project.slug.in_(project_slugs))
     projects = session.scalars(q).all()

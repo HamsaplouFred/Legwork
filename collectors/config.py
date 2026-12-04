@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     llm_model: str | None = None  # defaults to claude-opus-5-5 (collectors/ai/summarize.py)
     llm_effort: str = "medium"
     telegram_bot_token: str | None = None
+    xquik_api_key: str | None = None
+    # Sorts X posts by topic, sentiment and signal; the API guidance default model.
+    # claude-haiku-5-5 costs ~40x less. The cap bounds the AI bill per 3-hourly run.
+    triage_model: str = "claude-haiku-5-5"  # sorting posts is simple; ~40x cheaper than Opus
+    triage_max_per_run: int = 400
     site_url: str = "http://localhost:3000"
     star_live_fetch: bool = False
     http_cache_dir: str = ".cache/http"

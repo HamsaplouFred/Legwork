@@ -1,0 +1,179 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { ProjectSummaryRow } from "@/lib/types";
+import { date, host, usd } from "@/lib/format";
+import { BoreHead } from "./BoreHead";
+import { ProjectsTable } from "./ProjectsTable";
+
+export type WallProject = {
+  slug: string;
+  name: string;
+  ticker: string | null;
+  launchpad: string;
+  category: string;
+  raiseDate: string | null;
+  raisedUsd: number | null;
+  liquidity: number | null | "none";
+  red: number;
+  green: number;
+  unknown: number;
+  shot: { src: string; src2x: string | null; width: number; height: number } | null;
+  /** What the project says about itself, read from its own site's description tag. A claim, not a check. */
+  claim: { text: string | null; url: string; capturedAt: string } | null;
+};
+
+const FRAME = 10 / 16; // the browser frame shows a 16:10 window onto the captured page
+
+function month(iso: string | null, style: "short" | "long" = "short") {
+  return iso ? new Date(iso).toLocaleDateString("en-GB", { month: style, year: "numeric", timeZone: "UTC" }) : null;
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** The frame: a quiet browser bar, then the project's site. As you scroll past, the site scrolls inside it. */
+function Frame({ p, first }: { p: WallProject; first: boolean }) {
+  const shot = p.shot;
+  // How far the captured page can move up inside the 16:10 window, as a share of its own height.
+  const pan = shot ? Math.max(0, 1 - (FRAME * shot.width) / shot.height) : 0;
+  return (
+    <Link href={`/p/${p.slug}`} className="show-frame no-underline" aria-hidden tabIndex={-1}>
+      <span className="show-bar" aria-hidden>
+        <span className="show-dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="show-url">{p.claim ? host(p.claim.url) : p.name}</span>
+      </span>
+      <span className="show-window">
+        {shot ? (
+          // eslint-disable-next-line @next/next/no-img-element -- static captures with a 2x source; next/image needs a loader on Workers
+          <img
+            className="show-img"
+            src={shot.src}
+            srcSet={shot.src2x ? `${shot.src} 1440w, ${shot.src2x} 2880w` : undefined}
+            sizes="(max-width: 900px) 100vw, 60vw"
+            width={shot.width}
+            height={shot.height}
+            alt=""
+            loading={first ? "eager" : "lazy"}
+            fetchPriority={first ? "high" : "auto"}
+            decoding="async"
+            style={{ "--pan": `${(-pan * 100).toFixed(2)}%` } as React.CSSProperties}
+          />
+        ) : (
+          <span className="show-empty">{p.ticker ? `$${p.ticker}` : p.name}</span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+function Showcase({ p, i, total }: { p: WallProject; i: number; total: number }) {
+  return (
+    <li className="show">
+      <article className="show-card" aria-labelledby={`show-${p.slug}`}>
+        <div className="show-text">
+          <p className="show-count">
+            {pad2(i + 1)} of {total} · {month(p.raiseDate, "long") ?? "date not recorded"}
+          </p>
+          <h2 id={`show-${p.slug}`} className="show-name">
+            <Link href={`/p/${p.slug}`} className="no-underline">
+              {p.name}
+            </Link>
+          </h2>
+          <p className="show-meta">
+            {p.ticker ? `$${p.ticker} · ` : ""}
+            {p.launchpad} · {p.category}
+          </p>
+
+          {p.claim?.text ? (
+            <figure className="show-claim">
+              <blockquote>“{p.claim.text}”</blockquote>
+              <figcaption>
+                In their words, from{" "}
+                <a href={p.claim.url} target="_blank" rel="noopener noreferrer nofollow">
+                  {host(p.claim.url)}
+                </a>
+                , read {date(p.claim.capturedAt)}. A claim, not something we checked.
+              </figcaption>
+            </figure>
+          ) : (
+            <p className="show-claim-none">{p.claim ? "Their site gives no one-line description." : "We haven't read their site's description yet."}</p>
+          )}
+
+          <dl className="show-facts">
+            <div>
+              <dt>Raised</dt>
+              <dd>{p.raisedUsd !== null ? usd(p.raisedUsd, { compact: true }) : <span className="text-grey">? Unknown</span>}</dd>
+            </div>
+            <div>
+              <dt>Market</dt>
+              <dd>
+                {p.liquidity === "none" ? "No pool yet" : p.liquidity === null ? <span className="text-grey">? Unknown</span> : `${usd(p.liquidity, { compact: true })} liquidity`}
+              </dd>
+            </div>
+            <div>
+              <dt>Flags</dt>
+              <dd className="tabular">
+                <span className="text-red">✕ {p.red}</span> <span className="text-green">✓ {p.green}</span> <span className="text-grey">? {p.unknown}</span>
+                <span className="sr-only">
+                  {p.red} red, {p.green} green, {p.unknown} unknown
+                </span>
+              </dd>
+            </div>
+          </dl>
+
+          <Link href={`/p/${p.slug}`} className="btn no-underline">
+            See the evidence <span aria-hidden>→</span>
+          </Link>
+        </div>
+        <Frame p={p} first={i === 0} />
+      </article>
+    </li>
+  );
+}
+
+/** Discover: one pinned section per raise, newest first. While a section is pinned, the project's own site scrolls inside its frame. */
+export function DiscoverWall({ projects, rows, nowIso }: { projects: WallProject[]; rows: ProjectSummaryRow[]; nowIso: string }) {
+  const [view, setView] = useState<"showcase" | "table">("showcase");
+  const dated = projects.map((p) => p.raiseDate).filter((d): d is string => Boolean(d)).sort();
+
+  return (
+    <div>
+      <BoreHead
+        title="Discover"
+        lede={`${projects.length} Solana startup raises, newest first. Keep scrolling: each project's own site scrolls in its frame, with what they say they do and what we checked beside it.`}
+        readings={[
+          ["Raises", String(projects.length)],
+          ["Newest", month(dated.at(-1) ?? null, "long") ?? "not recorded"],
+          ["Oldest", month(dated[0] ?? null, "long") ?? "not recorded"],
+          ["Order", "raise date"],
+        ]}
+      >
+        <div className="wall-toggle" role="group" aria-label="View">
+          <button type="button" aria-pressed={view === "showcase"} onClick={() => setView("showcase")}>
+            Showcase
+          </button>
+          <button type="button" aria-pressed={view === "table"} onClick={() => setView("table")}>
+            Table
+          </button>
+        </div>
+      </BoreHead>
+
+      {view === "table" ? (
+        <div className="page-enter">
+          <ProjectsTable rows={rows} nowIso={nowIso} />
+        </div>
+      ) : (
+        <ol className="show-list">
+          {projects.map((p, i) => (
+            <Showcase key={p.slug} p={p} i={i} total={projects.length} />
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}

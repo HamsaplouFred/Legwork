@@ -32,8 +32,9 @@ export default async function WalletResultPage(props: PageProps<"/wallet/[addres
   const untracked = balances.length - tracked.length;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8 pt-4">
       <h1 className="page-title">Check my bag</h1>
+      <div className="depth-rule" aria-hidden />
       <WalletForm initial={valid ? address : ""} />
       {!valid ? (
         <p className="text-red" role="alert">
@@ -53,7 +54,7 @@ export default async function WalletResultPage(props: PageProps<"/wallet/[addres
           </p>
           {tracked.length === 0 ? (
             <p className="text-sm">
-              None of this wallet&apos;s tokens are startup tokens we track. <Link href="/">See what we track</Link>.
+              None of this wallet&apos;s tokens are startup tokens we track. <Link href="/discover">See what we track</Link>.
             </p>
           ) : (
             <ul className="grid gap-3 md:grid-cols-2">

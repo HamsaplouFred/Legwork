@@ -1,36 +1,94 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BoreHead } from "@/components/BoreHead";
 import { Source } from "@/components/ui";
-import { recentChanges } from "@/lib/changes";
-import { date } from "@/lib/format";
+import { groupChanges, recentChanges, type ChangeGroup as Group } from "@/lib/changes";
+import { ago, date } from "@/lib/format";
 
-export const metadata: Metadata = { title: "What changed", description: "The newest facts we recorded or saw change, across every tracked project." };
+export const metadata: Metadata = {
+  title: "What changed",
+  description: "The newest facts we recorded or saw change, across every tracked project.",
+  alternates: { canonical: "/changes" },
+};
 export const revalidate = 300;
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+function ProjectChanges({ g, now }: { g: Group; now: Date }) {
+  const changed = g.rows.filter((r) => r.changed).length;
+  const areas = [...new Set(g.rows.map((r) => r.category))].join(", ");
+  return (
+    <li className="log-row changes-row">
+      <div className="changes-line">
+        <Link href={`/p/${g.slug}`} className="project-link">
+          {g.name}
+        </Link>
+        <span className="text-muted">{areas}</span>
+        <span className="tabular text-sm">
+          {changed > 0 && <span className="text-accent">{plural(changed, "change")}</span>}
+          {changed > 0 && changed < g.rows.length && <span className="text-muted"> · </span>}
+          {g.rows.length - changed > 0 && <span className="text-muted">{plural(g.rows.length - changed, "first record")}</span>}
+        </span>
+      </div>
+      <details className="changes-detail">
+        <summary>Show the {plural(g.rows.length, "fact")}</summary>
+        <ul>
+          {g.rows.map((r) => (
+            <li key={r.id}>
+              <span className={r.changed ? "text-accent" : "text-muted"}>{r.changed ? "Changed" : "First record"}</span>
+              <a href={`/p/${r.slug}#ev-${r.id}`} className="font-mono text-text">
+                {r.key}
+              </a>
+              <span className="text-muted">{r.kind}</span>
+              <Source url={r.sourceUrl} checkedAt={r.at} now={now} />
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
+  );
+}
 
 export default async function ChangesPage() {
   const now = new Date();
   const rows = await recentChanges();
   const changed = rows.filter((r) => r.changed).length;
+  const days = groupChanges(rows);
+  const projects = new Set(rows.map((r) => r.slug)).size;
   return (
-    <div className="space-y-4">
-      <h1 className="page-title">What changed</h1>
-      <p className="max-w-3xl text-muted">
-        The newest {rows.length} facts we recorded, newest first. <strong className="text-text">{changed}</strong> of them changed
-        a value we already had; the rest are first records. Telegram alerts (/watch, /unwatch, /raises, /digest) will send these
-        for the projects you watch. <span className="text-xs">(Not live yet: needs the bot token.)</span>
-      </p>
-      <ul className="divide-y divide-border rounded-xl border border-border">
-        {rows.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-baseline gap-x-3 px-3 py-2 text-sm">
-            <span className="tabular w-24 shrink-0 text-xs text-muted">{r.at ? date(r.at) : "?"}</span>
-            <span className={`w-20 shrink-0 text-xs ${r.changed ? "text-accent" : "text-muted"}`}>{r.changed ? "Changed" : "First record"}</span>
-            <Link href={`/p/${r.slug}#ev-${r.id}`} className="font-medium text-text hover:text-accent">{r.name}</Link>
-            <span className="text-muted">{r.category} · {r.key}</span>
-            <span className="text-xs text-muted">{r.kind}</span>
-            <Source url={r.sourceUrl} checkedAt={r.at} now={now} />
-          </li>
-        ))}
-      </ul>
+    <div>
+      <BoreHead
+        title="What changed"
+        lede={
+          <>
+            The newest {rows.length} facts we recorded, newest first. {changed} of {rows.length} changed a value we already had; the rest
+            are first records. Telegram alerts for the projects you watch are not live yet.
+          </>
+        }
+        readings={[
+          ["Facts", String(rows.length)],
+          ["Changed", `${changed} of ${rows.length}`],
+          ["Projects", String(projects)],
+          ["Latest", rows[0]?.at ? ago(rows[0].at, now) : "not recorded"],
+        ]}
+      />
+      {days.map((d) => (
+        <section key={d.day} className="stratum" aria-labelledby={`day-${d.day}`}>
+          <div className="stratum-head">
+            <h2 id={`day-${d.day}`} className="section-title">
+              {d.day === "unknown" ? "Date not recorded" : date(d.day)}
+            </h2>
+            <p className="stratum-reading">
+              {plural(d.count, "fact")} · {plural(d.groups.length, "project")}
+            </p>
+          </div>
+          <ul className="stratum-body divide-y divide-border">
+            {d.groups.map((g) => (
+              <ProjectChanges key={g.slug} g={g} now={now} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

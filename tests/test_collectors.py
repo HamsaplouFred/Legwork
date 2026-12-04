@@ -34,6 +34,10 @@ def seeded(session):
 def compute_http() -> FakeHttp:
     """Everything the Compute project needs: recorded where possible, synthetic otherwise."""
     http = FakeHttp()
+    # the website collector must obey robots.txt: this one allows no extra pages
+    http.add_get(
+        "https://decentralizedcompute.company/robots.txt", 200, "User-agent: *\nDisallow: /"
+    )
     # the seed URL has a trailing slash added by validation
     largest, accounts = synthetic.holders()
     mint = synthetic.COMPUTE_MINT

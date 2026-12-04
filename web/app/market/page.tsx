@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { BoreHead } from "@/components/BoreHead";
 import { listProjects, listRaises } from "@/lib/data";
 import { query } from "@/lib/db";
 import { usd } from "@/lib/format";
 import { RULES, RULE_ORDER } from "@/lib/rules";
 
-export const metadata: Metadata = { title: "Market overview", description: "Every tracked raise in one view, with how many projects each number is based on." };
+export const metadata: Metadata = {
+  title: "Market overview",
+  description: "Every tracked raise in one view, with how many projects each number is based on.",
+  alternates: { canonical: "/market" },
+};
 export const revalidate = 300;
 
 const COLOR_CLS = { red: "text-red", green: "text-green", info: "text-muted" } as const;
@@ -28,44 +33,72 @@ export default async function MarketPage() {
     return { yes: count(true), no: count(false), unknown: count(null) };
   };
 
+  const live = raises.filter((r) => r.status === "live" || r.status === "upcoming").length;
+
   return (
-    <div className="space-y-6">
-      <h1 className="page-title">Market overview</h1>
-      <p className="max-w-3xl text-muted">Every number says how many projects it rests on. Unknowns are counted, never dropped.</p>
-      <div className="grid gap-3 sm:grid-cols-4">
-        <Tile label="Projects tracked" value={String(n)} sub={byPad.map(([k, v]) => `${k} ${v}`).join(" · ")} />
-        <Tile label="Total raised" value={usd(totalRaised, { compact: true })} sub={`from ${raised.length} of ${raises.length} raises with a known amount`} />
-        <Tile label="Have a market" value={`${withMarket} of ${n}`} sub="a DEX pool was found" />
-        <Tile label="Live or upcoming raises" value={String(raises.filter((r) => r.status === "live" || r.status === "upcoming").length)} sub="no launchpad feed connected yet" />
-      </div>
-      <section className="space-y-2">
-        <h2 className="section-title">Flags across all projects</h2>
-        <table className="w-full max-w-3xl text-left text-sm">
-          <thead className="text-muted"><tr><th className="py-1">Flag or note</th><th>Triggered</th><th>Checked, not found</th><th>Unknown</th></tr></thead>
-          <tbody className="tabular divide-y divide-border">
-            {RULE_ORDER.map((id) => {
-              const r = RULES[id];
-              const s = stats(id);
-              return (
-                <tr key={id}>
-                  <th scope="row" className={`py-2 font-medium ${r ? COLOR_CLS[r.color] : ""}`}>{r?.title ?? id}</th>
-                  <td>{s.yes} of {n}</td><td>{s.no} of {n}</td><td className="text-grey">{s.unknown} of {n}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+    <div>
+      <BoreHead
+        title="Overview"
+        lede="The whole market at once. Every number says how many projects it rests on."
+        readings={[
+          ["Projects", String(n)],
+          ["Raises", String(raises.length)],
+          ["Checks", String(RULE_ORDER.length)],
+        ]}
+      />
+
+      <dl className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="Projects tracked" value={String(n)} sub={byPad.map(([k, v]) => `${k} ${v}`).join(" · ")} />
+        <Stat label="Raised in total" value={usd(totalRaised, { compact: true })} sub={`${raised.length} of ${raises.length} raises have a known amount`} />
+        <Stat label="Trading on a DEX" value={`${withMarket} of ${n}`} sub="a pool was found" />
+        <Stat label="Raising now" value={String(live)} sub={live === 0 ? "no launchpad feed yet" : "live or upcoming"} />
+      </dl>
+
+      <section aria-labelledby="flags-h" className="stratum mt-20">
+        <div className="stratum-head">
+        <h2 id="flags-h" className="section-title">What the checks found</h2>
+        <p className="stratum-reading">found · clear · not checked</p>
+        </div>
+        <div className="stratum-body">
+        <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          <span><span className="flag-key flag-key-yes" aria-hidden /> Found</span>
+          <span><span className="flag-key flag-key-no" aria-hidden /> Checked, clear</span>
+          <span><span className="flag-key flag-key-unknown" aria-hidden /> ? Unknown</span>
+        </p>
+        <ul className="mt-6 divide-y divide-border border-y border-border">
+          {RULE_ORDER.map((id) => {
+            const r = RULES[id];
+            const s = stats(id);
+            const icon = r?.color === "green" ? "✓" : r?.color === "info" ? "•" : "✕";
+            return (
+              <li key={id} className="log-row grid gap-x-8 gap-y-2 py-4 md:grid-cols-[minmax(0,20rem)_1fr_7rem] md:items-center">
+                <span>
+                  <span className={r ? COLOR_CLS[r.color] : ""} aria-hidden>{icon}</span> {r?.title ?? id}
+                </span>
+                <span className="flag-bar" role="img" aria-label={`${s.yes} found, ${s.no} clear, ${s.unknown} unknown, of ${n}`}>
+                  <span className="flag-key-yes" style={{ flexGrow: s.yes }} />
+                  <span className="flag-key-no" style={{ flexGrow: s.no }} />
+                  <span className="flag-key-unknown" style={{ flexGrow: s.unknown }} />
+                </span>
+                <span className="tabular text-sm text-muted md:text-right">
+                  <span className="text-text">{s.yes}</span> found of {n}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        </div>
       </section>
     </div>
   );
 }
 
-function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
+function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="panel">
-      <p className="text-xs text-muted">{label}</p>
-      <p className="tabular text-2xl font-semibold">{value}</p>
-      <p className="text-xs text-muted">{sub}</p>
+    <div className="border-t border-line-strong pt-4">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="stat-figure tabular mt-3">{value}</dd>
+      <dd className="mt-2 text-sm text-muted">{sub}</dd>
     </div>
   );
 }

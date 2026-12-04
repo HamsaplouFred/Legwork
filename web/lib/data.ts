@@ -282,7 +282,7 @@ export async function listRaises(): Promise<RaiseRow[]> {
 
 // ------------------------------------------------------------------ project page
 
-export type Person = { name: string; role: string; sourceUrl: string; xHandle: string | null; github: string | null };
+export type Person = { name: string; role: string; sourceUrl: string; xHandle: string | null; github: string | null; linkedin: string | null };
 export type Repo = { owner: string; name: string; url: string; isPrimary: boolean };
 export type WeekActivity = { weekStart: string; commits: number; repo: string };
 export type Snapshot = Record<string, unknown> & { ts: string | null };
@@ -330,7 +330,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
   // DATE columns are read as text: Postgres drivers return Date objects (in the machine's time zone), SQLite returns "YYYY-MM-DD".
   const rows = await query<Record<string, unknown>>(
     `SELECT p.*, CAST(p.launch_date AS TEXT) AS launch_day, l.name AS launchpad_name, l.slug AS launchpad_slug
-     FROM projects p JOIN launchpads l ON l.id = p.launchpad_id WHERE p.slug = ?`,
+     FROM projects p JOIN launchpads l ON l.id = p.launchpad_id WHERE p.slug = ? AND p.status = 'active'`,
     [slug],
   );
   const p = rows[0];
@@ -339,7 +339,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
   const [people, repos, evidence, flags, coverageRows, summaries, activity, tokenSnaps, treasurySnaps, proposals, known, raises] =
     await Promise.all([
       query<Record<string, unknown>>(
-        `SELECT pe.display_name, pe.x_handle, pe.github_username, pp.role, pp.source_url
+        `SELECT pe.display_name, pe.x_handle, pe.github_username, pe.linkedin_url, pp.role, pp.source_url
          FROM project_people pp JOIN people pe ON pe.id = pp.person_id WHERE pp.project_id = ? ORDER BY pe.id`,
         [id],
       ),
@@ -396,6 +396,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
       sourceUrl: String(x.source_url),
       xHandle: (x.x_handle as string) ?? null,
       github: (x.github_username as string) ?? null,
+      linkedin: (x.linkedin_url as string) ?? null,
     })),
     repos: repos.map((r) => ({ owner: String(r.owner), name: String(r.name), url: String(r.url), isPrimary: Boolean(bool(r.is_primary)) })),
     evidence: items,
