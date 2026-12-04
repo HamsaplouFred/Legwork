@@ -101,7 +101,12 @@ def score_market(v: View, card: Card) -> None:
     liq, h = m.liquidity(v), m.holders(v)
     deep = liq.known and liq.value >= MARKET_LIQUIDITY_USD
     wide = h.known and h.value >= MARKET_HOLDERS
-    liq_txt = f"liquidity ${liq.value:,.0f}" if liq.known else "liquidity unknown"
+    no_pool = liq.note == "no DEX pool"  # checked and found nothing, which is not unknown
+    liq_txt = (
+        f"liquidity ${liq.value:,.0f}"
+        if liq.known
+        else (liq.note if no_pool else "liquidity unknown")
+    )
     h_txt = f"{h.value:,.0f} holders" if h.known else "holders unknown"
     if not liq.known and not h.known:
         card.set("market", None, "Market not checked yet")

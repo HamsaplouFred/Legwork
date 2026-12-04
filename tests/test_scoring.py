@@ -46,6 +46,16 @@ def test_market_thresholds():
     assert c.score(view()).scores["market"] is None
 
 
+def test_market_no_pool_reason_says_checked_not_unknown():
+    """protects=the Market reason shown on project pages; fails_when=a checked 'no DEX pool'
+    reads as 'liquidity unknown'; no_claim=the score itself (0 is right: no pool, few holders)."""
+    card = c.score(
+        view({"market.dexscreener": {"pool_found": False}, "market.holder_count": {"value": 76}})
+    )
+    assert card.scores["market"] == 0
+    assert card.reasons["market"] == "no DEX pool; 76 holders"
+
+
 def test_build_accepts_verified_shipping_without_code():
     """The v1 lesson: closed-source businesses aren't marked down if shipping is verifiable."""
     app = view({"traction.app_store:apple:1": {"found": True, "name": "App", "version": "2.0"}})
