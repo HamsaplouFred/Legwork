@@ -25,6 +25,7 @@ from collectors.sources.base import Collector, Context, Skip, round_sig
 NAME = "x"
 API = "https://xquik.com/api/v1/x"
 PER_SEARCH = 100  # most posts one search returns (and bills)
+TIMEOUT_S = 60  # Xquik searches X live; 20s was too short in the first production run
 WINDOW = timedelta(days=7)
 NEW_ACCOUNT = timedelta(days=90)
 CONTEXT = "(solana OR metadao OR futarchy OR star.fun OR ICO OR raise)"
@@ -73,7 +74,8 @@ def _ts(value: str | None) -> datetime | None:
 
 
 def search(http: Http, key: str, query: str, since_id: str | None) -> list[dict[str, Any]]:
-    params = f"q={quote(query)}&queryType=Latest&limit={PER_SEARCH}"
+    # mode=standard: one plain page; the default "fullest results" mode timed out on every search
+    params = f"q={quote(query)}&queryType=Latest&mode=standard&limit={PER_SEARCH}"
     if since_id:
         params += f"&sinceId={since_id}"
     else:
@@ -260,9 +262,10 @@ class XCollector(Collector):
 
     def __init__(self) -> None:
         self.profiles: dict[str, dict[str, Any]] = {}
+        self.down: str | None = None  # first search failure this run: later projects skip
 
     def prepare(self, ctx: Context, projects: list[Project]) -> None:
-        self.profiles = {}
+        self.profiles, self.down = {}, None
         key = ctx.settings.xquik_api_key
         handles = sorted(
             {p.x_handle for p in projects if p.x_handle} | set(founder_handles(ctx.session))
@@ -299,8 +302,15 @@ class XCollector(Collector):
                 source_url=f"https://x.com/{user['username']}", collector=NAME,
             )  # fmt: skip
         self._record_founders(ctx, project)
+        if self.down:
+            raise Skip(f"X search failed earlier this run ({self.down[:80]})")
         since = newest_id(ctx.session, project_id=project.id, how="project")
-        store(ctx.session, search(ctx.http, key, query, since), project.id, "project")
+        try:
+            found = search(ctx.http, key, query, since)
+        except XquikError as exc:
+            self.down = str(exc)
+            raise
+        store(ctx.session, found, project.id, "project")
         ctx.record(
             project, kind="claim", category="social", key="social.x_chatter",
             value=chatter(ctx.session, project.id, ctx.hour),

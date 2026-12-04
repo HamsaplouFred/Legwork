@@ -20,7 +20,7 @@ export type { Category, Coverage, EvidenceItem, FlagRow, ProjectSummaryRow, Sour
 
 // ------------------------------------------------------------------ evidence helpers
 
-type EvidenceDb = {
+export type EvidenceDb = {
   id: number;
   project_id: number;
   key: string;
@@ -33,7 +33,7 @@ type EvidenceDb = {
   collector: string;
 };
 
-function toItem(r: EvidenceDb): EvidenceItem {
+export function toItem(r: EvidenceDb): EvidenceItem {
   return {
     id: Number(r.id),
     key: r.key,
@@ -155,7 +155,7 @@ function flagColor(c: string): FlagRow["color"] {
   throw new Error(`Unknown flag colour: ${c}`);
 }
 
-async function allFlags(projectId?: number): Promise<Map<number, FlagRow[]>> {
+export async function allFlags(projectId?: number): Promise<Map<number, FlagRow[]>> {
   const rows = await query<{ project_id: number; rule_id: string; color: string; triggered: unknown; detail: string; evidence_ids: unknown }>(
     `SELECT project_id, rule_id, color, triggered, detail, evidence_ids FROM flags${projectId ? " WHERE project_id = ?" : ""} ORDER BY id`,
     projectId ? [projectId] : [],
@@ -282,7 +282,7 @@ export async function listRaises(): Promise<RaiseRow[]> {
 
 // ------------------------------------------------------------------ project page
 
-export type Person = { name: string; role: string; sourceUrl: string; xHandle: string | null; github: string | null; linkedin: string | null };
+export type Person = { id: number; name: string; role: string; sourceUrl: string; xHandle: string | null; github: string | null; linkedin: string | null };
 export type Repo = { owner: string; name: string; url: string; isPrimary: boolean };
 export type WeekActivity = { weekStart: string; commits: number; repo: string };
 export type Snapshot = Record<string, unknown> & { ts: string | null };
@@ -339,7 +339,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
   const [people, repos, evidence, flags, coverageRows, summaries, activity, tokenSnaps, treasurySnaps, proposals, known, raises] =
     await Promise.all([
       query<Record<string, unknown>>(
-        `SELECT pe.display_name, pe.x_handle, pe.github_username, pe.linkedin_url, pp.role, pp.source_url
+        `SELECT pe.id, pe.display_name, pe.x_handle, pe.github_username, pe.linkedin_url, pp.role, pp.source_url
          FROM project_people pp JOIN people pe ON pe.id = pp.person_id WHERE pp.project_id = ? ORDER BY pe.id`,
         [id],
       ),
@@ -391,6 +391,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
     xHandle: (p.x_handle as string) ?? null,
     launchpad: { name: String(p.launchpad_name), slug: String(p.launchpad_slug), url: (p.launchpad_url as string) ?? null },
     people: people.map((x) => ({
+      id: Number(x.id),
       name: String(x.display_name),
       role: String(x.role),
       sourceUrl: String(x.source_url),

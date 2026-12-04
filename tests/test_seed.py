@@ -79,7 +79,9 @@ def test_people_never_merged_on_name_alone(session):
                 .where(ProjectPerson.person_id == person.id)
             )
             assert n == 1
-        assert person.is_anonymous is None  # never inferred
+        # never inferred: set only where the project itself files the person as pseudonymous
+        filed = {"Sheldon", "Bytes", "Gitchad", "Donkey"}  # P2P's Blockworks disclosure
+        assert person.is_anonymous is (True if person.display_name in filed else None)
 
 
 def test_rejects_bad_rows():
@@ -103,3 +105,21 @@ def test_merge_primary_wins():
     (m,) = merge_seeds([a], [b])
     assert m.name == "A" and str(m.website_url).startswith("https://a.example")
     assert m.deployer_wallet == "W" * 32
+
+
+def test_filed_prior_experience_is_a_sourced_claim(session):
+    from collectors.models import Evidence
+
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")  # idempotent
+    hunter = session.scalar(select(Person).where(Person.display_name == "Hunter Monk"))
+    rows = session.scalars(select(Evidence).where(Evidence.person_id == hunter.id)).all()
+    assert len(rows) == 1
+    ev = rows[0]
+    assert (ev.kind, ev.category) == ("claim", "team")
+    assert "LiberEX" in ev.value_json["text"]
+    assert ev.source_url == "https://app.blockworks.com/projects/laso-finance/disclosures"
+    # the project said so: P2P files its team under pseudonyms
+    gitchad = session.scalar(select(Person).where(Person.display_name == "Gitchad"))
+    assert gitchad.is_anonymous is True
+    assert hunter.is_anonymous is None

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { bool, json, sqlitePath, toPg, ts } from "./db";
 import { ago, date, shortAddress, usd } from "./format";
+import { groupPeople, personKey } from "./people";
 import { isSolanaAddress, parseBalances, tokenBalances } from "./solana";
 
 const CARS = "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta";
@@ -97,5 +98,28 @@ describe("groupChanges", () => {
     expect(days[0]?.count).toBe(3);
     expect(days[0]?.groups.map((g) => g.slug)).toEqual(["a", "b"]);
     expect(days[0]?.groups[0]?.rows.map((r) => r.id)).toEqual([3, 1]);
+  });
+});
+
+describe("people across projects", () => {
+  const row = (id: number, slug: string, links: { github?: string; xHandle?: string; linkedin?: string }) => ({
+    id, name: `P${id}`, github: links.github ?? null, xHandle: links.xHandle ?? null, linkedin: links.linkedin ?? null, anonymous: null,
+    role: "Founder", sourceUrl: "https://src", projectId: id * 10, slug, projectName: slug, status: "active", launchDate: null,
+  });
+  test("rows sharing any published link join into one person", () => {
+    const groups = groupPeople([
+      row(1, "a", { github: "Ada" }),
+      row(2, "b", { github: "ada", xHandle: "ada_x" }),
+      row(3, "c", { xHandle: "ADA_X" }),
+      row(4, "d", { xHandle: "someone_else" }),
+    ]);
+    expect(groups.length).toBe(2);
+    const ada = groups.find((g) => g.key === "gh-ada")!;
+    expect(ada.projects.map((p) => p.slug).sort()).toEqual(["a", "b", "c"]);
+    expect(ada.ids).toEqual([1, 2, 3]);
+  });
+  test("a person with no links is never joined to anyone", () => {
+    expect(groupPeople([row(5, "e", {}), row(6, "f", {})]).length).toBe(2);
+    expect(personKey({ id: 5, github: null, xHandle: null, linkedin: "https://linkedin.com/in/ada/" })).toBe("li-ada");
   });
 });

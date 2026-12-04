@@ -46,10 +46,10 @@
   github_owner: umbra-defi
   repos: []
   team:
-    - {display_name: "Krutarth Shah", role: "co-founder, CEO", x_handle: kru_tweets, source_url: https://app.blockworks.com/projects/umbra/disclosures}
-    - {display_name: "Calisto Abel", role: "co-founder, CTO", x_handle: typi_cal_, source_url: https://app.blockworks.com/projects/umbra/disclosures}
-    - {display_name: "Pranay Milind Bagde", role: "co-founder, CPO", source_url: https://app.blockworks.com/projects/umbra/disclosures}
-    - {display_name: "Abbas Shaikh", role: "COO", source_url: https://app.blockworks.com/projects/umbra/disclosures}
+    - {display_name: "Krutarth Shah", role: "co-founder, CEO", x_handle: kru_tweets, source_url: https://app.blockworks.com/projects/umbra/disclosures, prior_experience: "Bachelor's in Transportation Design (IAAD); Member at Superteam India; former Lead Designer at Goatfish and Pulse."}
+    - {display_name: "Calisto Abel", role: "co-founder, CTO", x_handle: typi_cal_, source_url: https://app.blockworks.com/projects/umbra/disclosures, prior_experience: "B.Tech in IT (NITK Surathkal); GSoC contributor to Haiku OS; contributor to Braidpool; Research Intern at IISc Bangalore."}
+    - {display_name: "Pranay Milind Bagde", role: "co-founder, CPO", source_url: https://app.blockworks.com/projects/umbra/disclosures, prior_experience: "B.Tech in Mechanical Engineering (NITK Surathkal); Product Designer for startups like CREX, CRIB, and Reidius Infra; Framer Partner."}
+    - {display_name: "Abbas Shaikh", role: "COO", source_url: https://app.blockworks.com/projects/umbra/disclosures, prior_experience: "Experience with MetaDAO (Onboarding/Scout) and Superteam (Bounty Lead); former Marketing Lead at IBW."}
   notes: "Monthly budget raised from $100K to $150K in Oct 2026, which shortens the 17.6-month runway figure."
 
 - slug: avici
@@ -67,9 +67,9 @@
   github_owner: Avici-Labs
   repos: []
   team:
-    - {display_name: "Sitaram Kakarlamudi", role: "co-founder, CEO", source_url: https://app.blockworks.com/projects/avici-money/disclosures}
-    - {display_name: "Abhishek Tiwari", role: "co-founder, COO", source_url: https://app.blockworks.com/projects/avici-money/disclosures}
-    - {display_name: "Varun Lohade", role: "co-founder, engineer", source_url: https://app.blockworks.com/projects/avici-money/disclosures}
+    - {display_name: "Sitaram Kakarlamudi", role: "co-founder, CEO", source_url: https://app.blockworks.com/projects/avici-money/disclosures, prior_experience: "Previously built Librty, formerly Higin, a blockchain gaming infrastructure company backed by NFX and Polygon Ventures."}
+    - {display_name: "Abhishek Tiwari", role: "co-founder, COO", source_url: https://app.blockworks.com/projects/avici-money/disclosures, prior_experience: "Previously built Librty and, before that, a decentralized freelancing platform using smart-contract-based automatic settlements."}
+    - {display_name: "Varun Lohade", role: "co-founder, engineer", source_url: https://app.blockworks.com/projects/avici-money/disclosures, prior_experience: "Previously built Librty as a mobile developer."}
   notes: "Exploit on 28 Aug 2026: 1,685 users lost $500,859 through a third-party (Rain) card contract; Avici said it would reimburse in full. Trading below the amount raised ($3.1M valuation vs $3.5M raised). Public GitHub quiet since July."
 
 - slug: omnipair
@@ -104,8 +104,8 @@
   launch_date: 2026-07-17
   repos: []
   team:
-    - {display_name: "Shrikant Bhalerao", role: "founder, CEO", source_url: https://app.blockworks.com/projects/credible-finance/disclosures}
-    - {display_name: "Akshay Soam", role: "founder, CTO", source_url: https://app.blockworks.com/projects/credible-finance/disclosures}
+    - {display_name: "Shrikant Bhalerao", role: "founder, CEO", source_url: https://app.blockworks.com/projects/credible-finance/disclosures, prior_experience: "Built healthcare fintech Kiwimoney, which exited to Anq. 14+ years in payments: Gemalto (acquired by Thales), CellPoint Digital, Anatwine (acquired by Zalando), Oracle, and crypto-backed credit at Nexo."}
+    - {display_name: "Akshay Soam", role: "founder, CTO", source_url: https://app.blockworks.com/projects/credible-finance/disclosures, prior_experience: "10+ years across fintech, gaming and payments at YooZoo Games and HSBC; Master's in AI/ML from Liverpool John Moores University."}
   notes: "No public GitHub (closed-source B2B payments business)."
 
 - slug: p2p-protocol
@@ -122,10 +122,10 @@
   launch_date: 2026-04-01
   repos: []
   team:
-    - {display_name: "Sheldon", role: "co-founder, CEO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures}
-    - {display_name: "Bytes", role: "co-founder, CTO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures}
-    - {display_name: "Gitchad", role: "co-CEO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures}
-    - {display_name: "Donkey", role: "COO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures}
+    - {display_name: "Sheldon", role: "co-founder, CEO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures, prior_experience: "Alumnus of a top Indian engineering institute; previously scaled a food delivery business to about $2M annual revenue before exit to a leading Indian food delivery platform.", is_anonymous: true}
+    - {display_name: "Bytes", role: "co-founder, CTO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures, prior_experience: "Former engineer at a leading Indian crypto exchange and a prominent ZK-proof protocol.", is_anonymous: true}
+    - {display_name: "Gitchad", role: "co-CEO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures, prior_experience: "Former co-founder of two established Cosmos-ecosystem protocols.", is_anonymous: true}
+    - {display_name: "Donkey", role: "COO", source_url: https://app.blockworks.com/projects/p2p-protocol/disclosures, prior_experience: "Former COO of Brazil's largest food and beverage franchise.", is_anonymous: true}
   notes: "Only 564 holders despite a $6M raise. Product runs on Base; Solana deployment described as coming next (Pine Analytics). No public GitHub linked."
 
 - slug: solomon
@@ -142,9 +142,9 @@
   launch_date: 2025-11-18
   repos: []
   team:
-    - {display_name: "Hamza Choudhry", role: "founder", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures}
-    - {display_name: "Joshua Richardson", role: "CTO", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures}
-    - {display_name: "Stephen Ptucha", role: "head of growth", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures}
+    - {display_name: "Hamza Choudhry", role: "founder", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures, prior_experience: "Engineer with 10+ years building critical systems for major airports and BlackBerry OS and developing EtherNet/IP standards; founded XiWATT in 2017 (renewable energy yield onchain), then a stealth NFT lending protocol."}
+    - {display_name: "Joshua Richardson", role: "CTO", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures, prior_experience: "Founder of Bamboo Relay (0x relayer); built trading infrastructure across DeFi, CEXs and onchain routing, including an FTX market-making operation (~$400M monthly volume)."}
+    - {display_name: "Stephen Ptucha", role: "head of growth", source_url: https://app.blockworks.com/projects/solomon-labs/disclosures, prior_experience: "Led PayPal's U.S. consumer crypto platform and PYUSD; fintech operator across GE Capital, Synchrony, PayPal and Venmo."}
   notes: "TVL is real but reported revenue is near zero. No public GitHub."
 
 - slug: loyal
@@ -162,10 +162,10 @@
   github_owner: loyal-labs
   repos: []
   team:
-    - {display_name: "Chris Cherniakov", role: "co-founder", x_handle: candyflipline, source_url: https://app.blockworks.com/projects/loyal/disclosures}
-    - {display_name: "Rodion Aleksandrov", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures}
-    - {display_name: "Basil Tiselko", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures}
-    - {display_name: "Vasiliy Kondyrev", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures}
+    - {display_name: "Chris Cherniakov", role: "co-founder", x_handle: candyflipline, source_url: https://app.blockworks.com/projects/loyal/disclosures, prior_experience: "Co-founded Telemetree Inc (Telegram data platform); product and development lead; background in applied math, computer science and AI research."}
+    - {display_name: "Rodion Aleksandrov", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures, prior_experience: "Co-founded Telemetree Inc (Telegram data platform); marketing and BD lead; background in physics and technical operations."}
+    - {display_name: "Basil Tiselko", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures, prior_experience: "Co-founded Telemetree Inc (Telegram data platform); AI and research lead; background in computational neuroscience, physics and network science."}
+    - {display_name: "Vasiliy Kondyrev", role: "co-founder", source_url: https://app.blockworks.com/projects/loyal/disclosures, prior_experience: "Co-founded Telemetree Inc (Telegram data platform); community, legal and operations lead; background in philosophy, graph theory, crypto investing and partnerships."}
   notes: "Valuation ($1.4M) is below the $2.5M raised. Almost no trading: 24h volume ~$0 (Phantom); DexScreener lists no pool. TVL falling."
 
 - slug: jurassic-finance
@@ -182,8 +182,8 @@
   launch_date: 2026-05-15
   repos: []
   team:
-    - {display_name: "Aleksandar Pavlovic", role: "CEO", source_url: https://app.blockworks.com/projects/jurassic-finance/disclosures}
-    - {display_name: "Vukan Ljubojevic", role: "COO", source_url: https://app.blockworks.com/projects/jurassic-finance/disclosures}
+    - {display_name: "Aleksandar Pavlovic", role: "CEO", source_url: https://app.blockworks.com/projects/jurassic-finance/disclosures, prior_experience: "3 years marketing at LandX (farmland commodity tokenization on Ethereum); Project Manager studies, PMC University Belgrade."}
+    - {display_name: "Vukan Ljubojevic", role: "COO", source_url: https://app.blockworks.com/projects/jurassic-finance/disclosures, prior_experience: "Founder of Blockformer (Solana creative studio) and Ownership Media; former Marketing Manager at a multi-chain NFT marketplace; Communications degree, Bar-Ilan University."}
   notes: "Real-world-asset business (dinosaur fossils), not a software product."
 
 - slug: play-playu3pk
@@ -217,8 +217,8 @@
   launch_date: 2026-07-04
   repos: []
   team:
-    - {display_name: "Hunter Monk", role: "founder", source_url: https://app.blockworks.com/projects/laso-finance/disclosures}
-    - {display_name: "Daniel Kelly", role: "marketing and UX", source_url: https://app.blockworks.com/projects/laso-finance/disclosures}
+    - {display_name: "Hunter Monk", role: "founder", source_url: https://app.blockworks.com/projects/laso-finance/disclosures, prior_experience: "Software engineering and product development; prior work at Meta in Virtual Reality Labs; Swift/iOS and AR contract work; earlier products Tavern.fm, Compose.art, Timelock and Two Squared; developed and exited LiberEX."}
+    - {display_name: "Daniel Kelly", role: "marketing and UX", source_url: https://app.blockworks.com/projects/laso-finance/disclosures, prior_experience: "Community management and customer experience in crypto; built communities for 80+ projects through ICOs; managed EMEA customer experience for Exodus Wallet."}
   notes: "24h trading volume $78. Top 10 holders 93%."
 
 - slug: compute-4wtwlfkm
@@ -306,10 +306,10 @@
   launch_date: 2026-10-11
   repos: []
   team:
-    - {display_name: "Tim Williams", role: "CEO", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures}
-    - {display_name: "Jonathan Williams", role: "CFO", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures}
-    - {display_name: "Joseph Williams", role: "COO", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures}
-    - {display_name: "Jason Heron", role: "head of marketing", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures}
+    - {display_name: "Tim Williams", role: "CEO", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures, prior_experience: "Vector/Tensor and Backpack."}
+    - {display_name: "Jonathan Williams", role: "CFO", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures, prior_experience: "No prior Web3 experience (as filed)."}
+    - {display_name: "Joseph Williams", role: "COO", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures, prior_experience: "No prior Web3 experience (as filed)."}
+    - {display_name: "Jason Heron", role: "head of marketing", source_url: https://app.blockworks.com/projects/the-syndicate/disclosures, prior_experience: "Vector/Tensor and Backpack."}
   notes: "24h trading volume $30. 233 holders."
 
 - slug: ordr
@@ -327,10 +327,10 @@
   github_owner: CHA0S-LABS
   repos: []
   team:
-    - {display_name: "Vinaya Prasad R", role: "co-founder, CEO", x_handle: Vinayapr23, source_url: https://app.blockworks.com/projects/ordr/disclosures}
-    - {display_name: "Avhi Mazumder", role: "co-founder, CTO", x_handle: avhidotsol, source_url: https://app.blockworks.com/projects/ordr/disclosures}
-    - {display_name: "Manoj Dasari", role: "co-founder, CIO", x_handle: boomheadvt, source_url: https://app.blockworks.com/projects/ordr/disclosures}
-    - {display_name: "Arjun Cheviri", role: "co-founder, COO", x_handle: 4rjunc, source_url: https://app.blockworks.com/projects/ordr/disclosures}
+    - {display_name: "Vinaya Prasad R", role: "co-founder, CEO", x_handle: Vinayapr23, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "4+ years professional experience, 2 on Solana; writes sBPF assembly; contributor to Blueshift and Agave; Arcium fellow; top of class in the Solana Foundation x Rektoff Rust Security program."}
+    - {display_name: "Avhi Mazumder", role: "co-founder, CTO", x_handle: avhidotsol, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "2+ years on Solana; contributor to Agave, Blueshift, Anchor and MagicBlock; built a transaction scheduler and a C implementation of Turbine shredding; winner of the Solana Privacy Hack."}
+    - {display_name: "Manoj Dasari", role: "co-founder, CIO", x_handle: boomheadvt, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "Shipped a Solana client extension merged into Surfpool; won the Chainlink Block Magic and Push BRB hackathons; top auditor in the Rektoff x Solana Foundation Rust Security program."}
+    - {display_name: "Arjun Cheviri", role: "co-founder, COO", x_handle: 4rjunc, source_url: https://app.blockworks.com/projects/ordr/disclosures, prior_experience: "4 years in software, 2+ on Solana; contributor to Agave, MagicBlock, Blueshift and TapeDrive; built lotry.fun; won 11+ hackathons; Solana Summer Fellowship 2024; Arcium Fellowship 2025; Master's in CS."}
   notes: "4 months of runway. Valuation below amount raised."
 
 - slug: mori-finance
@@ -347,5 +347,5 @@
   launch_date: 2026-11-13
   repos: []
   team:
-    - {display_name: "Pavan Katepalli", role: "founder", source_url: https://solana.com/podcasts/ownership/episodes/ownership-podcast-s2-e05-pavan-mori-finance-e3s9044}
+    - {display_name: "Pavan Katepalli", role: "founder", source_url: https://solana.com/podcasts/ownership/episodes/ownership-podcast-s2-e05-pavan-mori-finance-e3s9044, prior_experience: "Described on Solana's Ownership podcast (Nov 2026) as an options market maker who supplied most of LedgerX's liquidity before founding Mori."}
   notes: "Launched 3 weeks ago; runway not yet reported."

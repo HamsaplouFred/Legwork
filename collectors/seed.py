@@ -52,6 +52,10 @@ class SeedTeamMember(BaseModel):
     x_handle: str | None = None
     github_username: str | None = None
     linkedin_url: HttpUrl | None = None
+    # What the project filed about this person (e.g. a Blockworks disclosure): a claim, not checked.
+    prior_experience: str | None = None
+    # True only when the project itself says the person works under a pseudonym.
+    is_anonymous: bool | None = None
 
 
 class SeedRepo(BaseModel):
@@ -170,6 +174,8 @@ def _find_or_create_person(session: Session, project: Project, m: SeedTeamMember
         person.linkedin_url = str(m.linkedin_url)
     if m.github_username and not person.github_username:
         person.github_username = m.github_username.lstrip("@")
+    if m.is_anonymous is not None:
+        person.is_anonymous = m.is_anonymous
     session.flush()
     return person
 
@@ -230,6 +236,19 @@ def upsert_project(session: Session, sp: SeedProject, launchpads: dict[str, Laun
         else:
             link.role = m.role
             link.source_url = str(m.source_url)
+        if m.prior_experience:
+            record_evidence(
+                session,
+                project_id=project.id,
+                kind="claim",
+                category="team",
+                key=f"team.prior_experience:{person.id}",
+                value={"person": m.display_name, "text": m.prior_experience.strip()},
+                source_url=str(m.source_url),
+                fetched_at=SEED_COLLECTED_AT,
+                collector="seed",
+                person_id=person.id,
+            )
     session.flush()
     if sp.deployer_wallet and sp.launchpad_url:
         # The launchpad's claim about who deployed the token, kept as a sourced CLAIM so flags can

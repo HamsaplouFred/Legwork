@@ -81,20 +81,21 @@ def social(session: Session, http: Http | None = None, classify=None) -> list[st
     """X: wide feed searches, then each project's account and mentions, then AI triage of new
     posts (when an Anthropic key is set). Does nothing without an XQUIK_API_KEY."""
     from collectors.http import HttpClient
+    from collectors.sources.x import TIMEOUT_S as XQUIK_TIMEOUT_S
     from collectors.sources.x import XquikError, scan_feeds
 
     settings = get_settings()
     if not settings.xquik_api_key:
         log(logger, "social skipped", reason="no XQUIK_API_KEY")
         return []
-    http = http or HttpClient()
+    http = http or HttpClient(timeout=XQUIK_TIMEOUT_S)
     failures: list[str] = []
     try:
         new = scan_feeds(session, http, settings.xquik_api_key)
     except XquikError as exc:
         session.rollback()
         failures.append(f"x feeds: {exc}")
-        new = 0
+        new = None
     labelled = 0
     if classify is None and settings.anthropic_api_key:
         from collectors.ai.triage import anthropic_classifier
@@ -113,8 +114,9 @@ def social(session: Session, http: Http | None = None, classify=None) -> list[st
         except Exception as exc:
             session.rollback()
             failures.append(f"triage: {type(exc).__name__}: {exc}"[:300])
-    # after triage, so feed posts it links to a project count in that project's stats now
-    results = run(session, ["x"], None, http=http)
+    # after triage, so feed posts it links to a project count in that project's stats now; skipped
+    # when the feed search failed, since every project search would fail the same way
+    results = run(session, ["x"], None, http=http) if new is not None else {}
     from collectors.leads import build_leads
 
     leads = build_leads(session)

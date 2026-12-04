@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CommitChart, RunwayChart } from "@/components/LazyCharts";
 import { Card, CoverageBars, FlagCounts, FlagList, Source, Unknown } from "@/components/ui";
+import { TrackRecord } from "@/components/TrackRecord";
 import { WatchButton } from "@/components/WatchButton";
 import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail, type SummarySentence } from "@/lib/data";
 import { ago, count, date, host, shortAddress, usd } from "@/lib/format";
+import { listPeople, otherProjectsOf, type PersonProject } from "@/lib/people";
 import { TOPIC_LABEL } from "@/lib/radar";
 import sites from "@/public/shots/sites.json";
 import shots from "@/public/tiles/manifest.json";
@@ -113,6 +115,7 @@ function Header({ p, now }: { p: ProjectDetail; now: Date }) {
     p.launchpad.url && { href: p.launchpad.url, label: `${p.launchpad.name} page` },
   ].filter(Boolean) as { href: string; label: string }[];
   const lastChecked = p.evidence.map((e) => e.lastCheckedAt ?? "").sort().at(-1);
+  const tradable = p.mint && !liquidityOf(p.latest).noPool;
   return (
     <header className="project-hero">
       <div>
@@ -144,9 +147,15 @@ function Header({ p, now }: { p: ProjectDetail; now: Date }) {
             </li>
           )}
         </ul>
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap items-center gap-4">
           <WatchButton slug={p.slug} name={p.name} withLabel />
+          {tradable && (
+            <a href={`https://jup.ag/swap?sell=So11111111111111111111111111111111111111112&buy=${p.mint}`} target="_blank" rel="noopener noreferrer nofollow" className="btn-ghost">
+              <span>Trade on Jupiter</span>
+            </a>
+          )}
         </div>
+        {tradable && <p className="mt-2 text-xs text-muted">Opens Jupiter, an outside exchange. UpNComing never handles trades or funds, and this is not advice.</p>}
       </div>
     </header>
   );
@@ -246,7 +255,7 @@ function personLinks(m: ProjectDetail["people"][number]): { label: string; href:
   ].filter((l): l is { label: string; href: string; title: string } => Boolean(l));
 }
 
-function Team({ p, now }: { p: ProjectDetail; now: Date }) {
+function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<number, { key: string; others: PersonProject[] }> }) {
   const accounts = new Map(
     [...p.latest.values()].filter((i) => i.key.startsWith("team.github_account:")).map((i) => [String(i.value.login ?? "").toLowerCase(), i]),
   );
@@ -259,9 +268,18 @@ function Team({ p, now }: { p: ProjectDetail; now: Date }) {
           {p.people.map((m) => {
             const acct = m.github ? accounts.get(m.github.toLowerCase()) : undefined;
             const commits = m.github ? p.latest.get(`team.commits_to_project:${m.github}`) : undefined;
+            const xAcct = m.xHandle ? [...p.latest.values()].find((i) => i.key.toLowerCase() === `team.x_account:${m.xHandle!.toLowerCase()}`) : undefined;
+            const record = others.get(m.id);
             return (
               <li key={m.name}>
-                <span className="font-medium">{m.name}</span> <span className="text-muted">({m.role})</span>
+                {record ? (
+                  <Link href={`/people/${record.key}`} className="font-medium">
+                    {m.name}
+                  </Link>
+                ) : (
+                  <span className="font-medium">{m.name}</span>
+                )}{" "}
+                <span className="text-muted">({m.role})</span>
                 <Source url={m.sourceUrl} />
                 {personLinks(m).map((l) => (
                   <a key={l.label} href={l.href} className="ml-3 text-xs" target="_blank" rel="noopener noreferrer nofollow" title={l.title}>
@@ -274,6 +292,25 @@ function Team({ p, now }: { p: ProjectDetail; now: Date }) {
                     {commits && <>; {commits.value.in_any === true ? "commits to the project's repos" : commits.value.in_any === false ? "not among the project's contributors" : "contributions not determined"}</>}
                     <Source url={acct.sourceUrl} checkedAt={acct.lastCheckedAt} now={now} />
                   </p>
+                )}
+                {p.latest.get(`team.prior_experience:${m.id}`) && (
+                  <p className="text-xs">
+                    <span className="text-muted">Background the project filed (claim, not checked): </span>
+                    {String(p.latest.get(`team.prior_experience:${m.id}`)!.value.text)}
+                    <Source url={p.latest.get(`team.prior_experience:${m.id}`)!.sourceUrl} />
+                  </p>
+                )}
+                {xAcct && (
+                  <p className="text-xs text-muted">
+                    X @{String(xAcct.value.handle)} since {date(String(xAcct.value.created_at ?? ""))}, {count(Number(xAcct.value.followers))} followers
+                    <Source url={xAcct.sourceUrl} checkedAt={xAcct.lastCheckedAt} now={now} />
+                  </p>
+                )}
+                {record && record.others.length > 0 && (
+                  <div className="mt-1 text-xs">
+                    <span className="text-muted">Also on {record.others.length} other tracked raise{record.others.length === 1 ? "" : "s"}:</span>
+                    <TrackRecord projects={record.others} />
+                  </div>
                 )}
               </li>
             );
@@ -619,9 +656,10 @@ function RawEvidence({ p, now }: { p: ProjectDetail; now: Date }) {
 
 export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
   const { slug } = await props.params;
-  const p = await getProject(slug);
+  const [p, people] = await Promise.all([getProject(slug), listPeople()]);
   if (!p) notFound();
   const now = new Date();
+  const others = otherProjectsOf(people, p.slug);
   const red = p.flags.filter((f) => f.color === "red" && f.triggered === true).length;
   const green = p.flags.filter((f) => f.color === "green" && f.triggered === true).length;
   const unknown = p.flags.filter((f) => f.color !== "info" && f.triggered === null).length;
@@ -662,7 +700,7 @@ export default async function ProjectPage(props: PageProps<"/p/[slug]">) {
         <FlagList flags={p.flags} />
       </Card>
       <SummarySection p={p} />
-      <Team p={p} now={now} />
+      <Team p={p} now={now} others={others} />
       <Build p={p} now={now} />
       <Product p={p} now={now} />
       <Social p={p} now={now} />

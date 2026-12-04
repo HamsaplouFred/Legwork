@@ -240,7 +240,8 @@
   deployer_wallet: 9bdRUnLSvDpBMdB2u6XL8gq83NdKFJwQDVuyihQvXTMu
   repos: []
   team:
-    - {display_name: Alexander Wondwossen, role: founder, source_url: https://star.fun/projects/spine-7ccb6ueg}
+    # x_handle: the project's listed website is the founder's own page, which links this account
+    - {display_name: Alexander Wondwossen, role: founder, x_handle: thealxlabs, source_url: https://star.fun/projects/spine-7ccb6ueg, prior_experience: "Describes himself on his own site (the project's listed website) as an independent AI researcher who pressure-tests AI systems."}
   notes: Website is on a site-builder subdomain (poke.site), not its own domain.
 
 - slug: ultraner-c9wu1psm
@@ -307,9 +308,9 @@
   deployer_wallet: BUJW96ntygG17FW2T5STi5J3wZ3Rwros5gKRBh9onnqb
   repos: []
   team:
-    - {display_name: "Ilia Macuka", role: "co-founder", source_url: https://star.fun/projects/qyp-973rvpko}
-    - {display_name: "Dusan Radenovic", role: "co-founder", source_url: https://star.fun/projects/qyp-973rvpko}
-    - {display_name: "Vakaris Pupkus", role: "co-founder", source_url: https://star.fun/projects/qyp-973rvpko}
+    - {display_name: "Ilia Macuka", role: "co-founder, CEO", source_url: https://quantumyieldpartners.com/about-us, prior_experience: "Company history on quantumyieldpartners.com/about-us: QYP built internal systems for capital operations and prediction markets before Johnny; incorporated in Delaware in May 2025."}
+    - {display_name: "Dusan Radenovic", role: "co-founder, secretary", source_url: https://quantumyieldpartners.com/about-us, prior_experience: "Company history on quantumyieldpartners.com/about-us: QYP built internal systems for capital operations and prediction markets before Johnny; incorporated in Delaware in May 2025."}
+    - {display_name: "Vakaris Pupkus", role: "co-founder, CFO", source_url: https://quantumyieldpartners.com/about-us, prior_experience: "Company history on quantumyieldpartners.com/about-us: QYP built internal systems for capital operations and prediction markets before Johnny; incorporated in Delaware in May 2025."}
   notes: Pitch ("a personal AI that runs on your computer, glasses, and ring") doesn't obviously match the website domain (quantumyieldpartners.com). Check what the site actually shows.
 
 - slug: skiller-8dmtw3tu

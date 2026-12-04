@@ -30,6 +30,8 @@ const NAV = [
   { href: "/discover", label: "Discover" },
   { href: "/market", label: "Overview" },
   { href: "/changes", label: "What changed" },
+  { href: "/people", label: "People" },
+  { href: "/watchlist", label: "Watchlist" },
   { href: "/radar", label: "Radar" },
   { href: "/compare", label: "Compare" },
   { href: "/wallet", label: "Check my bag" },

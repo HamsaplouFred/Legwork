@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.SITE_URL || "http://localhost:3000";
   const projects = await query<{ slug: string }>("SELECT slug FROM projects WHERE status = 'active' ORDER BY slug");
   return [
-    ...["", "/discover", "/compare", "/wallet", "/methodology", "/about", "/corrections"].map((p) => ({ url: `${base}${p}` })),
+    ...["", "/discover", "/people", "/compare", "/wallet", "/methodology", "/about", "/corrections"].map((p) => ({ url: `${base}${p}` })),
     ...projects.map((p) => ({ url: `${base}/p/${p.slug}`, changeFrequency: "daily" as const })),
   ];
 }

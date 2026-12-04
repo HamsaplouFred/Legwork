@@ -176,6 +176,21 @@ def test_social_run_stores_posts_stats_and_only_pays_for_new_posts(seeded):
     assert latest["topics"] == {"product": 1, "scam_claim": 1, "upcoming_raise": 1}
 
 
+def test_a_failing_search_stops_the_run_instead_of_retrying_every_project(seeded):
+    http = FakeHttp(unknown_get_status=0)  # every search times out
+    http.route("https://xquik.com/api/v1/x/users/batch", lambda *_: {"users": []})
+    failures = ops.social(seeded, http=http)
+    assert failures and failures[0].startswith("x feeds:")
+    assert not [c for c in http.calls if "/tweets/search" in c][1:]  # only the first feed search
+    assert all("mode=standard" in c for c in http.calls if "/tweets/search" in c)
+
+    http.calls.clear()
+    results = run(seeded, ["x"], None, http=http)
+    statuses = list(results["x"].values())
+    assert sum(s.startswith("error") for s in statuses) == 1  # the rest skip
+    assert len([c for c in http.calls if "/tweets/search" in c]) == 1
+
+
 def test_no_key_means_no_calls(session, monkeypatch):
     monkeypatch.delenv("XQUIK_API_KEY", raising=False)
     get_settings.cache_clear()

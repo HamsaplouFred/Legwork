@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BoreHead } from "@/components/BoreHead";
+import { TrackRecord } from "@/components/TrackRecord";
+import { listPeople } from "@/lib/people";
+
+export const metadata: Metadata = {
+  title: "People",
+  description: "Every founder and team member named on a tracked raise, with every raise they appear on.",
+  alternates: { canonical: "/people" },
+};
+export const revalidate = 300;
+
+export default async function PeoplePage() {
+  const people = (await listPeople()).sort((a, b) => b.projects.length - a.projects.length || a.name.localeCompare(b.name));
+  const repeat = people.filter((p) => p.projects.length > 1).length;
+  const withGithub = people.filter((p) => p.github).length;
+  return (
+    <div>
+      <BoreHead
+        title="People"
+        lede={
+          <>
+            Everyone a project or launchpad named as team, joined across raises only when they share a published GitHub, X or
+            LinkedIn link. People on more than one raise come first. We never try to identify pseudonymous founders.
+          </>
+        }
+        readings={[
+          ["People", String(people.length)],
+          ["On 2+ raises", `${repeat} of ${people.length}`],
+          ["With GitHub", `${withGithub} of ${people.length}`],
+        ]}
+      />
+      <section className="stratum" aria-labelledby="people">
+        <div className="stratum-head">
+          <h2 id="people" className="section-title">
+            Team members
+          </h2>
+          <p className="stratum-reading">Most raises first</p>
+        </div>
+        <ul className="stratum-body divide-y divide-border">
+          {people.map((p) => (
+            <li key={p.key} className="log-row py-3">
+              <Link href={`/people/${p.key}`} className="font-semibold">
+                {p.name}
+              </Link>
+              <span className="text-muted text-sm"> · {p.projects.length === 1 ? "1 raise" : `${p.projects.length} raises`}</span>
+              <TrackRecord projects={p.projects} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
