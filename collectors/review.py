@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from collectors.ai.triage import MIN_ENGAGEMENT, MIN_FOLLOWERS, SENTIMENTS, TOPICS
 from collectors.models import Post, Project
+from collectors.runlog import next_social_run, recent_runs
 
 TOPIC_LABEL = {
     "upcoming_raise": "Upcoming raise", "live_raise": "Live raise", "launch": "Launch",
@@ -90,6 +91,8 @@ def load(session: Session, f: Filters, now: datetime | None = None) -> dict[str,
         "posts": picked[: f.limit],
         "matching": len(picked),
         "total": len(rows),
+        "runs": recent_runs(session),
+        "next_social": next_social_run(now),
         "checked": len(reviews),
         "right": sum(1 for r in reviews if r.get("verdict") == "right"),
         "projects": session.execute(

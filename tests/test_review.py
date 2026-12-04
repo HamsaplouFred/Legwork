@@ -87,3 +87,35 @@ def test_server_refuses_forged_posts(seeded, engine):  # noqa: F811
         assert seeded.get(Post, pid).review["verdict"] == "right"
     finally:
         server.shutdown()
+
+
+def test_runs_are_recorded_and_explained_in_plain_words(seeded, engine, monkeypatch):  # noqa: F811
+    from datetime import UTC, datetime
+
+    from collectors import cli, ops
+    from collectors.runlog import next_social_run, plain, recent_runs
+
+    monkeypatch.setattr("collectors.cli.make_engine", lambda: engine)
+    busy = '/tweets/search: 503 {"error":"x_api_unavailable","message":"Xquik is busy"}'
+    monkeypatch.setattr(ops, "social", lambda s: [f"x feeds: {busy}"])
+    assert cli.main(["social"]) == 1
+
+    def boom(s):
+        raise RuntimeError("db gone")
+
+    monkeypatch.setattr(ops, "hourly", boom)
+    with pytest.raises(RuntimeError):
+        cli.main(["hourly"])
+    crashed, social = recent_runs(seeded)
+    assert (social.job, social.ok, social.new_posts) == ("social", False, 0)
+    assert "busy and turned the search away" in plain(social.problems[0])
+    assert (crashed.job, crashed.ok) == ("hourly", False)
+    assert crashed.problems == ["crashed: RuntimeError: db gone"]
+
+    html = render(load(seeded, Filters()), Filters(), "tok")
+    assert "Recent runs" in html and "busy and turned the search away" in html
+    assert "crashed before finishing" in html
+
+    at = datetime(2026, 12, 4, 20, 40, tzinfo=UTC)
+    assert next_social_run(at) == datetime(2026, 12, 4, 21, 37, tzinfo=UTC)
+    assert next_social_run(datetime(2026, 12, 4, 23, 50, tzinfo=UTC)).day == 5

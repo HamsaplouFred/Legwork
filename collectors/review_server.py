@@ -10,7 +10,7 @@ from __future__ import annotations
 import contextlib
 import secrets
 import webbrowser
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any
@@ -21,6 +21,7 @@ from sqlalchemy.engine import Engine
 from collectors.ai.triage import SENTIMENTS, TOPICS
 from collectors.db import session_scope
 from collectors.review import TOPIC_LABEL, Filters, apply_review, load, status
+from collectors.runlog import JOB_LABEL, SOCIAL_EVERY, plain
 
 SHOWS = {
     "all": "Everything",
@@ -140,6 +141,42 @@ def _fix_form(post, slug: str | None, data: dict[str, Any], token: str, back: st
 <button name="verdict" value="fixed">Save fix</button></form></details>"""
 
 
+def _runs(data: dict[str, Any]) -> str:
+    """Recent job runs, newest first, with problems in plain words."""
+    now = datetime.now(UTC)
+    nxt = data["next_social"]
+    mins = int((nxt - now).total_seconds() // 60)
+    wait = f"{mins // 60}h {mins % 60}m"
+    head = (f'<p class="mono">Next X scraper run: about {_when(nxt)} (in {wait}). '
+            "GitHub sometimes starts it a few minutes late.</p>")  # fmt: skip
+    last_social = next((r for r in data["runs"] if r.job == "social"), None)
+    if last_social and now - _aware(last_social.started_at) > SOCIAL_EVERY + timedelta(hours=1):
+        head += ('<p class="mono">⚠ No X scraper run has reported in over 4 hours. GitHub may have '
+                 "stopped it; tell Claude.</p>")  # fmt: skip
+    if not data["runs"]:
+        return head + "<p>No runs recorded yet. They show here after the next run.</p>"
+    rows = []
+    for r in data["runs"]:
+        took = int((_aware(r.finished_at) - _aware(r.started_at)).total_seconds() // 60)
+        result = "✓ Worked" if r.ok else "✕ Had problems"
+        posts = "" if r.new_posts is None else f"{r.new_posts:,} new posts"
+        problems = "".join(
+            f"<li>{escape(plain(p))}<br><span class='muted'>{escape(p[:200])}</span></li>"
+            for p in r.problems
+        )
+        rows.append(
+            f"<tr><td>{_when(r.started_at)}</td><td>{escape(JOB_LABEL.get(r.job, r.job))}</td>"
+            f"<td>{result}</td><td class='n'>{posts}</td><td class='n'>{took} min</td></tr>"
+            + (f"<tr><td></td><td colspan='4'><ul>{problems}</ul></td></tr>" if problems else "")
+        )
+    heads = "<tr><th>Started</th><th>Job</th><th>Result</th><th class='n'>Collected</th>"
+    return f"{head}<table>{heads}<th class='n'>Took</th></tr>{''.join(rows)}</table>"
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+
+
 def render(data: dict[str, Any], f: Filters, token: str) -> str:
     back = _link(f)
     names = {i: n for i, _s, n in data["projects"]}
@@ -191,6 +228,8 @@ def render(data: dict[str, Any], f: Filters, token: str) -> str:
 changes the post now, and the AI sees your fixes as examples every time it sorts new posts.</p>
 <p class="mono">{data["total"]} posts collected in the last {f.days} days · {accuracy}</p>
 <p class="mono">{days}</p>
+<h2>Recent runs</h2>
+{_runs(data)}
 <h2>What each search found</h2>
 <table><tr><th>Search</th>{HEADS}</tr>{rows}</table>
 <h2>Posts</h2><p class="mono">{shows}</p>

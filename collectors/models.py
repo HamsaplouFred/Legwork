@@ -320,6 +320,19 @@ class Lead(Base):
 # --- users and B2B (minimal personal data) ---
 
 
+class JobRun(Base):
+    """One run of a scheduled job (collectors/runlog.py), shown on the local review page."""
+
+    __tablename__ = "job_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    job: Mapped[str] = mapped_column(String(16))  # social | hourly | daily | raises
+    started_at: Mapped[datetime] = mapped_column(TS, index=True)
+    finished_at: Mapped[datetime] = mapped_column(TS)
+    ok: Mapped[bool] = mapped_column(Boolean)
+    new_posts: Mapped[int | None] = mapped_column(Integer)  # X posts collected, social only
+    problems: Mapped[list[str]] = mapped_column(JSON)  # raw failure messages
+
+
 class AlertSubscription(Base):
     __tablename__ = "alert_subscriptions"
     id: Mapped[int] = mapped_column(primary_key=True)

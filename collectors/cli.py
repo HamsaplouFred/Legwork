@@ -22,6 +22,7 @@ import argparse
 import json
 import logging
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 from alembic import command
@@ -152,20 +153,28 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd in ("hourly", "raises", "daily", "freshness", "social"):
         from collectors import ops
+        from collectors.runlog import record_run
 
-        with session_scope(engine) as s:
-            if args.cmd == "freshness":
+        if args.cmd == "freshness":
+            with session_scope(engine) as s:
                 fresh, msg = ops.freshness(s, args.max_age_hours)
-                print(msg)
-                return 0 if fresh else 1
-            if args.cmd == "hourly":
-                failures = ops.hourly(s)
-            elif args.cmd == "social":
-                failures = ops.social(s)
-            elif args.cmd == "raises":
-                _, failures = ops.raises(s)
-            else:
-                failures = ops.daily(s, summaries=not args.no_summaries)
+            print(msg)
+            return 0 if fresh else 1
+        started = datetime.now(UTC)
+        try:
+            with session_scope(engine) as s:
+                if args.cmd == "hourly":
+                    failures = ops.hourly(s)
+                elif args.cmd == "social":
+                    failures = ops.social(s)
+                elif args.cmd == "raises":
+                    _, failures = ops.raises(s)
+                else:
+                    failures = ops.daily(s, summaries=not args.no_summaries)
+        except Exception as exc:
+            record_run(engine, args.cmd, started, [], crashed=f"{type(exc).__name__}: {exc}")
+            raise
+        record_run(engine, args.cmd, started, failures)
         for f in failures:
             print(f"SYSTEMIC FAILURE: {f}", file=sys.stderr)
         log(logger, f"{args.cmd} complete", systemic_failures=len(failures))
