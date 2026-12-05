@@ -9,6 +9,7 @@ import { WatchButton } from "@/components/WatchButton";
 import { getProject, liquidityOf, runwayOf, type EvidenceItem, type ProjectDetail, type SummarySentence } from "@/lib/data";
 import { ago, count, date, host, shortAddress, usd } from "@/lib/format";
 import { listPeople, otherProjectsOf, type PersonProject } from "@/lib/people";
+import { BuyNote, BuyPanel } from "@/components/BuyPanel";
 import { TOPIC_LABEL } from "@/lib/radar";
 import sites from "@/public/shots/sites.json";
 import shots from "@/public/tiles/manifest.json";
@@ -117,6 +118,8 @@ function Header({ p, now }: { p: ProjectDetail; now: Date }) {
   ].filter(Boolean) as { href: string; label: string }[];
   const lastChecked = p.evidence.map((e) => e.lastCheckedAt ?? "").sort().at(-1);
   const tradable = p.mint && !liquidityOf(p.latest).noPool;
+  // A MetaDAO or Star raise with no pool yet is bought on the launchpad, not here.
+  const raiseUrl = ["metadao", "star"].includes(p.launchpad.slug) ? p.launchpad.url : null;
   return (
     <header className="project-hero">
       <div>
@@ -150,13 +153,14 @@ function Header({ p, now }: { p: ProjectDetail; now: Date }) {
         </ul>
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <WatchButton slug={p.slug} name={p.name} withLabel />
-          {tradable && (
-            <a href={`https://jup.ag/swap?sell=So11111111111111111111111111111111111111112&buy=${p.mint}`} target="_blank" rel="noopener noreferrer nofollow" className="btn-ghost">
-              <span>Trade on Jupiter</span>
+          {tradable && p.mint && <BuyPanel mint={p.mint} ticker={p.ticker} />}
+          {!tradable && raiseUrl && (
+            <a href={raiseUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn-ghost">
+              <span>Go to the raise on {p.launchpad.name}</span>
             </a>
           )}
         </div>
-        {tradable && <p className="mt-2 text-xs text-muted">Opens Jupiter, an outside exchange. UpNComing never handles trades or funds, and this is not advice.</p>}
+        {tradable && <BuyNote />}
       </div>
     </header>
   );

@@ -14,6 +14,9 @@ raises                                      only if a raise is live/upcoming: re
 daily [--no-summaries]                      seed, all collectors, scores, summaries
 freshness [--max-age-hours N]               exit 1 if the newest evidence is too old
 adapter <metadao|star> [--fixture F]        list what an adapter sees (fixture = offline JSON)
+fund sync                                   record buys through our swap (FUND_FEE_TOKEN_ACCOUNTS)
+fund plan [--out F]                         this round's fund buys and payouts as JSON (FUND_WALLET)
+fund record <plan.json>                     store a round's payouts once you have sent them
 """
 
 from __future__ import annotations
@@ -77,6 +80,10 @@ def main(argv: list[str] | None = None) -> int:
     target.add_argument("--all", action="store_true")
     sub.add_parser("hourly")
     sub.add_parser("discover")
+    p_fund = sub.add_parser("fund")
+    p_fund.add_argument("action", choices=["sync", "plan", "record"])
+    p_fund.add_argument("plan_file", nargs="?", type=Path)
+    p_fund.add_argument("--out", type=Path)
     sub.add_parser("social")
     p_review = sub.add_parser("review")
     p_review.add_argument("--port", type=int, default=8765)
@@ -141,6 +148,29 @@ def main(argv: list[str] | None = None) -> int:
         from collectors.review_server import serve
 
         serve(engine, args.port, open_browser=not args.no_open)
+        return 0
+
+    if args.cmd == "fund":
+        from collectors import fund
+        from collectors.http import HttpClient
+        from collectors.sources.solana import Rpc, rpc_url
+
+        settings = get_settings()
+        http = HttpClient()
+        rpc = Rpc(http, rpc_url(settings) or "https://api.mainnet-beta.solana.com")
+        with session_scope(engine) as s:
+            if args.action == "sync":
+                log(logger, "fund sync complete", new=fund.sync_swaps(s, http, rpc, settings))
+            elif args.action == "plan":
+                text = json.dumps(fund.plan_round(s, http, rpc, settings), indent=2)
+                if args.out:
+                    args.out.write_text(text)
+                print(text)
+            else:
+                if not args.plan_file:
+                    parser.error("fund record needs the plan file you sent payouts from")
+                n = fund.record_round(s, json.loads(args.plan_file.read_text()))
+                log(logger, "fund round recorded", payouts=n)
         return 0
 
     if args.cmd == "discover":

@@ -369,3 +369,31 @@ class Correction(Base):
     message: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), default="open")
     created_at: Mapped[datetime] = mapped_column(TS, default=utcnow)
+
+
+class Swap(Base):
+    """A buy of a tracked token through our Jupiter swap, read from our referral fee accounts
+    (collectors/fund.py). The people's fund scores and pays out from these rows."""
+
+    __tablename__ = "swaps"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    signature: Mapped[str] = mapped_column(String(128), unique=True)
+    wallet: Mapped[str] = mapped_column(String(64), index=True)
+    mint: Mapped[str] = mapped_column(String(64), index=True)
+    amount: Mapped[float] = mapped_column(Float)  # tokens bought (UI units)
+    fee_mint: Mapped[str] = mapped_column(String(64))
+    fee_amount: Mapped[float] = mapped_column(Float)  # our fee, UI units of fee_mint
+    fee_usd: Mapped[float | None] = mapped_column(Float)  # None when no price was found
+    at: Mapped[datetime] = mapped_column(TS, index=True)
+
+
+class FundPayout(Base):
+    """What one wallet was sent in one people's-fund round, recorded after the owner sends it."""
+
+    __tablename__ = "fund_payouts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    round: Mapped[str] = mapped_column(String(32), index=True)
+    wallet: Mapped[str] = mapped_column(String(64), index=True)
+    value_usd: Mapped[float] = mapped_column(Float)
+    tokens: Mapped[dict[str, Any]] = mapped_column(JSON)  # mint -> amount (UI units)
+    sent_at: Mapped[datetime] = mapped_column(TS)

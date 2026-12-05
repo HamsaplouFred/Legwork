@@ -42,6 +42,24 @@ UpNComing is the aggregator where investors find and check **every early startup
 - **Other chains come later.** Keep new code chain-neutral where that costs nothing, but the site says and shows **nothing about other chains** until the owner decides to add them. Adding a chain later means a `chain` field on projects plus chain-specific token, wallet and price reads, which are Solana-only today.
 - Helping investors find projects is still **evidence, not advice**: no buy/sell language.
 
+### Buying and the people's fund (decided 2026-12-05)
+
+The site lets people buy the tokens it covers, and shares part of its fees back with buyers who hold. The model is close to StonkFun's holder rewards, but funded by our swap fee rather than a tax built into each token, because we don't issue the tokens.
+
+**Where people buy**
+- **A token with a trading pool:** the project page shows a **Buy panel**, Jupiter's embeddable swap (Plugin) locked to that token, with our referral fee (`NEXT_PUBLIC_JUP_REFERRAL_FEE_BPS`, 50–255 bps; Jupiter keeps 20% of it). It isn't exclusive: the same token can be bought anywhere else.
+- **A MetaDAO or Star raise with no pool yet:** the page links to the raise on that launchpad instead. We don't run token sales.
+- Every listed project gets the same panel. It is never ranked, highlighted or worded as a recommendation.
+
+**The people's fund (`collectors/fund.py`, numbers are constants there)**
+1. **Fees in:** 30% of the swap fees we collect go to the fund wallet (`FUND_WALLET`).
+2. **What the fund buys, monthly:** the tracked tokens held by the **most different wallets** that bought through us and still hold. Each token gets at most 20% of the month's budget, so a team buying its own token from many wallets can't steer the fund far.
+3. **Payout, monthly:** 50% of every token the fund holds is paid out **in those tokens**. The rest stays in the fund.
+4. **Who qualifies:** only wallets that bought through us and **still hold** what they bought. A wallet's score is the fee it paid on each buy × the share of that buy it still holds × a hold factor (days held ÷ 30, at most 1). Its payout is its share of all scores.
+5. **The anti-gaming rule:** across all rounds, no wallet receives more than **50% of the fees it has paid** (valued when paid out). Anything above that stays in the fund. So paying fees to farm payouts always loses money, however many wallets someone splits across. Tokens with no market price aren't paid out, because the limit can't be checked on them.
+
+**How it runs:** `cli fund sync` (hourly) reads our Jupiter referral fee accounts on-chain to record who bought what. `cli fund plan` prints the month's buy list and payout list. The owner sends the buys and payouts from the fund wallet with their own wallet, then runs `cli fund record <plan.json>`. The code never holds a private key.
+
 ### Product thesis: one product with two front doors
 1. **For investors (the main product):** free, fast, and worth opening every week. If investors trust it and use it, everything else follows.
 2. **For launchpads and funds (B2B):** the same evidence, delivered as an embeddable widget, an API and a screening view. Star's request is exactly this: a discovery layer it can put on its own site. A launchpad gets the most from embedding a tool that is **independent and already trusted by investors**, so neutrality is part of what we sell, not a cost.
@@ -56,13 +74,13 @@ Every feature decision gets tested against: *would an investor come back for thi
 5. **"Tell me when something changes."** **Alerts** (Telegram first) for raises opening, red flags appearing, budget votes and code going quiet.
 6. **"Which of these two is stronger?"** A **compare** view, plus **share cards** for X and Telegram.
 
-**Non-goals for now:** no smart contracts, no token issuance, no custody of user funds, no trading until Phase 9, and no mandatory accounts (browsing, compare and the wallet check work logged out).
+**Non-goals for now:** no smart contracts, no token issuance, no custody of user funds (swaps go through Jupiter from the user's own wallet; see "Buying and the people's fund"), and no mandatory accounts (browsing, compare and the wallet check work logged out).
 
 ---
 
 ## 2. Non-negotiable product rules
 
-1. **Evidence, not advice.** The site never says "buy", "sell", "undervalued", "will pump" or anything like it. Its message is "here's what we found, with sources." Every page has a not-financial-advice footer.
+1. **Evidence, not advice.** The site never recommends: no "undervalued", "will pump" or anything like it. The neutral Buy panel (same on every project with a pool, never ranked or highlighted) is the only place "buy" appears. Its message is "here's what we found, with sources." Every page has a not-financial-advice footer.
 2. **Every fact is traceable.** Each displayed value carries a source link and a "checked X ago" timestamp. If it can't be sourced, it's shown as **Unknown**, never estimated.
 3. **Neutral, always.** Projects and launchpads **cannot pay** for coverage, rankings, badges, placement or wording. B2B customers pay for *access and integration* (embeds, API volume, screening seats), never for how anything is scored or shown. A launchpad that embeds us sees the same evidence everyone else sees, including the red flags on its own projects. State this on `/about`.
 4. **Privacy (UK GDPR applies):**

@@ -10,7 +10,8 @@ UpNComing is the aggregator where investors find and check **every early startup
 
 - **How projects get in:** MetaDAO and Star tokens are found by their own discovery sources; any other Solana token is found from X leads (projects several accounts post about) matched on DexScreener, or seeded by hand in `seeds/projects.yaml`. Every discovered token stays hidden (status `discovered`) until an editor promotes it.
 - **Other chains come later.** Keep new code chain-neutral where that costs nothing, but the site says and shows **nothing about other chains** until the owner decides to add them. Adding a chain later means a `chain` field on projects plus chain-specific token, wallet and price reads, which are Solana-only today.
-- Helping investors find projects is still **evidence, not advice**: no buy/sell language.
+- Helping investors find projects is still **evidence, not advice**: no recommendations. The one exception is the neutral Buy panel (Jupiter swap with our fee), shown the same way on every project with a pool.
+- **Buying and the people's fund:** rules in `SPEC.md` §1 "Buying and the people's fund"; code in `collectors/fund.py` and `web/components/BuyPanel.tsx`. The 50% lifetime payout limit is what makes gaming unprofitable: never raise it to 100% or more.
 
 ## Where decisions live
 
@@ -26,7 +27,7 @@ These are product decisions, not styling. A redesign changes how they look, neve
 - **Unknown is never 0 and never passing.** A coverage bar we haven't checked shows a dashed outline and "? Unknown"; a flag we can't decide sits under "Unknown". Totals add only known scores.
 - **Three flag colours:** red, green, and grey **notes** (`info`: "No market yet", "Valued below its treasury"). Notes are neutral facts and are never counted in red/green totals.
 - **Every fact shows its source and when it was checked** (`Source` component). Claims (what a team says) are labelled apart from checks (what we verified).
-- **Evidence, not advice.** No buy/sell language, no scores framed as quality. Bars measure how much evidence exists.
+- **Evidence, not advice.** No recommendations or buy/sell calls, no scores framed as quality. The neutral Buy panel is the only "buy" on the site. Bars measure how much evidence exists.
 - **Every aggregate shows its denominator** ("12 of 40").
 - Colour is never the only signal: icons (✕ ✓ • ?) and text labels go with it.
 - Default sort is raise date, newest first.

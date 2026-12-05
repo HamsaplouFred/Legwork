@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     triage_model: str = "claude-haiku-5-5"  # sorting posts is simple; ~40x cheaper than Opus
     triage_max_per_run: int = 400
     site_url: str = "http://localhost:3000"
+    # People's fund (collectors/fund.py): our Jupiter referral token accounts (comma-separated,
+    # from Jupiter's Referral Dashboard) and the fund's own wallet. Unset = fund jobs do nothing.
+    fund_fee_token_accounts: str | None = None
+    fund_wallet: str | None = None
     star_live_fetch: bool = False
     http_cache_dir: str = ".cache/http"
     # Seconds to reuse a cached raw response. 0 disables the cache (CI and production).
