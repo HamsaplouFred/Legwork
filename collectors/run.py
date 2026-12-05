@@ -19,6 +19,7 @@ logger = logging.getLogger("collectors.run")
 def registry() -> dict[str, Collector]:
     """Collectors in the order `run all` uses: liveness first (it finds GitHub and app links),
     then GitHub before founders (founders read contributor lists)."""
+    from collectors.sources.archive import MentionsArchiveCollector
     from collectors.sources.defillama import TractionCollector
     from collectors.sources.founders import FoundersCollector
     from collectors.sources.github import GitHubCollector
@@ -44,6 +45,7 @@ def registry() -> dict[str, Collector]:
         TractionCollector(),
         NewsCollector(),
         MentionsCollector(),
+        MentionsArchiveCollector(),  # one-off back history; not in the daily list
         XCollector(),
     ]
     return {c.name: c for c in items}
@@ -58,7 +60,8 @@ def run(
 ) -> dict[str, dict[str, str]]:
     """Returns {collector: {project_slug: "ok:<new rows>" | "skipped:<why>" | "error:<msg>"}}."""
     reg = registry()
-    names = list(reg) if list(collector_names) == ["all"] else list(collector_names)
+    every = [n for n in reg if n != "mentions-archive"]  # the archive pass is run by name only
+    names = every if list(collector_names) == ["all"] else list(collector_names)
     unknown = [n for n in names if n not in reg]
     if unknown:
         raise ValueError(f"unknown collectors: {unknown}; choose from {list(reg)}")

@@ -336,9 +336,18 @@ def test_founders_posts_are_followed_and_their_account_recorded(seeded):
     seeded.commit()
     assert "ada_builds" in founder_handles(seeded)
 
-    http, seen = xquik([], [])
+    http, _ = xquik([], [])
+    asked = []
+
+    def timelines(url, _):
+        asked.append(url)
+        return {"tweets": [tweet(901, "spent the weekend on ZK proofs", handle="ada_builds")]}
+
+    http.route("https://xquik.com/api/v1/x/users/batch/tweets", timelines)
     scan_feeds(seeded, http, "k")
-    assert any("from:ada_builds" in s.get("q", "") for s in seen)
+    assert "ada_builds" in asked[0]
+    post = seeded.scalar(select(Post).where(Post.external_id == "901"))
+    assert post.matched_by == "founder:ada_builds" and post.project_id is None  # names no project
 
     def handler(url, _):
         if "/users/batch" in url:
@@ -384,3 +393,27 @@ def test_a_roundup_post_alone_makes_no_leads(seeded):
     seeded.commit()
     build_leads(seeded)
     assert [lead.label for lead in seeded.scalars(select(Lead))] == ["Orbit"]
+
+
+def test_project_query_names_the_team():
+    from collectors.models import Person
+
+    p = Project(name="Umbra", x_handle="UmbraPrivacy")
+    team = [
+        Person(display_name="Ada Lovelace", x_handle="ada_builds"),
+        Person(display_name="kru", x_handle=None),  # a nickname: too loose to search
+        Person(display_name="Anon Dev", is_anonymous=True),
+    ]
+    q = project_query(p, team)
+    assert "@ada_builds" in q and '("Ada Lovelace" ("Umbra" OR @UmbraPrivacy))' in q
+    assert '"kru"' not in q and "Anon Dev" not in q
+
+
+def test_github_username_read_from_an_x_profile():
+    from collectors.sources.x import github_from_profile
+
+    assert github_from_profile({"description": "at github.com/ada-l, ex-Phantom"}) == "ada-l"
+    links = {"contactInfo": {"links": [{"url": "https://github.com/AdaL"}]}}
+    assert github_from_profile(links) == "AdaL"
+    assert github_from_profile({"description": "github.com/sponsors/x"}) is None
+    assert github_from_profile({"description": "no links"}) is None
