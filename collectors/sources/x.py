@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 import time
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import quote, urlparse
@@ -59,6 +60,9 @@ FEED_QUERIES = (
 )
 ALPHA_ACCOUNTS = 40  # most-active outside accounts whose new posts are pulled every run
 ALPHA_PER_QUERY = 12  # handles per from:(...) search, to stay well under the query length limit
+FOUNDER_POSTS = 10  # newest posts read per founder per run; Xquik bills each one
+FOUNDERS_PER_CALL = 50
+_GITHUB_RE = re.compile(r"github\.com/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))(?![A-Za-z0-9-])", re.I)
 
 
 class XquikError(Exception):
@@ -174,12 +178,28 @@ def search_many(
     return found, failed
 
 
-def project_query(project: Project) -> str:
-    """Posts naming the project by @handle, $TICKER, website or name, not from its own account.
-    Tickers and names are common words, so they only count next to a crypto-launch word."""
+def looks_like_full_name(name: str | None) -> bool:
+    """A searchable person name: two or more words, not a handle or a nickname."""
+    words = (name or "").split()
+    return len(words) >= 2 and all(w[:1].isalpha() for w in words)
+
+
+def project_query(project: Project, people: Sequence[Person] = ()) -> str:
+    """Posts naming the project by @handle, $TICKER, website or name, or naming one of its team
+    by @handle or full name, not from its own account. Tickers and names are common words, so
+    they only count next to a crypto-launch word."""
     parts = []
     if project.x_handle:
         parts.append(f"@{project.x_handle}")
+    # a founder's name counts only next to the project itself: "Bill Lee" alone could be anyone
+    ties = [f'"{project.name}"'] + ([f"@{project.x_handle}"] if project.x_handle else [])
+    if project.ticker and len(project.ticker) >= 3:
+        ties.append(f"${project.ticker}")
+    for person in people:
+        if person.x_handle:
+            parts.append(f"@{person.x_handle}")
+        if looks_like_full_name(person.display_name) and not person.is_anonymous:
+            parts.append(f'("{person.display_name}" ({" OR ".join(ties)}))')
     site = (urlparse(project.website_url or "").hostname or "").removeprefix("www.")
     if site:
         parts.append(f'"{site}"')
@@ -272,6 +292,51 @@ def alpha_accounts(session: Session, now: datetime) -> list[str]:
     return [h for h, _, _ in rows if h.lower() not in own]
 
 
+def team(session: Session, project_id: int) -> list[Person]:
+    return list(
+        session.scalars(
+            select(Person)
+            .join(ProjectPerson, ProjectPerson.person_id == Person.id)
+            .where(ProjectPerson.project_id == project_id)
+        ).all()
+    )
+
+
+def github_from_profile(user: dict[str, Any]) -> str | None:
+    """A GitHub username the person published on their own X profile: bio, link or contact links."""
+    links = [
+        str(link.get("url") or "") for link in (user.get("contactInfo") or {}).get("links", [])
+    ]
+    blob = " ".join([user.get("description") or "", user.get("url") or "", *links])
+    m = _GITHUB_RE.search(blob)
+    return m.group(1) if m and m.group(1).lower() not in ("orgs", "sponsors", "features") else None
+
+
+def founder_timelines(session: Session, http: Http, key: str) -> tuple[int, list[str]]:
+    """Each founder's own newest posts, read from their timeline (a from: search missed them).
+    A post is linked to a project only when it names one."""
+    handles = founder_handles(session)
+    projects = list(session.scalars(select(Project)).all())
+    session.commit()  # no transaction held while Xquik answers (see scan_feeds)
+    new, failed = 0, []
+    for i in range(0, len(handles), FOUNDERS_PER_CALL):
+        batch = ",".join(handles[i : i + FOUNDERS_PER_CALL])
+        try:
+            data = _get(
+                http, key, f"/users/batch/tweets?usernames={quote(batch)}&pageSize={FOUNDER_POSTS}"
+            )
+        except XquikError as exc:
+            failed.append(f"founder timelines: {exc}")
+            continue
+        for t in data.get("tweets") or []:
+            handle = ((t.get("author") or {}).get("username") or "").lower()
+            new += store(
+                session, [t], match_project(t.get("text") or "", projects), f"founder:{handle}"
+            )
+    session.commit()
+    return new, failed
+
+
 def founder_handles(session: Session) -> list[str]:
     """X handles of people the project or launchpad named as team: their own posts are part of
     their history (what they shipped, said, and promoted before)."""
@@ -295,7 +360,6 @@ def scan_feeds(session: Session, http: Http, key: str) -> tuple[int, list[str]]:
     # stored cut to 128 chars, so the "newer than" lookup must use the same cut key
     queries = [(q, f"feed:{q}"[:128]) for q in FEED_QUERIES]
     queries += _from_queries(alpha_accounts(session, datetime.now(UTC)), "feed:alpha-accounts")
-    queries += _from_queries(founder_handles(session), "feed:founders")
     searches = [(q, newest_id(session, how=how)) for q, how in queries]
     # end the read transaction before waiting minutes on Xquik: Neon kills idle transactions
     session.commit()
@@ -308,7 +372,9 @@ def scan_feeds(session: Session, http: Http, key: str) -> tuple[int, list[str]]:
         for t in tweets:
             new += store(session, [t], match_project(t.get("text") or "", projects), how)
     session.commit()
-    return new, [f"{queries[i][0][:60]}: {e}" for i, e in sorted(failed.items())]
+    founders_new, founders_failed = founder_timelines(session, http, key)
+    missed = [f"{queries[i][0][:60]}: {e}" for i, e in sorted(failed.items())]
+    return new + founders_new, missed + founders_failed
 
 
 def chatter(session: Session, project_id: int, now: datetime) -> dict[str, Any]:
@@ -363,14 +429,19 @@ class XCollector(Collector):
         self.profiles: dict[str, dict[str, Any]] = {}
         self.found: dict[int, list[dict[str, Any]]] = {}  # posts by project id
         self.failed: dict[int, str] = {}  # search error by project id
+        self.people: dict[int, list[Person]] = {}  # team by project id
 
     def prepare(self, ctx: Context, projects: list[Project]) -> None:
-        self.profiles, self.found, self.failed = {}, {}, {}
+        self.profiles, self.found, self.failed, self.people = {}, {}, {}, {}
         key = ctx.settings.xquik_api_key
         if key:  # every project's search runs here, in parallel; collect() only stores
-            todo = [p for p in projects if project_query(p)]
+            self.people = {p.id: team(ctx.session, p.id) for p in projects}
+            todo = [p for p in projects if project_query(p, self.people[p.id])]
             searches = [
-                (project_query(p), newest_id(ctx.session, project_id=p.id, how="project"))
+                (
+                    project_query(p, self.people[p.id]),
+                    newest_id(ctx.session, project_id=p.id, how="project"),
+                )
                 for p in todo
             ]
             ctx.session.commit()  # no transaction held while jobs run (see scan_feeds)
@@ -391,7 +462,7 @@ class XCollector(Collector):
         key = ctx.settings.xquik_api_key
         if not key:
             raise Skip("no XQUIK_API_KEY configured")
-        query = project_query(project)
+        query = project_query(project, self.people.get(project.id, []))
         if not query:
             raise Skip("no handle, ticker, website or name to search for")
         user = self.profiles.get((project.x_handle or "").lower())
@@ -432,6 +503,11 @@ class XCollector(Collector):
             user = self.profiles.get((person.x_handle or "").lower())
             if not user:
                 continue
+            github = github_from_profile(user)
+            if github and not person.github_username:
+                person.github_username = (
+                    github  # published by them; the founders collector reads it
+                )
             ctx.record(
                 project, kind="claim", category="team", key=f"team.x_account:{user['username']}",
                 value={
@@ -441,6 +517,7 @@ class XCollector(Collector):
                     "posts": round_sig(user.get("statusesCount"), 2),
                     "bio": user.get("description"),
                     "website": user.get("url"),
+                    "github": github,
                 },
                 source_url=f"https://x.com/{user['username']}", collector=NAME, person_id=person.id,
             )  # fmt: skip

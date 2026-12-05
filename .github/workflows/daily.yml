@@ -27,6 +27,7 @@ jobs:
       # set a GH_PAT secret for 5,000/hour.
       GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
       HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+      XQUIK_API_KEY: ${{ secrets.XQUIK_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       LLM_MODEL: ${{ vars.LLM_MODEL }}
       LLM_EFFORT: ${{ vars.LLM_EFFORT || 'medium' }}

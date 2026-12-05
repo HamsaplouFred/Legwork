@@ -119,6 +119,8 @@ def social(session: Session, http: Http | None = None, classify=None) -> list[st
     # after triage, so feed posts it links to a project count in that project's stats now; skipped
     # when the feed search failed, since every project search would fail the same way
     results = run(session, ["x"], None, http=http) if new is not None else {}
+    # news feeds only carry their newest items, so they are read here too, not just daily
+    results |= run(session, ["mentions"], None, http=http)
     from collectors.leads import build_leads
 
     leads = build_leads(session)
