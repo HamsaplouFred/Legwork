@@ -220,7 +220,7 @@ class OnchainCollector(Collector):
             "transactionDetails": "full",
             "sortOrder": "asc",
             "encoding": "jsonParsed",
-            "maxSupportedTransactionVersion": 0,
+            "maxSupportedTransactionVersion": 1,
         }
         first = tx_list(
             rpc.call("getTransactionsForAddress", [project.mint_address, {**opts, "limit": 1}])

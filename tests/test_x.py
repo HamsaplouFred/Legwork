@@ -205,7 +205,7 @@ def test_failed_searches_are_reported_and_a_dead_feed_skips_project_searches(see
     assert results["x"]["umbra"].startswith("error:XquikError: search: failed: job failed")
 
 
-def test_one_failed_feed_search_is_reported_and_the_rest_are_kept(seeded, monkeypatch):
+def test_one_failed_feed_search_does_not_fail_the_job_and_the_rest_are_kept(seeded, monkeypatch):
     http, _ = xquik([], [tweet(201, "metadao is wild")])
     real_poll = __import__("collectors.sources.x", fromlist=["_poll"])._poll
 
@@ -214,8 +214,22 @@ def test_one_failed_feed_search_is_reported_and_the_rest_are_kept(seeded, monkey
 
     monkeypatch.setattr("collectors.sources.x._poll", poll)
     failures = ops.social(seeded, http=http)
-    assert len(failures) == 1 and "x feeds: 1 searches failed" in failures[0]
+    assert failures == []  # one busy search job is noise, not a broken feed
     assert seeded.scalar(select(Post).where(Post.external_id == "201")) is not None
+
+
+def test_most_feed_searches_failing_still_fails_the_job(seeded, monkeypatch):
+    http, _ = xquik([], [tweet(202, "metadao again")])
+    real_poll = __import__("collectors.sources.x", fromlist=["_poll"])._poll
+
+    def poll(http_, key, job):
+        return ("failed: job failed (busy)", []) if job == "1" else real_poll(http_, key, job)
+
+    monkeypatch.setattr("collectors.sources.x._poll", poll)
+    monkeypatch.setattr("collectors.sources.x.FEED_FAIL_SHARE", 0.0)  # any failure is "most"
+    failures = ops.social(seeded, http=http)
+    assert len(failures) == 1 and "feed searches failed" in failures[0]
+    assert seeded.scalar(select(Post).where(Post.external_id == "202")) is not None  # kept
 
 
 def test_no_key_means_no_calls(session, monkeypatch):

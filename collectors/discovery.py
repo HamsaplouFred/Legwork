@@ -113,7 +113,7 @@ def star_mints(rpc: Rpc) -> list[Found]:
             continue
         tx = rpc.call(
             "getTransaction",
-            [s["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 0}],
+            [s["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}],
         )
         for mint in minted_in(tx or {}):
             url = f"https://explorer.solana.com/tx/{s['signature']}"

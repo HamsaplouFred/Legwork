@@ -92,8 +92,8 @@ def social(session: Session, http: Http | None = None, classify=None) -> list[st
     failures: list[str] = []
     try:
         new, missed = scan_feeds(session, http, settings.xquik_api_key)
-        if missed:
-            failures.append(f"x feeds: {len(missed)} searches failed, e.g. {missed[0]}"[:500])
+        if missed:  # a few failed searches: worth a log line, not a failed job (see scan_feeds)
+            log(logger, "some x searches failed", count=len(missed), example=missed[0][:300])
     except XquikError as exc:
         session.rollback()
         failures.append(f"x feeds: {exc}")

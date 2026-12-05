@@ -33,6 +33,7 @@ PER_SEARCH = 100  # most posts one search returns (and bills)
 TIMEOUT_S = 60  # per HTTP call; Xquik can be slow to answer
 EXTRACTIONS = "https://xquik.com/api/v1/extractions"
 JOBS_AT_ONCE = 20  # search jobs running in parallel
+FEED_FAIL_SHARE = 0.5  # more than this share of feed searches failing fails the job
 JOB_WAIT_S = 600  # a job still running after this is reported as failed
 POLL_GAP_S = 3.0
 WINDOW = timedelta(days=7)
@@ -372,6 +373,10 @@ def scan_feeds(session: Session, http: Http, key: str) -> tuple[int, list[str]]:
         for t in tweets:
             new += store(session, [t], match_project(t.get("text") or "", projects), how)
     session.commit()
+    # Xquik fails the odd search job; that's noted by the caller. Most of them failing is systemic.
+    if len(failed) > len(searches) * FEED_FAIL_SHARE:
+        example = next(iter(failed.values()))
+        raise XquikError(f"{len(failed)} of {len(searches)} feed searches failed, e.g. {example}")
     founders_new, founders_failed = founder_timelines(session, http, key)
     missed = [f"{queries[i][0][:60]}: {e}" for i, e in sorted(failed.items())]
     return new + founders_new, missed + founders_failed

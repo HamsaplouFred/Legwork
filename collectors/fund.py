@@ -254,7 +254,7 @@ def sync_swaps(session: Session, http: Http, rpc: Rpc, settings: Settings) -> in
                 continue
             tx = rpc.call(
                 "getTransaction",
-                [s["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 0}],
+                [s["signature"], {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}],
             )
             row = parse_swap(tx or {}, account, tracked)
             if row:

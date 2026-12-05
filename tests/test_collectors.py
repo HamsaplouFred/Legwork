@@ -20,7 +20,7 @@ OPTS = {
     "transactionDetails": "full",
     "sortOrder": "asc",
     "encoding": "jsonParsed",
-    "maxSupportedTransactionVersion": 0,
+    "maxSupportedTransactionVersion": 1,
 }
 
 
