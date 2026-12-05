@@ -17,9 +17,13 @@ export function WatchlistView({ rows, changes, nowIso }: { rows: ProjectSummaryR
 
   if (watched.length === 0)
     return (
-      <p className="stratum-body text-sm text-muted">
+      <div className="stratum-body empty-dig">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
+        <img src="/brand/dig-peek.svg" alt="" aria-hidden width={112} height={112} className="dig-peek" />
+        <p className="text-sm text-muted">
         Nothing watched yet. Press ☆ on any project in <Link href="/discover">Discover</Link> or on its page to add it here.
-      </p>
+        </p>
+      </div>
     );
 
   return (

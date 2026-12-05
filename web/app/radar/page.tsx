@@ -28,7 +28,7 @@ function LeadRow({ lead, now }: { lead: Lead; now: Date }) {
         </span>
         <span className="text-muted">{topicLine(lead.topics)}</span>
         <span className="tabular text-sm">
-          {count(lead.posts)} posts from {count(lead.accounts)} accounts
+          {count(lead.posts)} {lead.posts === 1 ? "post" : "posts"} from {count(lead.accounts)} {lead.accounts === 1 ? "account" : "accounts"}
           {lead.signals > 0 && <span className="text-accent"> · {count(lead.signals)} of {count(lead.posts)} carry news</span>}
           <span className="text-muted"> · last seen {ago(lead.lastSeen, now)}</span>
         </span>

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#e6e3dc",
+  themeColor: "#fff7e8",
 };
 
 // Five places in the header; the reference pages (coverage, methodology, about) live in the footer.
@@ -41,7 +41,7 @@ const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     { "@type": "WebSite", name: "UpNComing", url: SITE_URL },
-    { "@type": "Organization", name: "UpNComing", url: SITE_URL, logo: `${SITE_URL}/icon.svg` },
+    { "@type": "Organization", name: "UpNComing", url: SITE_URL, logo: `${SITE_URL}/brand/dig.svg` },
   ],
 };
 
@@ -56,8 +56,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="site-header">
           <div className="site-frame site-header-row">
             <Link href="/" className="wordmark no-underline" aria-label="UpNComing, back to the tunnel">
-              <span className="wordmark-text">UpNComing</span>
-              <span aria-hidden className="wordmark-star">✦</span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo; next/image needs a loader on Workers */}
+              <img src="/brand/upncoming-horizontal.svg" alt="UpNComing" width={182} height={36} className="wordmark-logo" />
             </Link>
             <nav aria-label="Main">
               <NavLinks items={NAV} />
@@ -81,7 +81,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <li><Link href="/corrections" className="nav-link">Corrections</Link></li>
               </ul>
             </div>
-            <p aria-hidden className="footer-mark">UpNComing</p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG wordmark */}
+            <img src="/brand/upncoming-wordmark-on-dark.svg" alt="" aria-hidden className="footer-mark" width={1256} height={310} />
             <p className="pb-8 text-xs text-muted">Figure silhouette by Madeleine Price Ball, CC0, via Wikimedia Commons.</p>
           </div>
         </footer>

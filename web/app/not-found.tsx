@@ -28,12 +28,14 @@ export default async function NotFound() {
           <span>Back to the tunnel</span>
         </Link>
       </BoreHead>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
+      <img src="/brand/dig-peek.svg" alt="" aria-hidden width={112} height={112} className="dig-peek" />
       <ul className="nf-strip">
         {newest.map((p) => (
           <li key={p.slug}>
             <Link href={`/p/${p.slug}`} className="wall-screen no-underline" aria-label={`${p.name}: see the evidence`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot in a fixed 16:10 frame */}
-              <img src={`/tiles/s/${p.slug}.jpg`} alt="" width={480} height={300} loading="lazy" />
+              <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} loading="lazy" />
             </Link>
             <p className="mt-3 font-medium">{p.name}</p>
           </li>

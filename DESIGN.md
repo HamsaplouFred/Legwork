@@ -1,25 +1,28 @@
 ---
 # gstack: design-md-format=spec
 name: UpNComing
-description: Warm black and gold. The tunnel drills from today to the oldest raise; every page below it reads as a core sample, time running downward, every fact a dated layer.
+description: Dig palette (cream, ink, cobalt, acid lime, hot pink) around the Degen Dig mascot. The tunnel drills from today to the oldest raise; every page below it reads as a core sample, time running downward, every fact a dated layer.
 colors:
-  ink: "#0C0A08"
-  surface: "#181512"
-  surface-2: "#221E19"
-  border: "#2F2A24"
-  text: "#F2EEE7"
-  text-muted: "#A39D94"
-  accent: "#C9A45A"
-  core: "#C9A45A"
-  label: "#F2EEE7"
-  on-label: "#0C0A08"
-  red: "#FF8F7D"
-  green: "#86D6A0"
-  grey: "#AAA49B"
-  red-on-label: "#B3262D"
-  green-on-label: "#1F7A4B"
-  grey-on-label: "#5C5650"
-  bar-empty: "#2A251F"
+  ground: "#FFF7E8"
+  surface: "#F7EDDA"
+  surface-2: "#EFE3CC"
+  border: "#E2D5BC"
+  text: "#111014"
+  text-muted: "#5B5663"
+  accent: "#2448E0"
+  core: "#C8FF2E"
+  label: "#FFF7E8"
+  on-label: "#111014"
+  night: "#111014"
+  night-accent: "#C8FF2E"
+  brand-pink: "#FF4FA3"
+  brand-cobalt: "#2F5BFF"
+  red: "#A8232A"
+  green: "#18683F"
+  grey: "#5C5650"
+  red-on-night: "#FF8F7D"
+  green-on-night: "#86D6A0"
+  bar-empty: "#EBDFC8"
 typography:
   display:
     fontFamily: Archivo
@@ -91,11 +94,12 @@ Unknown is never 0 and never passing. Three flag colours, notes never counted. E
 
 ## Colors
 
-Tokens live in `web/app/globals.css`. **Lab paper:** you dive through the black tunnel and surface into bright pages. The tunnel, the project page's band and the footer keep the night through a scoped `.dark` / `.tunnel` token set.
-- Paper: `ground` #E6E3DC pale stone (cool, not cream), `surface` #DCD8D0, `surface-2` #D0CBC1
-- `ink` #15130F; `muted` #5B554C (AA on ground); `line` #C4BEB3; `line-strong` #8F887C; header rule is full ink
-- `accent` #7A5810 dark ochre: links, the current-page dot, the one primary fill, focus rings. Passes AA as text. Never a verdict.
-- Night (scoped): the original warm black #0C0A08, off-white #F2EEE7, gold #C9A45A
+Tokens live in `web/app/globals.css`. The palette comes from the logo, Degen Dig (`brand/logo/dig/kit/GUIDELINES.md`). You dive through the dark tunnel and surface into cream pages. The tunnel, the project page's band and the footer keep the night through a scoped `.dark` / `.tunnel` token set.
+- Paper: `ground` #FFF7E8 cream, `surface` #F7EDDA, `surface-2` #EFE3CC
+- `ink` #111014; `muted` #5B5663 (6.7:1 on ground); `line` #E2D5BC; `line-strong` #8A8170; header rule is full ink
+- `accent` #2448E0 deep cobalt: links, the current-page dot, the one primary fill, focus rings. 6.4:1 on ground. Never a verdict. (Dig's own cobalt #2F5BFF is for the logo only: too light for small text on surface-2.)
+- Night (scoped): ink #111014, cream text #FFF7E8, `accent` acid lime #C8FF2E. Lime is the tunnel core's light.
+- Hot pink #FF4FA3 belongs to the logo and app icon. Keep it off the UI so it never reads as a red flag.
 - Flags on paper use the deep variants: red #A8232A, green #18683F, grey #5C5650, always with an icon and a word.
 
 ## Typography
@@ -108,12 +112,12 @@ The tunnel keeps its own Chivo captions (scoped on `.tunnel`).
 ## Layout
 
 - 12-column grid, max 80rem, outer margin clamp(1.25rem, 4vw, 3.5rem).
-- **Bore head** (every inner page): title on columns 1 to 9, the reading on the right as mono `dl` lines, then a full-width depth rule (ticks every 8px, a gold cursor) carrying the one-line lede.
+- **Bore head** (every inner page): title on columns 1 to 9, the reading on the right as mono `dl` lines, then a full-width depth rule (ticks every 8px, an accent cursor) carrying the one-line lede.
 - **Stratum** (`.ledger-row`, `.stratum`): a strong rule on top, name and mono reading in columns 1 to 3, content from column 4. Section padding varies: tight for logs, airy for project sections.
 - **Discover is a showcase:** one pinned section per raise. Left: count and date, the name in wide display type, the project's own one-line description quoted as a claim with its source and read date, three facts, "See the evidence". Right: a browser frame holding a 2x capture of their site; while the section is pinned, the site scrolls inside the frame (CSS scroll-driven animation on the section's view timeline). Phones: no pinning, frame first, the site still scrolls as it passes. Captures come from `web/scripts/capture-sites.mjs` into `public/shots/` (`sites.json` holds the description, URL and capture time).
 - **Project page:** the name runs full width, then a full-bleed night band holds the site screenshot beside the four facts.
 - No filled cards. Lists are rows on rules. Empty states are filled on purpose (Compare shows the three newest raises; 404 shows the three newest screens).
-- Phone: one column, the reading drops under the title, nav is a 3-column grid so all five places stay visible.
+- Phone: one column, the reading drops under the title. The header is one line (logo + Menu button); the eight places open as a 2-column panel under it, every link a 44px target. It folds on Escape or when a link is picked.
 
 ## Shapes
 
@@ -121,8 +125,8 @@ The tunnel keeps its own Chivo captions (scoped on `.tunnel`).
 
 ## Motion
 
-- **Tunnel (unchanged):** scroll moves the camera through the rings; a live depth line reads the raise date and "n of total"; near the core the camera lands behind a small figure on a pool of gold light, and the page dock rises from the void. Hover a screen and it comes toward you. Rings stop spinning under reduced motion.
-- **Everywhere else, settle:** pages enter by dropping 12px into place (520ms, ease-out `cubic-bezier(0.16, 1, 0.3, 1)`); stratum rules draw left to right once. Hover on primary links: the label slides 4px right and a gold depth tick draws in front of it. Buttons: gold floods up from the bottom. Rows: a gold rule grows down the left edge and the content shifts in 6px. Logo: the ✦ turns a quarter.
+- **Tunnel (unchanged):** scroll moves the camera through the rings; a live depth line reads the raise date and "n of total"; near the core the camera lands behind a small figure on a pool of lime light, and the page dock rises from the void. Hover a screen and it comes toward you. Rings stop spinning under reduced motion.
+- **Everywhere else, settle:** pages enter by dropping 12px into place (520ms, ease-out `cubic-bezier(0.16, 1, 0.3, 1)`); stratum rules draw left to right once. Hover on primary links: the label slides 4px right and an accent depth tick draws in front of it. Buttons: ink floods up from the bottom. Rows: an accent rule grows down the left edge and the content shifts in 6px. Logo: Dig pops up 2px.
 - **Still at rest, on purpose:** inner pages do not move while you read; the tunnel carries the site's idle motion.
 - Reduced motion: no entry motion, no rule drawing; every state still visible.
 
@@ -132,7 +136,7 @@ The tunnel keeps its own Chivo captions (scoped on `.tunnel`).
 - **Flags:** icon + word + colour.
 - **Coverage bars:** filled = evidence found; unchecked = dashed outline with "? Unknown".
 - **Source mark:** every fact carries its source link and checked time, with a 24px hit area.
-- Focus: 2px gold outline, 2px offset, everywhere.
+- Focus: 2px accent outline, 2px offset, everywhere.
 
 ## Decisions Log
 
@@ -149,3 +153,5 @@ The tunnel keeps its own Chivo captions (scoped on `.tunnel`).
 | 2026-12-03 | Header holds five places; Coverage, Methodology, About and Corrections moved to the footer | Less to read on every page |
 | 2026-12-04 | Lab paper: light pages, Archivo for all text, Discover index with cursor preview, project night band | Owner said the first pass still looked like the old site and chose the light direction |
 | 2026-12-04 | Redesign around "core sample": bore heads, strata, Archivo display, settle motion; tunnel kept as is | Owner kept the tunnel and asked for everything else redesigned (/awwwards after a /jury score of 6.7). Fixes from the jury list folded in. |
+| 2026-12-05 | Retheme to the Degen Dig palette: cream ground, ink, deep-cobalt links, lime night accent and tunnel core; header and footer use the Dig logo and wordmark | Owner chose the Dig mascot and asked to retheme the site to match. Fonts unchanged for now. |
+| 2026-12-05 | Phone header folds the nav behind a Menu button | The 3-column grid of eight links took about a fifth of every phone screen |

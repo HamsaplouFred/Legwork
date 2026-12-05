@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import shots from "@/public/tiles/manifest.json";
 
 export type TunnelProject = {
@@ -52,13 +52,25 @@ function month(iso: string | null) {
   return iso ? new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }) : "date not recorded";
 }
 
-function Tile({ p, deep }: { p: TunnelProject; deep: boolean }) {
+// Rings near the mouth load with the page; deeper rings wait until the page has loaded, so they never hold up the first frame.
+const EAGER_RINGS = 4;
+// On a phone the nearest ring sits wholly outside the screen (RADIUS is wider than half the viewport) and the camera
+// only moves away from it, so its tiles get an empty pixel there instead of a download.
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
+function Tile({ p, ring, show }: { p: TunnelProject; ring: number; show: boolean }) {
   const shot = HAS_SHOT.has(p.slug);
   return (
     <Link href={`/p/${p.slug}`} tabIndex={-1} className="tunnel-tile no-underline" data-pad={p.launchpadSlug}>
       {shot ? (
-        // eslint-disable-next-line @next/next/no-img-element -- static jpgs on 3D faces; next/image adds wrappers that break the 3D layout
-        <img src={`/tiles/s/${p.slug}.jpg`} alt="" width={480} height={300} className="tunnel-shot" decoding="async" fetchPriority={deep ? "low" : "auto"} draggable={false} />
+        show && (
+          // 960px WebP (perspective magnifies near rings well past their 426px layout size); 560px on phones. Made by scripts/tile-webp.mjs.
+          <picture className="tunnel-pic">
+            <source media="(max-width: 640px)" srcSet={ring === 0 ? BLANK : `/tiles/sm/${p.slug}.webp`} />
+            <source srcSet={`/tiles/${p.slug}.webp`} type="image/webp" />
+            <img src={`/tiles/${p.slug}.jpg`} alt="" width={960} height={600} className="tunnel-shot" decoding="async" fetchPriority={ring < EAGER_RINGS ? "high" : "low"} draggable={false} />
+          </picture>
+        )
       ) : (
         <span className="tunnel-ticker font-mono">{p.ticker ?? p.name}</span>
       )}
@@ -79,10 +91,25 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
   const figureRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLParagraphElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const [deepReady, setDeepReady] = useState(false);
   const total = projects.length;
   const rings = Math.ceil(total / PER_RING);
   const floor = -((rings - 1) * SPACING + TILE_H / 2 + FLOOR_GAP);
   const travel = (rings - 2.6) * SPACING + PERSPECTIVE; // eye stops two rings short of the core, so the tunnel still frames it
+
+  useEffect(() => {
+    const go = () => setDeepReady(true);
+    if (document.readyState === "complete") {
+      go();
+      return;
+    }
+    window.addEventListener("load", go, { once: true });
+    window.addEventListener("scroll", go, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("load", go);
+      window.removeEventListener("scroll", go);
+    };
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
@@ -168,11 +195,12 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
                 </p>
               </div>
             </div>
-            <p className="tunnel-plaque" style={{ transform: `translate3d(250px, -40px, ${-1 * SPACING}px)` }}>
+            <p className="tunnel-plaque" style={{ transform: `translate3d(min(250px, calc(50vw - 15rem)), min(-40px, calc(60vw - 460px)), ${-1 * SPACING}px)` }}>
               Depth is time. The newest raises sit at the mouth, the oldest by the core.
             </p>
-            <p className="tunnel-plaque" style={{ transform: `translate3d(-470px, 60px, ${-1.9 * SPACING}px)` }}>
-              Hover a screen to stop its ring. Click it to see the evidence.
+            <p className="tunnel-plaque" style={{ transform: `translate3d(max(-470px, calc(1rem - 50vw)), max(60px, calc(460px - 75vw)), ${-1.9 * SPACING}px)` }}>
+              <span className="if-hover">Hover a screen to stop its ring. Click it to see the evidence.</span>
+              <span className="if-touch">Tap any screen to see the evidence behind it.</span>
             </p>
 
             <div aria-hidden>
@@ -192,7 +220,7 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
                           transform: `rotateZ(${(360 / PER_RING) * i + (r % 2) * (180 / PER_RING)}deg) translateY(${-RADIUS}px) rotateX(-90deg)`,
                         }}
                       >
-                        <Tile p={p} deep={r > 1} />
+                        <Tile p={p} ring={r} show={r < EAGER_RINGS || deepReady} />
                       </div>
                     ))}
                   </div>

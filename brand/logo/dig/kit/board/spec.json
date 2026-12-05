@@ -1,0 +1,35 @@
+{
+  "brand": "UpNComing",
+  "tagline": "Every early Solana startup token, checked",
+  "brief": "A research site that does the investor's legwork on early Solana startup tokens: team, code, product, token and treasury, each fact with its source. The identity should feel crypto-native, playful and minimal, not plain or literal.",
+  "adjectives": ["crypto-native", "playful", "confident", "sharp"],
+  "criteria": "Ownable mascot people will meme, recognisable at 16 px, works on dark and light, reads as 'digs for the facts, pops up first'.",
+  "mockups": ["website", "app-icon", "social", "favicon-tab", "sticker", "tshirt"],
+  "nav": ["Discover", "Market", "What changed", "Compare"],
+  "brand_color": "#FF4FA3",
+  "tile_color": "#111014",
+  "greyscale": false,
+  "final": true,
+  "designer": "UpNComing",
+  "concepts": [
+    {
+      "name": "Degen Dig",
+      "symbol": "../svg/dig.svg",
+      "lockup": "../svg/upncoming-horizontal.svg",
+      "stacked": "../svg/upncoming-stacked.svg",
+      "avatar": "../svg/app-icon.svg",
+      "symbol_on_tile": "../svg/dig-on-dark.svg",
+      "stacked_on_tile": "../svg/upncoming-stacked-on-dark.svg",
+      "symbol_on_dark": "../svg/dig-on-dark.svg",
+      "lockup_on_dark": "../svg/upncoming-horizontal-on-dark.svg",
+      "stacked_on_dark": "../svg/upncoming-stacked-on-dark.svg",
+      "idea": "Dig the Mole digs for the facts and pops up first, in a miner's hard hat and shades.",
+      "rationale": [
+        "Ties the old LegWork name, the drill-core idea and 'up' into one character",
+        "Hard hat + shades stay recognisable down to a 16 px favicon",
+        "Four poses give the site a voice: hello, new raise found, loading"
+      ]
+    }
+  ],
+  "recommendation": "Ship Degen Dig with the custom upncoming wordmark: pink app icon, lime-on-ink header."
+}

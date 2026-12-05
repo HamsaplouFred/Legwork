@@ -252,12 +252,13 @@ function SummarySection({ p }: { p: ProjectDetail }) {
   );
 }
 
-function personLinks(m: ProjectDetail["people"][number]): { label: string; href: string; title: string }[] {
+/** Every profile slot is always shown: a missing one says so, so "not found" never reads as "doesn't exist". */
+function personLinks(m: ProjectDetail["people"][number]): { label: string; href: string | null; title: string }[] {
   return [
-    m.xHandle && { label: "X", href: `https://x.com/${m.xHandle}`, title: `@${m.xHandle} on X` },
-    m.linkedin && { label: "LinkedIn", href: m.linkedin, title: `${m.name} on LinkedIn` },
-    m.github && { label: "GitHub", href: `https://github.com/${m.github}`, title: `${m.github} on GitHub` },
-  ].filter((l): l is { label: string; href: string; title: string } => Boolean(l));
+    { label: "X", href: m.xHandle ? `https://x.com/${m.xHandle}` : null, title: m.xHandle ? `@${m.xHandle} on X` : "No X account published" },
+    { label: "LinkedIn", href: m.linkedin ?? null, title: m.linkedin ? `${m.name} on LinkedIn` : "No LinkedIn published" },
+    { label: "GitHub", href: m.github ? `https://github.com/${m.github}` : null, title: m.github ? `${m.github} on GitHub` : "No GitHub published" },
+  ];
 }
 
 function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<number, { key: string; others: PersonProject[] }> }) {
@@ -287,11 +288,20 @@ function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<num
                 <span className="text-muted">({m.role})</span>
                 <NameStatus name={m.name} anonymous={m.anonymous} />
                 <Source url={m.sourceUrl} />
-                {personLinks(m).map((l) => (
-                  <a key={l.label} href={l.href} className="ml-3 text-xs" target="_blank" rel="noopener noreferrer nofollow" title={l.title}>
-                    {l.label}
-                  </a>
-                ))}
+                <span className="person-links">
+                  {personLinks(m).map((l) =>
+                    l.href ? (
+                      <a key={l.label} href={l.href} className="person-link" target="_blank" rel="noopener noreferrer nofollow" title={l.title}>
+                        {l.label} <span aria-hidden>↗</span>
+                      </a>
+                    ) : (
+                      <span key={l.label} className="person-link is-missing" title={l.title}>
+                        {l.label} <span aria-hidden>?</span>
+                        <span className="sr-only">not found</span>
+                      </span>
+                    ),
+                  )}
+                </span>
                 {acct && (
                   <p className="text-xs text-muted">
                     GitHub {String(acct.value.login)} since {date(String(acct.value.created_at ?? ""))}
@@ -334,7 +344,7 @@ function Team({ p, now, others }: { p: ProjectDetail; now: Date; others: Map<num
           })}
         </ul>
       )}
-      <p className="mt-4 text-xs text-muted">Founders marked as a pseudonym go by a handle and are staying anonymous: we show the name they use and never try to identify them.</p>
+      <p className="mt-4 text-xs text-muted">A profile marked ? is one we have not found a link for yet. Founders marked as a pseudonym go by a handle and are staying anonymous: we show the name they use and never try to identify them.</p>
     </Card>
   );
 }
