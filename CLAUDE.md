@@ -4,10 +4,19 @@ UpNComing (formerly LegWork) is a research site for Solana startup token raises 
 
 State on 2026-12-03: a rough but complete v3 build is live at https://upncoming.xyz (also https://legwork.wilfredlyt50.workers.dev) (Cloudflare Workers + Neon; GitHub Actions fill the database). The owner is reviewing it and will redesign the look in a separate chat. Not built yet: Telegram alerts, launchpad discovery via Helius, X. README "Deploy" has the steps. Redeploying needs the Neon string at build time (`DATABASE_URL=... bun run deploy` in `web/`), because pages are pre-rendered from the live database; it ends by loading every page (`web/scripts/smoke.sh`).
 
+## Scope (decided 2026-12-05)
+
+UpNComing is the aggregator where investors find and check **every early startup token on Solana**, not only MetaDAO and Star raises. That includes tokens from launchpads we have no adapter for and tokens launched with no launchpad at all (seed them with `launchpad: independent`). This follows Solana's Request for Startups, which asks for discovery and evidence about the teams behind early startup tokens and does not name any launchpad.
+
+- **How projects get in:** MetaDAO and Star tokens are found by their own discovery sources; any other Solana token is found from X leads (projects several accounts post about) matched on DexScreener, or seeded by hand in `seeds/projects.yaml`. Every discovered token stays hidden (status `discovered`) until an editor promotes it.
+- **Other chains come later.** Keep new code chain-neutral where that costs nothing, but the site says and shows **nothing about other chains** until the owner decides to add them. Adding a chain later means a `chain` field on projects plus chain-specific token, wallet and price reads, which are Solana-only today.
+- Helping investors find projects is still **evidence, not advice**: no buy/sell language.
+
 ## Where decisions live
 
+- Scope (which projects belong on the site): the Scope section above, repeated in `SPEC.md` §1.
 - Product plan and acceptance criteria: `docs/specs/legwork-v3-epic.md` (epic, 11 children; #1 is specced in full).
-- Why and the launch test (deadlines 2026-12-17 and 2026-12-31): `docs/memos/legwork-launch-test.md`.
+- The launch test (5 watched investors by 17 Dec, KILL/CONTINUE on 31 Dec) was **cancelled on 2026-12-05** by the owner; `docs/memos/legwork-launch-test.md` is kept as history only. Nothing is gated on those dates any more.
 - Design system: `DESIGN.md` (Observatory). Tokens live in `web/app/globals.css`; components in `web/components/ui.tsx`.
 
 ## Rules the design must keep

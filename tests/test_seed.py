@@ -27,7 +27,7 @@ def test_seed_loads_cleanly(session):
     # 18 + 26 with 4 slugs in both files
     assert n == 40
     assert count(session, Project) == 40
-    assert count(session, Launchpad) == 2
+    assert count(session, Launchpad) == 3  # metadao, star, independent
     star = session.scalar(select(Launchpad).where(Launchpad.slug == "star"))
     star_projects = session.scalars(select(Project).where(Project.launchpad_id == star.id)).all()
     assert len(star_projects) == 26
@@ -150,3 +150,13 @@ def test_founder_checks_become_sourced_checks_and_reject_strangers(session, tmp_
     )
     with pytest.raises(ValueError, match="not on"):
         load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml", bad)
+
+
+def test_independent_solana_project_seeds(session, tmp_path):
+    # Scope since 2026-12-05: Solana tokens launched outside MetaDAO and Star belong on the site.
+    f = tmp_path / "projects.yaml"
+    f.write_text("- {slug: solo, name: Solo, launchpad: independent, notes: launched on its own}\n")
+    (tmp_path / "editorial.yaml").write_text("{}\n")
+    assert load_seeds(session, f, None, tmp_path / "editorial.yaml") == 1
+    project = session.scalar(select(Project).where(Project.slug == "solo"))
+    assert session.get(Launchpad, project.launchpad_id).slug == "independent"

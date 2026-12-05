@@ -1,4 +1,4 @@
-"""Discovery: new MetaDAO and Star tokens become hidden 'discovered' projects, offline."""
+"""Discovery: new MetaDAO, Star and X-lead tokens become hidden 'discovered' projects, offline."""
 
 import base64
 
@@ -92,3 +92,41 @@ def test_one_source_down_does_not_stop_the_other(session):
     http.route("https://api.geckoterminal.com/", lambda url, _: "not json {")
     new, failed = discover(session, http=http)
     assert new == ["light-7zhbz4be"] and failed[0].startswith("metadao:")
+
+
+def test_x_lead_becomes_hidden_independent_project(session):
+    from datetime import UTC, datetime
+
+    from collectors.models import Lead
+
+    load_seeds(session, SEEDS / "projects.yaml", SEEDS / "star_test_cases.yaml")
+    now = datetime.now(UTC)
+    session.add(
+        Lead(key="$SOLO", label="$SOLO", names=["Solo"], tickers=["SOLO"], posts=3, accounts=3,
+             signals=1, max_followers=None, topics={}, examples=[], first_seen=now, last_seen=now,
+             updated_at=now)
+    )  # fmt: skip
+    session.commit()
+    http = _http("x")
+    http.route("https://api.geckoterminal.com/", lambda url, _: {"data": []})
+    real = "So1oMint11111111111111111111111111111111111"
+
+    def pair(mint, symbol, liq, chain="solana", info=True):
+        return {"chainId": chain, "dexId": "raydium", "url": f"https://dexscreener.com/solana/{mint}",
+                "baseToken": {"address": mint, "symbol": symbol}, "liquidity": {"usd": liq},
+                "info": {"websites": [{"url": "https://s.example"}]} if info else {}}  # fmt: skip
+
+    http.route(
+        "https://api.dexscreener.com/latest/dex/search",
+        lambda url, _: {"pairs": [
+            pair(real, "SOLO", 50_000),
+            pair("Copycat111111111111111111111111111111111111", "SOLO", 900_000, info=False),
+            pair("Thin1111111111111111111111111111111111111111", "SOLO", 500),
+            pair("0xbase", "SOLO", 1_000_000, chain="base"),
+        ]},
+    )  # fmt: skip
+    new, failed = discover(session, http=http)
+    assert failed == []
+    solo = session.scalar(select(Project).where(Project.mint_address == real))
+    assert solo is not None and solo.status == "discovered" and solo.slug in new
+    assert len([s for s in new if s != "light-7zhbz4be"]) == 1  # copycat/thin/Base skipped

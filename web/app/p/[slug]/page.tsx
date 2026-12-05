@@ -30,7 +30,7 @@ export async function generateMetadata(props: PageProps<"/p/[slug]">): Promise<M
   if (!p) return { title: "Project not found" };
   const ticker = p.ticker ? ` ($${p.ticker})` : "";
   const red = p.flags.filter((f) => f.color === "red" && f.triggered === true).length;
-  const description = `${p.name}${ticker} on ${p.launchpad.name}: evidence coverage, ${red} red flag${red === 1 ? "" : "s"}, team, code, token and treasury, with a source for every fact.`;
+  const description = `${p.name}${ticker}${p.launchpad.slug === "independent" ? "" : ` on ${p.launchpad.name}`}: evidence coverage, ${red} red flag${red === 1 ? "" : "s"}, team, code, token and treasury, with a source for every fact.`;
   return {
     title: `${p.name}${ticker} evidence`,
     description,

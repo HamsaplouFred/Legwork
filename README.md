@@ -3,6 +3,11 @@
 The evidence layer for onchain startup raises on Solana: what's raising, and what can actually be
 verified about it, with every fact linked to its source. Evidence, not advice. Full spec: `SPEC.md`.
 
+**Scope:** every early startup token on Solana, on any launchpad or none (`launchpad: independent` in
+`seeds/projects.yaml`). MetaDAO and Star have adapters; other tokens are found from X leads matched
+on DexScreener (`collectors/discovery.py`) or seeded by hand. Discovered tokens stay hidden until promoted. Other chains
+are a later step and are not shown on the site yet. See `SPEC.md` §1 "Scope".
+
 **Status:** Phase 6 (scheduling, deploy and ops), on top of Phases 1-5 (schema and seed data,
 evidence collectors, flags and coverage scores, AI summaries, the consumer site).
 

@@ -34,6 +34,14 @@ Ground rules:
 - Demand is huge and blind. Raises are routinely oversubscribed 8x to 127x, so people commit millions with only a social feed to go on.
 - What happens after the raise is where most of the useful evidence is: treasury runway, budget votes, whether the code keeps moving, security incidents. Nobody tracks it in one place.
 
+### Scope (decided 2026-12-05)
+
+UpNComing is the aggregator where investors find and check **every early startup token on Solana**, not only MetaDAO and Star raises. That includes tokens from launchpads we have no adapter for and tokens launched with no launchpad at all (seed them with `launchpad: independent`). This follows Solana's Request for Startups, which asks for discovery and evidence about the teams behind early startup tokens and does not name any launchpad.
+
+- **How projects get in:** MetaDAO and Star tokens are found by their own discovery sources; any other Solana token is found from X leads (projects several accounts post about) matched on DexScreener, or seeded by hand in `seeds/projects.yaml`. Every discovered token stays hidden (status `discovered`) until an editor promotes it.
+- **Other chains come later.** Keep new code chain-neutral where that costs nothing, but the site says and shows **nothing about other chains** until the owner decides to add them. Adding a chain later means a `chain` field on projects plus chain-specific token, wallet and price reads, which are Solana-only today.
+- Helping investors find projects is still **evidence, not advice**: no buy/sell language.
+
 ### Product thesis: one product with two front doors
 1. **For investors (the main product):** free, fast, and worth opening every week. If investors trust it and use it, everything else follows.
 2. **For launchpads and funds (B2B):** the same evidence, delivered as an embeddable widget, an API and a screening view. Star's request is exactly this: a discovery layer it can put on its own site. A launchpad gets the most from embedding a tool that is **independent and already trusted by investors**, so neutrality is part of what we sell, not a cost.

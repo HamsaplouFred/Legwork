@@ -42,6 +42,13 @@ LAUNCHPADS = {
         "has_public_api": False,
         "notes": "Terms 21.1(i) forbid bots; robots.txt disallows /api/. See README Decisions.",
     },
+    # Solana tokens launched outside MetaDAO and Star (another launchpad or none); seeded by hand.
+    "independent": {
+        "name": "Independent",
+        "url": "",  # no launchpad page; the site hides the launchpad link when this is empty
+        "has_public_api": False,
+        "notes": "Launched outside MetaDAO and Star. Where it launched is in the project's notes.",
+    },
 }
 
 
@@ -72,7 +79,7 @@ class SeedProject(BaseModel):
     slug: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     name: str
     ticker: str | None = None
-    launchpad: Literal["metadao", "star"]
+    launchpad: Literal["metadao", "star", "independent"]
     launchpad_url: HttpUrl | None = None
     mint_address: str | None = Field(default=None, min_length=32, max_length=44)
     website_url: HttpUrl | None = None

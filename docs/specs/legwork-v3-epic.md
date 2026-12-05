@@ -11,6 +11,8 @@ sources: LegWork v3 plan (pasted 2026-12-03), grilling Q1–Q25, docs/memos/legw
 
 Receipts v2 is built through phase 6 (collectors, flags, coverage bars, AI summaries, site, cron) but has never been deployed, and no investor has used it. The v3 plan renames it LegWork and adds discovery, alerts and post-raise tracking. Office hours found no investor demand evidence yet, so v3 starts with a **launch test**: ship what exists and watch 5 people who have put money into a MetaDAO or Star raise use it by 17 Dec 2026. Before anything goes public, a few published rules have to be fixed, because the X threads will quote the flags under the founder's name.
 
+**Update (2026-12-05):** the launch test is **cancelled**: the 17 Dec and 31 Dec dates no longer gate anything, and "Gated" children below are simply next in line. The site's scope is every early startup token on Solana, on any launchpad or none (`launchpad: independent`), not only MetaDAO and Star; discovery now also finds tokens from X leads (part of #4). Other chains are later and not shown on the site yet. See `SPEC.md` §1 "Scope".
+
 ## Child issues
 
 | # | Title | Priority | Effort | Status | Depends on |
@@ -248,6 +250,7 @@ Flags and coverage are recomputed from evidence on every run; nothing in evidenc
 - Domain and handles (follow-up when the owner has them; one env change).
 - Telegram, change engine, registry, overview, X.
 - Renaming internal identifiers.
+- Other chains (Base, Robinhood Chain, etc.): wanted later; nothing about them on the site until the owner decides (2026-12-05).
 
 ---
 

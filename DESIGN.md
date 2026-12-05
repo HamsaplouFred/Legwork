@@ -128,7 +128,7 @@ The tunnel keeps its own Chivo captions (scoped on `.tunnel`).
 
 ## Components
 
-- **Tunnel tile:** the project's own site at 480px (`/tiles/s/`), a thin name bar, a notched corner for the launchpad (MetaDAO top-left, Star top-right).
+- **Tunnel tile:** the project's own site at 480px (`/tiles/s/`), a thin name bar, a notched corner for the launchpad (MetaDAO top-left, Star top-right; independent launches have no notch).
 - **Flags:** icon + word + colour.
 - **Coverage bars:** filled = evidence found; unchecked = dashed outline with "? Unknown".
 - **Source mark:** every fact carries its source link and checked time, with a 24px hit area.

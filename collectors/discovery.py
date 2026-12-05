@@ -1,8 +1,11 @@
-"""Find new launchpad projects without touching metadao.fi or star.fun (their terms forbid bots).
+"""Find new Solana startup tokens without touching metadao.fi or star.fun (their terms forbid bots).
 
   MetaDAO  every pool GeckoTerminal lists on its "metadao" exchange (public API, 30 calls/min)
   Star     tokens created by Star's launcher account, read onchain: Star raises run on Meteora's
            launch program and every one checked so far was created by STAR_LAUNCHER
+  Others   Solana tokens launched anywhere else: each X lead (a project people keep posting about,
+           collectors/leads.py) is looked up on DexScreener's search and kept only on an exact
+           ticker or name match with a real pool and a published website or X account
 
 A new token becomes a project with status "discovered": every collector gathers evidence on it, but
 the site lists only "active" projects, so nothing goes public until an editor promotes it.
@@ -17,6 +20,7 @@ import logging
 import time
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -27,7 +31,8 @@ from collectors.http import Http, HttpClient, blocked_host
 from collectors.launchpads.star import PROJECT_URL as STAR_PROJECT_URL
 from collectors.launchpads.star import star_slug
 from collectors.logs import log
-from collectors.models import Launchpad, Project
+from collectors.models import Launchpad, Lead, Project
+from collectors.seed import ensure_launchpads
 from collectors.sources.onchain import minted_in
 from collectors.sources.solana import _B58, Rpc, b58decode, is_on_curve, rpc_url
 
@@ -40,6 +45,9 @@ STAR_LAUNCHER = "HxQpLWAg7QZWK1ihHxJ5wX1vUfDb1nUPrsWFeQvR6TAm"  # creator of eve
 STAR_RECENT = 100  # launcher transactions read per run (each is one RPC call)
 PUBLIC_RPC = "https://api.mainnet-beta.solana.com"
 METADATA_PROGRAM = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
+DEX_SEARCH = "https://api.dexscreener.com/latest/dex/search?q={q}"  # 300 calls/min, public
+LEADS_PER_RUN = 30  # strongest X leads looked up per run
+LEAD_MIN_LIQUIDITY_USD = 10_000  # below this a ticker match is too likely a copycat or dead pool
 
 
 @dataclass(frozen=True)
@@ -113,6 +121,47 @@ def star_mints(rpc: Rpc) -> list[Found]:
     return out
 
 
+def _lead_match(p: dict[str, Any], ticker: str | None, label: str) -> bool:
+    base, info = p.get("baseToken") or {}, p.get("info") or {}
+    same = (
+        (base.get("symbol") or "").upper() == ticker
+        if ticker
+        else (base.get("name") or "").lower() == label.lower()
+    )
+    return (
+        same
+        and p.get("chainId") == "solana"
+        and p.get("dexId") != "metadao"  # the MetaDAO source finds these
+        and ((p.get("liquidity") or {}).get("usd") or 0) >= LEAD_MIN_LIQUIDITY_USD
+        and bool(info.get("websites") or info.get("socials"))
+    )
+
+
+def lead_mints(session: Session, http: Http) -> list[Found]:
+    """Solana tokens for the X leads, matched on DexScreener. A ticker can be shared by copycats, so
+    the match is a guess an editor confirms before the project goes public (status "discovered")."""
+    leads = session.scalars(
+        select(Lead).order_by(Lead.signals.desc(), Lead.accounts.desc()).limit(LEADS_PER_RUN)
+    ).all()
+    out: list[Found] = []
+    for lead in leads:
+        ticker = lead.tickers[0].upper() if lead.tickers else None
+        query = ticker or lead.label
+        pairs = http.get(DEX_SEARCH.format(q=quote(query))).json().get("pairs") or []
+
+        hits = sorted(
+            (p for p in pairs if _lead_match(p, ticker, lead.label)),
+            key=lambda p: (p.get("liquidity") or {}).get("usd") or 0,
+        )
+        if hits:
+            best = hits[-1]
+            how = f"named by {lead.accounts} X accounts as {query}; matched on DexScreener by " + (
+                "ticker" if ticker else "name"
+            )
+            out.append(Found("independent", best["baseToken"]["address"], best["url"], how))
+    return out
+
+
 def token_details(http: Http, rpc: Rpc, mint: str) -> dict[str, Any]:
     """Name, ticker and the links the token's own metadata file lists. Missing stays None."""
     acct = rpc.call("getAccountInfo", [metadata_address(mint), {"encoding": "base64"}])["value"]
@@ -180,10 +229,15 @@ def discover(
     run."""
     http = http or HttpClient()
     rpc = Rpc(http, rpc_url(settings or get_settings()) or PUBLIC_RPC)
+    ensure_launchpads(session)  # the independent launchpad may not be seeded yet
     known = set(session.scalars(select(Project.mint_address)).all())
     new: list[str] = []
     errors: list[str] = []
-    sources = {"metadao": lambda: metadao_mints(http), "star": lambda: star_mints(rpc)}
+    sources = {
+        "metadao": lambda: metadao_mints(http),
+        "star": lambda: star_mints(rpc),
+        "independent": lambda: lead_mints(session, http),
+    }
     for name, source in sources.items():
         try:
             found = source()

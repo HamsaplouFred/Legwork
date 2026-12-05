@@ -6,6 +6,10 @@
 # out (valuation under $160K and/or no named team); see evidence_2026-12-02.json.
 # Umia (Base, not Solana) and memecoin-style launchpads (Believe, Bags, pump.fun) were left out.
 #
+# Scope since 2026-12-05: any early startup token on Solana belongs here, not only MetaDAO and Star.
+# Use `launchpad: independent` for a token launched outside MetaDAO and Star (other launchpad or none),
+# and put where it launched in `notes`. Other chains are not supported yet. See SPEC.md "Scope".
+#
 # Order = evidence scorecard rank (traction, code, runway, market, safety; 0-2 each). It's a research
 # ordering of how much verifiable evidence exists, NOT investment advice. Full evidence, sources and
 # red flags for every project are in seeds/evidence_2026-12-02.json.

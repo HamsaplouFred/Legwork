@@ -13,7 +13,7 @@ export default function AboutPage() {
       <h1 className="page-title">About UpNComing</h1>
       <p>
         Investors commit millions to onchain startup raises with little more than a social feed to go on. UpNComing collects the
-        evidence that exists (team, code, product, token, treasury) across every Solana launchpad, and shows it with a source
+        evidence that exists (team, code, product, token, treasury) for early Solana startup tokens, whichever launchpad they used or none, and shows it with a source
         for every fact, before you buy and after.
       </p>
 
