@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Chivo, Chivo_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Chivo_Mono } from "next/font/google";
 import Link from "next/link";
 import { NavLinks } from "@/components/NavLinks";
 import "./globals.css";
 
-const sans = Chivo({ subsets: ["latin"], variable: "--font-chivo", display: "swap" });
+// One chunky, friendly family for display and text (it shifts its optical size by itself), plus a mono for figures.
+const sans = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-brico", display: "swap" });
 const mono = Chivo_Mono({ subsets: ["latin"], variable: "--font-chivo-mono", display: "swap" });
-const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
 
@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   themeColor: "#fff7e8",
 };
 
-// Five places in the header; the reference pages (coverage, methodology, about) live in the footer.
+// Main places in the header; the reference pages (coverage, methodology, about) live in the footer.
 const NAV = [
   { href: "/discover", label: "Discover" },
   { href: "/market", label: "Overview" },
@@ -35,6 +35,7 @@ const NAV = [
   { href: "/radar", label: "Radar" },
   { href: "/compare", label: "Compare" },
   { href: "/wallet", label: "Check my bag" },
+  { href: "/fund", label: "People's fund" },
 ];
 
 const JSON_LD = {
@@ -47,7 +48,7 @@ const JSON_LD = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         <a href="#main" className="skip-link">
@@ -57,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="site-frame site-header-row">
             <Link href="/" className="wordmark no-underline" aria-label="UpNComing, back to the tunnel">
               {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo; next/image needs a loader on Workers */}
-              <img src="/brand/upncoming-horizontal.svg" alt="UpNComing" width={182} height={36} className="wordmark-logo" />
+              <img src="/brand/upncoming-horizontal.svg" alt="UpNComing" width={194} height={36} className="wordmark-logo" />
             </Link>
             <nav aria-label="Main">
               <NavLinks items={NAV} />
@@ -82,8 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </ul>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG wordmark */}
-            <img src="/brand/upncoming-wordmark-on-dark.svg" alt="" aria-hidden className="footer-mark" width={1256} height={310} />
-            <p className="pb-8 text-xs text-muted">Figure silhouette by Madeleine Price Ball, CC0, via Wikimedia Commons.</p>
+            <img src="/brand/upncoming-wordmark-on-dark.svg" alt="" aria-hidden className="footer-mark" width={1356} height={310} />
           </div>
         </footer>
       </body>

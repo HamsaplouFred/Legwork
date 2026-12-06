@@ -9,7 +9,7 @@
   --border: #e2d5bc;
   --line-strong: #8a8170;
   --text: #111014;
-  --muted: #5b5663;
+  --muted: #4a4552; /* darker than before: grey text was hard to read on cream */
   --accent: #2448e0; /* Dig cobalt, deepened for text: 6.4:1 on cream, 5.4:1 on surface-2 */
   --core: #c8ff2e;
   --label: #fff7e8;
@@ -23,6 +23,12 @@
   --bar-empty: #ebdfc8;
   --bar-no: #b8ad98;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Sticker system (Dig's own outline): paper cards, a full ink outline, a hard offset shadow. */
+  --card: #fffdf7;
+  --ink: #111014;
+  --outline: 2px solid var(--ink);
+  --lift: 4px 4px 0 var(--ink);
+  --r-card: 20px;
   color-scheme: light;
 }
 
@@ -46,8 +52,16 @@
   color: var(--text);
 }
 .tunnel {
-  font-family: var(--font-chivo), ui-sans-serif, sans-serif;
+  font-family: var(--font-brico), ui-sans-serif, sans-serif;
   --font-mono: var(--font-chivo-mono), ui-monospace, monospace;
+}
+
+/* Small text one step larger than Tailwind's default: most of the facts on this site are set small. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
 }
 
 @theme inline {
@@ -63,10 +77,10 @@
   --color-grey: var(--grey);
   --color-bar-empty: var(--bar-empty);
   --color-core: var(--core);
-  --font-sans: var(--font-archivo), ui-sans-serif, sans-serif;
-  --font-serif: var(--font-archivo), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-brico), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-brico), ui-sans-serif, sans-serif;
   --font-mono: var(--font-chivo-mono), ui-monospace, monospace;
-  --font-display: var(--font-archivo), var(--font-chivo), sans-serif;
+  --font-display: var(--font-brico), sans-serif;
 }
 
 @layer base {
@@ -89,9 +103,12 @@
     background: rgb(47 91 255 / 0.18);
   }
 
-  h1 {
-    font-weight: 400;
-    letter-spacing: -0.035em;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.03em;
   }
 
   a {
@@ -118,19 +135,17 @@
 @layer components {
   .page-title {
     font-family: var(--font-display);
-    font-weight: 300;
-    font-stretch: 125%;
-    font-size: clamp(2.75rem, 1.2rem + 6.4vw, 7.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.035em;
+    font-weight: 800;
+    font-size: clamp(2.6rem, 1.2rem + 5.6vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
     margin-left: -0.05em;
     text-wrap: balance;
     color: var(--text);
   }
   .section-title {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-stretch: 112%;
+    font-weight: 800;
     font-size: clamp(1.6rem, 1rem + 1.6vw, 2.4rem);
     line-height: 1.05;
     letter-spacing: -0.03em;
@@ -169,7 +184,8 @@
     min-height: 2.5rem;
     padding: 0.55rem 1.35rem;
     border-radius: 999px;
-    border: 0;
+    border: var(--outline);
+    box-shadow: 3px 3px 0 var(--ink);
     background: var(--accent) linear-gradient(var(--text), var(--text)) no-repeat bottom / 100% 0;
     color: var(--bg);
     font-size: 0.95rem;
@@ -178,14 +194,17 @@
     cursor: pointer;
     transition:
       background-size 320ms var(--ease),
-      scale 100ms var(--ease);
+      translate 160ms var(--ease),
+      box-shadow 160ms var(--ease);
   }
   /* Settle: the fill rises from the bottom like a layer. */
   .btn:hover {
     background-size: 100% 100%;
   }
+  /* Pressed: the sticker pushes down onto its shadow. */
   .btn:active {
-    scale: 0.97;
+    translate: 3px 3px;
+    box-shadow: 0 0 0 var(--ink);
   }
   /* Tables: no filled header band; a rule under the header, quiet row hover. */
   main table thead {
@@ -203,8 +222,7 @@
     transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   main table tbody tr:hover {
-    background: var(--surface);
-    box-shadow: inset 2px 0 0 var(--accent);
+    background: rgb(200 255 46 / 0.22); /* lime tint, the sticker system's hover colour */
   }
   main table {
     font-size: 0.95rem;
@@ -272,7 +290,7 @@ main p a:not([class]):hover {
   position: sticky;
   top: 0;
   z-index: 20;
-  border-bottom: 1px solid var(--text);
+  border-bottom: var(--outline);
   background: var(--bg);
 }
 .wordmark {
@@ -283,7 +301,6 @@ main p a:not([class]):hover {
   font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 650;
-  font-stretch: 125%;
   letter-spacing: -0.045em;
 }
 /* Statement whose words fill from grey to off-white as it scrolls through (home). Browsers without
@@ -333,7 +350,10 @@ main p a:not([class]):hover {
   height: 100svh;
   overflow: hidden;
   contain: layout paint;
-  background: #000;
+  /* Night with Dig's cobalt in it: the walls glow at the seams instead of sitting in black. */
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 50%, rgb(47 91 255 / 0.55), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, #18206a 0%, #0c0f38 55%, #070820 100%);
 }
 .tunnel-view {
   position: absolute;
@@ -387,15 +407,18 @@ main p a:not([class]):hover {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: 3px;
-  background: #16151a;
+  border-radius: 14px;
+  background: #0f1450; /* fogged screens fade into the cobalt, not into black */
   backface-visibility: hidden;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 /* "Take one off the wall": the hovered screen comes toward you. */
 .tunnel-tile:hover {
   transform: translateZ(70px);
+  box-shadow: 0 0 0 4px var(--core);
 }
 .tunnel-pic {
   display: block;
@@ -409,24 +432,40 @@ main p a:not([class]):hover {
   object-position: top;
   opacity: var(--fog, 1);
 }
+/* Name and ticker ride on the screen as stickers, so no dark bar cuts across the site. */
 .tunnel-label {
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 0.75rem 0.75rem;
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.45rem 0.75rem;
-  background: rgb(17 16 20 / 0.88);
-  color: var(--text);
-  font-size: 0.85rem;
-  font-weight: 600;
+  align-items: end;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
-/* The notch says the launchpad: MetaDAO top-left, Star top-right. */
-.tunnel-tile[data-pad="metadao"] {
-  clip-path: polygon(var(--notch) 0, 100% 0, 100% 100%, 0 100%, 0 var(--notch));
+.tunnel-label > * {
+  padding: 0.3rem 0.7rem;
+  border: 2px solid #111014;
+  border-radius: 999px;
+  background: #fff7e8;
+  color: #111014;
+  box-shadow: 2px 2px 0 #111014;
 }
-.tunnel-tile[data-pad="star"] {
-  clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%);
+.tunnel-label > .tunnel-tick {
+  flex: none;
+  background: var(--core);
+}
+.tunnel-pad-chip {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border: 2px solid #111014;
+  border-radius: 999px;
+  background: #2f5bff;
+  color: #fff7e8;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 .tunnel-ticker {
   display: block;
@@ -448,7 +487,7 @@ main p a:not([class]):hover {
   width: 1120px; /* 2 x RADIUS: the core is the tunnel's floor */
   height: 1120px;
   margin: -560px;
-  background: radial-gradient(circle, #f6ffd9 0, #e2ff8c 12%, #c8ff2e 30%, #4e6612 50%, #191f08 64%, transparent 70%); /* light at the end of the tunnel, not a ball */
+  background: radial-gradient(circle, #f6ffd9 0, #e2ff8c 12%, #c8ff2e 30%, rgb(200 255 46 / 0.35) 48%, rgb(47 91 255 / 0.25) 60%, transparent 70%); /* light at the end of the tunnel, not a ball */
 }
 .tunnel-pad {
   width: 420px;
@@ -459,15 +498,57 @@ main p a:not([class]):hover {
 }
 .tunnel-figure {
   position: absolute;
-  width: 54px;
-  height: 160px;
-  margin: -160px 0 0 -27px;
-  transform-origin: 50% 100%;
+  width: 220px;
+  height: 220px;
+  margin: -196px 0 0 -110px; /* the hole's rim (y 214 of 256) sits on the floor */
+  transform-origin: 50% 89%;
   opacity: 0;
   pointer-events: none;
-  /* CC0 silhouette (public/figure.svg) used as a mask: near-black, lit lime from the core at its feet. */
-  background: linear-gradient(to top, #3e4a16 0, #14160d 22%, #050506 45%);
-  mask: url("/figure.svg") center / contain no-repeat;
+}
+.dig-pop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Dig waits below the hole, then springs up with an overshoot; the sparks and paws follow a beat later. */
+.dig-mole {
+  transform: translateY(150px);
+  transition: transform 260ms cubic-bezier(0.4, 0, 1, 1);
+}
+.dig-spark {
+  transform-origin: 128px 70px;
+  transform: scale(0);
+  transition: transform 180ms ease-in;
+}
+.dig-paws {
+  transform: translateY(18px);
+  opacity: 0;
+  transition: transform 200ms ease-in, opacity 120ms linear;
+}
+.dig-pebble {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-up] .dig-mole {
+  transform: none;
+  transition: transform 720ms cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+[data-up] .dig-spark {
+  transform: none;
+  transition: transform 420ms 420ms cubic-bezier(0.34, 1.9, 0.5, 1);
+}
+[data-up] .dig-paws {
+  transform: none;
+  opacity: 1;
+  transition: transform 380ms 260ms cubic-bezier(0.34, 1.8, 0.5, 1), opacity 120ms 260ms linear;
+}
+[data-up] .dig-pebble {
+  animation: dig-kick 520ms 80ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes dig-kick {
+  40% { translate: 0 -26px; }
+  100% { translate: 0 0; }
 }
 /* Caption planes inside the tunnel. */
 .tunnel-plane {
@@ -484,19 +565,25 @@ main p a:not([class]):hover {
   display: grid;
   gap: 1rem;
   max-width: 34rem;
-  padding: 1.75rem 2rem 1.5rem 0;
+  padding: 1.5rem 1.75rem 1.4rem;
   pointer-events: auto;
-  background: radial-gradient(ellipse at 0 100%, #000 35%, rgb(0 0 0 / 0.75) 60%, transparent 78%);
+  border: 2px solid #fff7e8;
+  border-radius: 24px;
+  background: rgb(17 16 20 / 0.92);
+  box-shadow: 6px 6px 0 var(--core);
 }
 .tunnel-plaque {
   position: absolute;
   width: 21rem;
   margin: 0;
   padding: 1.1rem 1.25rem;
-  border-left: 2px solid var(--core);
-  background: rgb(0 0 0 / 0.82);
-  color: var(--text);
+  border: 2px solid #111014;
+  border-radius: 16px;
+  background: #fff7e8;
+  color: #111014;
+  box-shadow: 4px 4px 0 var(--core);
   font-size: 1.2rem;
+  font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
   backface-visibility: hidden;
@@ -512,19 +599,21 @@ main p a:not([class]):hover {
   right: clamp(1rem, 4vw, 3rem);
   top: clamp(4.5rem, 10vh, 6rem);
   padding: 0.35rem 0.6rem;
-  border-radius: 4px;
-  background: rgb(0 0 0 / 0.85);
+  border: 2px solid #111014;
+  border-radius: 999px;
+  background: var(--core);
+  color: #111014 !important;
+  font-weight: 700;
   opacity: 0;
 }
-/* After landing: the void below the figure holds the way into the rest of the site. */
+/* After landing: the line sits above Dig, the way on sits below him, and nothing covers the hole. */
 .tunnel-end {
   position: absolute;
   z-index: 1;
-  inset: auto 0 0;
+  inset: 0;
   display: grid;
-  gap: 1.5rem;
-  padding: 0 clamp(1.25rem, 4vw, 3.5rem) clamp(1.25rem, 4vh, 2.5rem);
-  background: linear-gradient(to top, #000 7rem, transparent 9rem);
+  align-content: space-between;
+  padding: clamp(5rem, 12vh, 7rem) clamp(1.25rem, 4vw, 3.5rem) clamp(1.25rem, 4vh, 2.5rem);
   pointer-events: none;
   opacity: 0;
   will-change: opacity, transform;
@@ -532,49 +621,74 @@ main p a:not([class]):hover {
 .tunnel-end > * {
   pointer-events: auto;
 }
+.tunnel-end h2 {
+  justify-self: center;
+  max-width: 100%;
+  padding: 0.5rem 1.4rem 0.6rem;
+  border: 2px solid #fff7e8;
+  border-radius: 999px;
+  background: #111014;
+  box-shadow: 4px 4px 0 var(--core);
+  font-size: clamp(1.25rem, 0.8rem + 1.8vw, 2.25rem);
+  font-weight: 800;
+  text-align: center;
+  text-wrap: balance;
+}
+.tunnel-end h2 em {
+  font-style: normal;
+  color: var(--core);
+}
 .tunnel-dock {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-top: 1px solid var(--border);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.6rem;
 }
+/* Each way on is a sticker: hover floods it lime from the bottom and it lifts toward you. */
 .tunnel-dock-link {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.2rem;
   height: 100%;
-  padding: 0.9rem 1rem 0.25rem 0;
-  border-top: 2px solid transparent;
-  margin-top: -1px;
-  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0.8rem 0.9rem;
+  border: 2px solid rgb(255 247 232 / 0.85);
+  border-radius: 16px;
+  background: linear-gradient(var(--core), var(--core)) no-repeat bottom / 100% 0, rgb(7 8 32 / 0.72);
+  backdrop-filter: blur(8px);
+  transition:
+    background-size 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .tunnel-dock-link:hover,
 .tunnel-dock-link:focus-visible {
-  border-top-color: var(--accent);
+  background-size: 100% 100%, auto;
+  translate: 0 -4px;
+  box-shadow: 0 6px 0 #111014;
+}
+.tunnel-dock-link:hover *,
+.tunnel-dock-link:focus-visible * {
+  color: #111014 !important;
+}
+.tunnel-dock-link > :first-child {
+  white-space: nowrap;
 }
 .tunnel-dock-arrow {
   display: inline-block;
   color: var(--accent);
-  transition: translate 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: translate 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .tunnel-dock-link:hover .tunnel-dock-arrow {
-  translate: 3px 0;
+  translate: 4px 0;
 }
-@media (max-width: 1023px) {
-  .tunnel-end > * {
-  pointer-events: auto;
-}
-.tunnel-dock {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1rem;
-  }
-  .tunnel-dock-link {
-    padding-top: 0.6rem;
+@media (max-width: 1279px) {
+  .tunnel-dock {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .tunnel-dock-link > :last-child {
     display: none;
   }
   .tunnel-plaque {
     width: 15rem;
-    font-size: 1.4rem;
+    font-size: 1.15rem;
   }
 }
 @media (max-width: 640px) {
@@ -583,16 +697,26 @@ main p a:not([class]):hover {
   }
   /* The scene projects at a fixed size, so on a narrow screen the figure is drawn smaller to stay in proportion. */
   .tunnel-figure {
-    width: 30px;
-    height: 90px;
-    margin: -90px 0 0 -15px;
+    width: 150px;
+    height: 150px;
+    margin: -134px 0 0 -75px;
   }
   .tunnel-end {
-    padding-top: 2rem;
-    background: linear-gradient(to top, #000 calc(100% - 2rem), transparent);
+    padding-top: 4.5rem;
   }
-  /* No room for the line under the figure on a phone; the dock alone is the way on. */
-  .tunnel-end h2 {
+  .tunnel-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  /* Compact enough that the dock stays below Dig's hole on a 375x812 phone. */
+  .tunnel-dock-link {
+    min-height: 2.5rem;
+    align-content: center;
+    padding: 0.35rem 0.7rem;
+    border-radius: 12px;
+    font-size: 0.95rem;
+  }
+  .tunnel-dock-arrow {
     display: none;
   }
 }
@@ -602,6 +726,15 @@ main p a:not([class]):hover {
   }
   .tunnel-tile {
     transition: none;
+  }
+  /* Dig is simply there, no spring. */
+  .dig-mole,
+  .dig-spark,
+  .dig-paws {
+    transition: none !important;
+  }
+  .dig-pebble {
+    animation: none !important;
   }
 }
 
@@ -759,8 +892,12 @@ main p a:not([class]):hover {
   display: grid;
   grid-template-columns: minmax(12rem, 3fr) minmax(0, 9fr);
   gap: 1rem clamp(1rem, 3vw, 3rem);
-  padding: clamp(2.5rem, 5vw, 4.5rem) 0;
-  border-top: 1px solid var(--line-strong);
+  margin-block: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  border: var(--outline);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--lift);
   scroll-margin-top: 8rem;
 }
 .ledger-head {
@@ -935,31 +1072,6 @@ main p a:not([class]):hover {
   translate: 4px 0;
 }
 
-/* Evidence citations: a chip that floods gold on hover. */
-.cite {
-  display: inline-flex;
-  align-items: center;
-  min-width: 24px;
-  min-height: 24px;
-  justify-content: center;
-  margin-left: 0.25rem;
-  padding: 0 0.35rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-decoration: none !important;
-  background: linear-gradient(var(--accent), var(--accent)) no-repeat bottom / 100% 0;
-  transition:
-    background-size 220ms var(--ease),
-    color 220ms var(--ease);
-}
-.cite:hover {
-  background-size: 100% 100%;
-  color: var(--bg);
-}
-
 /* Bore head: wide title, readings, depth rule. */
 .bore-head {
   display: grid;
@@ -975,45 +1087,45 @@ main p a:not([class]):hover {
 .bore-readings {
   grid-column: 10 / -1;
   display: grid;
-  gap: 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
+  gap: 0.5rem;
+  padding: 1rem 1.15rem;
+  border: var(--outline);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--lift);
+  font-size: 0.95rem;
 }
 .bore-readings > div {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 1rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed var(--border);
+}
+.bore-readings > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 .bore-readings dt {
   color: var(--muted);
+  font-weight: 500;
 }
 .bore-readings dd {
   color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .depth-rule {
   grid-column: 1 / -1;
-  position: relative;
-  height: 14px;
-  background:
-    linear-gradient(var(--line-strong), var(--line-strong)) bottom / 100% 1px no-repeat,
-    repeating-linear-gradient(to right, var(--line-strong) 0 1px, transparent 1px 8px) bottom / 100% 6px no-repeat,
-    repeating-linear-gradient(to right, var(--muted) 0 1px, transparent 1px 64px) bottom / 100% 14px no-repeat;
+  height: 12px;
+  border: var(--outline);
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, var(--core) 0 28px, #d9ff6e 28px 56px);
   animation: lay-rule 900ms var(--ease) both;
   transform-origin: left;
-}
-.depth-rule::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -3px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
 }
 @keyframes lay-rule {
   from {
@@ -1030,9 +1142,10 @@ main p a:not([class]):hover {
   margin-top: -1rem;
 }
 .bore-lede {
-  max-width: 38rem;
-  color: var(--muted);
-  font-size: 1.125rem;
+  max-width: 40rem;
+  color: var(--text);
+  font-size: 1.2rem;
+  line-height: 1.5;
 }
 .bore-actions {
   display: flex;
@@ -1052,8 +1165,12 @@ main p a:not([class]):hover {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 1rem clamp(1rem, 2vw, 2rem);
-  padding: clamp(2rem, 4vw, 3.5rem) 0;
-  border-top: 1px solid var(--line-strong);
+  margin-block: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: var(--outline);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--lift);
 }
 .stratum-head {
   grid-column: 1 / span 3;
@@ -1065,8 +1182,7 @@ main p a:not([class]):hover {
 .stratum-reading {
   margin-top: 0.5rem;
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 900px) {
@@ -1146,7 +1262,6 @@ main p a:not([class]):hover {
   .log-row,
   .log-row::before,
   .btn,
-  .cite,
   .wordmark-logo {
     transition: none;
   }
@@ -1279,10 +1394,16 @@ main p a:not([class]):hover {
 .border-line-strong {
   border-color: var(--line-strong);
 }
+.stat-tile {
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: var(--outline);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
 .stat-figure {
   font-family: var(--font-display);
-  font-weight: 300;
-  font-stretch: 118%;
+  font-weight: 800;
   font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4.25rem);
   line-height: 0.95;
   letter-spacing: -0.04em;
@@ -1352,11 +1473,10 @@ main p a:not([class]):hover {
 .home-statement-text {
   grid-column: 1 / span 8;
   font-family: var(--font-display);
-  font-weight: 300;
-  font-stretch: 112%;
+  font-weight: 700;
   font-size: clamp(1.9rem, 1rem + 2.8vw, 3.6rem);
   line-height: 1.08;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 .home-statement-side {
   grid-column: 9 / -1;
@@ -1387,28 +1507,38 @@ main p a:not([class]):hover {
   white-space: nowrap;
 }
 
-/* Header nav: Archivo medium; the underline draws on hover, the current page carries a dot. */
+/* Header nav: pills. Hover lifts a lime pill in from below; the current page wears it with an ink outline. */
 .site-header .nav-link {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text);
 }
-.site-header .nav-link[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: -0.7rem;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: 50%;
-  background: var(--accent);
+@media (min-width: 641px) {
+  .site-header nav ul {
+    column-gap: 0.1rem;
+  }
+  .site-header .nav-link {
+    padding: 0.25rem 0.6rem;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: linear-gradient(var(--core), var(--core)) no-repeat bottom / 100% 0;
+    transition:
+      background-size 220ms var(--ease),
+      border-color 220ms var(--ease);
+  }
+  .site-header .nav-link::after {
+    display: none;
+  }
+  .site-header .nav-link:hover {
+    background-size: 100% 100%;
+  }
+  .site-header .nav-link[aria-current="page"] {
+    background-size: 100% 100%;
+    border-color: var(--ink);
+  }
 }
 @media (max-width: 640px) {
-  .site-header .nav-link[aria-current="page"]::before {
-    left: -0.6rem;
-  }
-  .site-header nav ul {
-    padding-left: 0.7rem;
+  .site-header .nav-link[aria-current="page"] {
+    box-shadow: inset 0 -3px 0 var(--core);
   }
 }
 
@@ -1459,7 +1589,6 @@ main p a:not([class]):hover {
 .show-name {
   font-family: var(--font-display);
   font-weight: 300;
-  font-stretch: 125%;
   font-size: clamp(2.5rem, 1.2rem + 3.6vw, 5.25rem);
   line-height: 0.92;
   letter-spacing: -0.04em;
@@ -1578,7 +1707,6 @@ main p a:not([class]):hover {
   height: 100%;
   color: var(--accent);
   font-family: var(--font-display);
-  font-stretch: 125%;
   font-size: 3rem;
 }
 @supports (animation-timeline: view()) {

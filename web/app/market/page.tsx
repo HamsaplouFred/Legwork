@@ -47,7 +47,7 @@ export default async function MarketPage() {
         ]}
       />
 
-      <dl className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Projects tracked" value={String(n)} sub={byPad.map(([k, v]) => `${k} ${v}`).join(" · ")} />
         <Stat label="Raised in total" value={usd(totalRaised, { compact: true })} sub={`${raised.length} of ${raises.length} raises have a known amount`} />
         <Stat label="Trading on a DEX" value={`${withMarket} of ${n}`} sub="a pool was found" />
@@ -95,8 +95,8 @@ export default async function MarketPage() {
 
 function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="border-t border-line-strong pt-4">
-      <dt className="text-sm text-muted">{label}</dt>
+    <div className="stat-tile">
+      <dt className="text-sm font-semibold text-muted">{label}</dt>
       <dd className="stat-figure tabular mt-3">{value}</dd>
       <dd className="mt-2 text-sm text-muted">{sub}</dd>
     </div>

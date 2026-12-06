@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import shots from "@/public/tiles/manifest.json";
+import { DigPop } from "@/components/DigPop";
 
 export type TunnelProject = {
   slug: string;
@@ -40,6 +41,7 @@ const PAGES = [
   { href: "/coverage", label: "Coverage", note: "How much we could verify" },
   { href: "/compare", label: "Compare", note: "Two to four side by side" },
   { href: "/wallet", label: "Check my bag", note: "Paste a wallet" },
+  { href: "/fund", label: "People's fund", note: "Fees paid back to holders" },
   { href: "/methodology", label: "Methodology", note: "How each check is decided" },
 ];
 
@@ -74,9 +76,10 @@ function Tile({ p, ring, show }: { p: TunnelProject; ring: number; show: boolean
       ) : (
         <span className="tunnel-ticker font-mono">{p.ticker ?? p.name}</span>
       )}
+      {p.launchpadSlug !== "independent" && <span className="tunnel-pad-chip">{p.launchpad}</span>}
       <span className="tunnel-label">
         <span className="truncate">{p.name}</span>
-        {p.ticker && <span className="font-mono text-accent">${p.ticker}</span>}
+        {p.ticker && <span className="tunnel-tick font-mono">${p.ticker}</span>}
       </span>
     </Link>
   );
@@ -144,7 +147,8 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       intro.style.visibility = p > 0.2 ? "hidden" : "visible";
       core.style.opacity = String(1 - land);
       pad.style.opacity = String(land);
-      figure.style.opacity = String(clamp01(land * 1.6 - 0.6));
+      figure.style.opacity = String(clamp01(land * 2.5 - 1.2));
+      figure.toggleAttribute("data-up", land > 0.82); // Dig pops out once the camera has nearly landed
       depth.style.opacity = String(clamp01(p * 10) * (1 - land));
       end.style.opacity = String(after);
       end.style.transform = `translateY(${(1 - after) * 24}px)`;
@@ -179,15 +183,17 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
       <div className="tunnel-stage">
         <div className="tunnel-view">
           <div ref={cameraRef} className="tunnel-camera">
-            {/* Floor: the cobalt core seen down the tunnel, then a small pool of light under the figure. */}
+            {/* Floor: the cobalt core seen down the tunnel, then a small pool of light under Dig's hole. */}
             <div ref={coreRef} className="tunnel-core" style={{ transform: `translateZ(${floor}px)` }} />
             <div ref={padRef} className="tunnel-pad" style={{ transform: `translateZ(${floor + 1}px)` }} />
-            <div ref={figureRef} className="tunnel-figure" style={{ transform: `translate3d(0, 0, ${floor}px) rotateX(-90deg)` }} />
+            <div ref={figureRef} className="tunnel-figure" style={{ transform: `translate3d(0, 0, ${floor}px) rotateX(-90deg)` }}>
+              <DigPop />
+            </div>
 
             {/* Captions live in the tunnel, so they fly past with it. Scaled so the first one starts at screen size. */}
             <div ref={introRef} className="tunnel-plane" style={{ transform: `translateZ(${140 - START}px) scale(${(PERSPECTIVE - 140) / PERSPECTIVE})` }}>
               <div className="tunnel-intro">
-                <h1 id="tunnel-h" className="text-[clamp(2.75rem,min(7vw,10vh),5rem)] leading-[0.95] tracking-[-0.045em] text-text">
+                <h1 id="tunnel-h" className="text-[clamp(2.75rem,min(7vw,10vh),5rem)] leading-[0.95] tracking-[-0.03em] text-text">
                   Every screen is a real raise.
                 </h1>
                 <p className="max-w-sm text-muted">
@@ -233,9 +239,8 @@ export function Tunnel({ projects }: { projects: TunnelProject[] }) {
         <p ref={depthRef} className="tunnel-depth font-mono text-sm text-accent tabular" />
 
         <div ref={endRef} className="tunnel-end" inert>
-          <h2 className="text-[clamp(2rem,4.5vw,3.5rem)] leading-[1] tracking-[-0.04em] text-text">
-            That was all {total}.<br />
-            Now check the evidence.
+          <h2 className="leading-[1.05] tracking-[-0.03em] text-text">
+            That was all {total}. <em>Dig into the evidence.</em>
           </h2>
           <nav aria-label="Explore UpNComing">
             <ul className="tunnel-dock">

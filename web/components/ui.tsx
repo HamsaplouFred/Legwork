@@ -83,7 +83,7 @@ const STATUS = {
 const COLOR_ORDER = { red: 0, green: 1, info: 2 } as const;
 
 /** Triggered flags first; "checked, not found" and "Unknown" fold away so the list stays short. */
-export function FlagList({ flags, evidenceAnchor = true }: { flags: FlagRow[]; evidenceAnchor?: boolean }) {
+export function FlagList({ flags }: { flags: FlagRow[] }) {
   const order = new Map(RULE_ORDER.map((id, i) => [id, i]));
   const sort = (list: FlagRow[]) =>
     [...list].sort((a, b) => (COLOR_ORDER[a.color] - COLOR_ORDER[b.color]) || (order.get(a.ruleId) ?? 0) - (order.get(b.ruleId) ?? 0));
@@ -92,24 +92,24 @@ export function FlagList({ flags, evidenceAnchor = true }: { flags: FlagRow[]; e
   const unknown = sort(flags.filter((f) => f.triggered === null));
   return (
     <div className="space-y-2">
-      {triggered.length ? <FlagRows flags={triggered} evidenceAnchor={evidenceAnchor} /> : <p className="text-sm text-muted">No flags or notes triggered.</p>}
+      {triggered.length ? <FlagRows flags={triggered} /> : <p className="text-sm text-muted">No flags or notes triggered.</p>}
       {notFound.length > 0 && (
         <details>
           <summary className="cursor-pointer text-sm">Checked, not found ({notFound.length})</summary>
-          <div className="mt-2"><FlagRows flags={notFound} evidenceAnchor={evidenceAnchor} /></div>
+          <div className="mt-2"><FlagRows flags={notFound} /></div>
         </details>
       )}
       {unknown.length > 0 && (
         <details>
           <summary className="cursor-pointer text-sm">Unknown: not enough evidence yet ({unknown.length})</summary>
-          <div className="mt-2"><FlagRows flags={unknown} evidenceAnchor={evidenceAnchor} /></div>
+          <div className="mt-2"><FlagRows flags={unknown} /></div>
         </details>
       )}
     </div>
   );
 }
 
-function FlagRows({ flags, evidenceAnchor }: { flags: FlagRow[]; evidenceAnchor: boolean }) {
+function FlagRows({ flags }: { flags: FlagRow[] }) {
   return (
     <ul className="divide-y divide-border border-y border-border">
       {flags.map((f) => {
@@ -130,15 +130,6 @@ function FlagRows({ flags, evidenceAnchor }: { flags: FlagRow[]; evidenceAnchor:
               </p>
               <p className="text-sm text-muted">
                 {f.detail}
-                {evidenceAnchor && f.evidenceIds.length > 0 && (
-                  <span className="ml-1">
-                    {f.evidenceIds.slice(0, 4).map((id) => (
-                      <a key={id} href={`#ev-${id}`} className="cite" aria-label={`[${id}] evidence`}>
-                        [{id}]
-                      </a>
-                    ))}
-                  </span>
-                )}
               </p>
             </div>
           </li>

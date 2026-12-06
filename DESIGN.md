@@ -8,7 +8,8 @@ colors:
   surface-2: "#EFE3CC"
   border: "#E2D5BC"
   text: "#111014"
-  text-muted: "#5B5663"
+  text-muted: "#4A4552"
+  card: "#FFFDF7"
   accent: "#2448E0"
   core: "#C8FF2E"
   label: "#FFF7E8"
@@ -25,26 +26,25 @@ colors:
   bar-empty: "#EBDFC8"
 typography:
   display:
-    fontFamily: Archivo
-    fontWeight: 300
-    fontStretch: 125%
-    fontSize: clamp(2.75rem, 1.2rem + 6.4vw, 7.5rem)
-    letterSpacing: -0.035em
+    fontFamily: Bricolage Grotesque
+    fontWeight: 800
+    fontSize: clamp(2.6rem, 1.2rem + 5.6vw, 6.5rem)
+    letterSpacing: -0.045em
   body:
-    fontFamily: Chivo
-    fontSize: 1rem
-    lineHeight: 1.5
+    fontFamily: Bricolage Grotesque
+    fontSize: 1.0625rem
+    lineHeight: 1.6
   label:
-    fontFamily: Chivo
-    fontSize: 0.75rem
-    letterSpacing: 0.04em
+    fontFamily: Bricolage Grotesque
+    fontSize: 0.8125rem
   mono:
     fontFamily: Chivo Mono
     fontFeature: tnum
 rounded:
   sm: 4px
-  md: 8px
-  lg: 12px
+  card: 20px
+  tile: 14px
+  pill: 999px
 spacing:
   xs: 4px
   sm: 8px
@@ -60,12 +60,12 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
   card:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.lg}"
+    backgroundColor: "{colors.card}"
+    border: 2px solid ink
+    shadow: 4px 4px 0 ink
+    rounded: "{rounded.card}"
   tunnel-tile:
-    backgroundColor: "{colors.label}"
-    textColor: "{colors.on-label}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.tile}"
 ---
 
 # UpNComing
@@ -87,6 +87,19 @@ Concepts weighed (originality / fit / feasibility / portability, lower portabili
 - One running clock (every page a single timeline): 3 / 4 / 4 / 3. Too close to a generic changelog.
 
 Genericness check: a generic redesign would land on SaaS cards with a gold accent. Changed: no filled cards anywhere, wide light display type instead of a bold sans, every page head carries real readings (counts, date range, last checked) instead of an eyebrow label, and hovers move like a layer settling rather than glowing.
+
+## Sticker pass (2026-12-06, supersedes the ledger look below where they differ)
+
+The owner found the tunnel's black borders dull and the pages bland and hard to read. The look now follows Dig's own drawing: a full 2px ink outline, a hard offset shadow and round corners, so the site and the mascot feel like one thing.
+
+- **Type:** Bricolage Grotesque for everything (800 for titles, 700 for statements, 400 to 600 for text); Chivo Mono only for figures. Tailwind's `text-sm` is 15px and `text-xs` 13px. Muted text darkened to #4A4552.
+- **Cards:** strata, project sections, readings and stat tiles are paper cards (#FFFDF7, ink outline, 20px radius, 4px 4px 0 ink). This replaces "no filled cards".
+- **Depth rule:** a lime striped band with an ink outline.
+- **Header:** ink rule; links are pills; hover fills lime from the bottom, the current page wears the lime pill with an ink outline.
+- **Buttons:** ink outline and offset shadow; pressing pushes the button onto its shadow.
+- **Tunnel:** the stage is cobalt night (radial #2F5BFF glow into #070820), not black. Screens have 14px corners and no dark name bar: name and ticker sit on the screen as cream and lime stickers, and the launchpad is a cobalt chip (text, so colour is not the only signal); the notched corners are gone. Hovered screens get a lime ring. The lime core fades into cobalt.
+- **Landing:** Dig replaces the human figure (`web/components/DigPop.tsx`, art split from `web/public/brand/dig.svg`). Once the camera has landed, Dig springs out of his hole with an overshoot, his sparks and paws follow, and pebbles kick up. Under reduced motion he is simply there. The closing line is an ink sticker at the top; the eight ways on are sticker cards at the bottom that flood lime on hover. Nothing covers the hole.
+- **Hot pink** stays off the UI, as before.
 
 ## Product rules (never change with the look)
 
@@ -155,3 +168,4 @@ The tunnel keeps its own Chivo captions (scoped on `.tunnel`).
 | 2026-12-04 | Redesign around "core sample": bore heads, strata, Archivo display, settle motion; tunnel kept as is | Owner kept the tunnel and asked for everything else redesigned (/awwwards after a /jury score of 6.7). Fixes from the jury list folded in. |
 | 2026-12-05 | Retheme to the Degen Dig palette: cream ground, ink, deep-cobalt links, lime night accent and tunnel core; header and footer use the Dig logo and wordmark | Owner chose the Dig mascot and asked to retheme the site to match. Fonts unchanged for now. |
 | 2026-12-05 | Phone header folds the nav behind a Menu button | The 3-column grid of eight links took about a fifth of every phone screen |
+| 2026-12-06 | Sticker pass: Bricolage Grotesque, ink-outlined cards, pill nav, cobalt tunnel, Dig pops out of his hole at the landing; People's fund in the nav; evidence number chips and the summary's model name removed | Owner said the tunnel's black borders looked bad and the pages bland and hard to read, and asked for the chips and model name to go |

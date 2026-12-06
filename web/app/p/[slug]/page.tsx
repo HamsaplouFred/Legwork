@@ -49,18 +49,6 @@ export async function generateMetadata(props: PageProps<"/p/[slug]">): Promise<M
 
 const v = (i: EvidenceItem | undefined, k: string): unknown => i?.value[k];
 
-function Cites({ ids }: { ids: number[] }) {
-  return (
-    <>
-      {ids.map((id) => (
-        <a key={id} href={`#ev-${id}`} className="cite" aria-label={`${id} (evidence)`}>
-          {id}
-        </a>
-      ))}
-    </>
-  );
-}
-
 function Sentences({ items }: { items: SummarySentence[] }) {
   if (!items.length) return <p className="text-sm text-muted">None.</p>;
   return (
@@ -68,7 +56,6 @@ function Sentences({ items }: { items: SummarySentence[] }) {
       {items.map((s, i) => (
         <li key={i}>
           {s.text}
-          <Cites ids={s.evidence_ids} />
         </li>
       ))}
     </ul>
@@ -217,7 +204,7 @@ function SummarySection({ p }: { p: ProjectDetail }) {
   if (!p.summary) return null;
   const b = p.summary.body;
   return (
-    <Card title="Summary" id="summary" aside={<span className="text-xs text-muted">{p.summary.model} · {date(p.summary.createdAt)}</span>}>
+    <Card title="Summary" id="summary" aside={<span className="text-xs text-muted">{date(p.summary.createdAt)}</span>}>
       <div className="space-y-3">
         <Sentences items={b.overview} />
         <div className="grid gap-4 md:grid-cols-2">
